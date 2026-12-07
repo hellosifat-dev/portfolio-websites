@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Case study, Nova Hale</title>
+  <meta name="description" content="A case study by Nova Hale, creative developer in Rotterdam: the problem, the approach, the outcome and the numbers.">
+  <link rel="canonical" href="https://nova-hale.sifat.codes/project.html">
+  <meta name="theme-color" content="#0a0b1d">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%238fb8ff'/%3E%3Cstop offset='1' stop-color='%23ffb592'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%230a0b1d'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='url(%23g)' stroke-width='5' stroke-dasharray='0.5 6' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='6' fill='url(%23g)'/%3E%3C/svg%3E">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Nova Hale">
+  <meta property="og:title" content="Case study, Nova Hale">
+  <meta property="og:description" content="A case study by Nova Hale, creative developer in Rotterdam: the problem, the approach, the outcome and the numbers.">
+  <meta property="og:url" content="https://nova-hale.sifat.codes/project.html">
+  <meta property="og:image" content="https://nova-hale.sifat.codes/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Case study, Nova Hale">
+  <meta name="twitter:description" content="A case study by Nova Hale, creative developer in Rotterdam: the problem, the approach, the outcome and the numbers.">
+  <meta name="twitter:image" content="https://nova-hale.sifat.codes/og.jpg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&display=swap">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="modulepreload" href="./vendor/three.min.js">
+  <script type="module" src="./case.js" blocking="render"></script>
+  <script>(function(){var r=document.documentElement;r.classList.add('js');try{var t=localStorage.getItem('nh-theme');if(t==='light'||t==='dark')r.setAttribute('data-theme',t);var m=localStorage.getItem('nh-motion');if(m==='calm'||m==='full')r.setAttribute('data-motion',m);}catch(e){}})();</script>
+</head>
+<body class="page-project">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="backdrop" aria-hidden="true"></div>
+  <div class="field" id="field">
+    <canvas id="field-canvas" aria-hidden="true"></canvas>
+    <div class="field-fallback" aria-hidden="true"></div>
+  </div>
+  <div class="fx" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">Nova Hale</span>
+      </a>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="./work.html">Work</a></li>
+          <li><a href="./about.html">About</a></li>
+          <li><a class="nav-cta" href="./#contact">Start a project</a></li>
+        </ul>
+      </nav>
+      <div class="header-tools">
+        <button class="pref-btn" type="button" data-pref="theme" aria-pressed="false" title="Light theme"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg><span class="sr-only">Light theme</span></button>
+        <button class="pref-btn" type="button" data-pref="motion" aria-pressed="false" title="Calm motion"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path class="wave-line" d="M3 12c2.4-4.5 4.6-4.5 7 0s4.6 4.5 7 0c1.2-2.2 2.6-3 4-2.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="sr-only">Calm motion</span></button>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+          <span class="menu-toggle-label">Menu</span>
+          <span class="menu-toggle-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+
+  <main id="main">
+    <article class="case" id="case" aria-live="off">
+      <header class="case-head" data-field="head">
+        <h1 class="case-title">Loading case study</h1>
+      </header>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p class="footer-mark">Nova <em>Hale</em></p>
+      <ul class="footer-links">
+        <li><a href="./work.html">Work</a></li>
+        <li><a href="./about.html">About</a></li>
+        <li><a href="./#contact">Contact</a></li>
+        <li><a href="mailto:studio@novahale.studio">studio@novahale.studio</a></li>
+      </ul>
+      <div class="footer-legal">
+        <p>© 2026 Nova Hale. Creative development from Rotterdam.</p>
+        <p class="credit">Website by <a href="https://sifat.codes/">Sifat Ahmed</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <p class="sr-only" id="field-status" aria-live="polite"></p>
+  <script type="module" src="./project.js"></script>
+</body>
+</html>

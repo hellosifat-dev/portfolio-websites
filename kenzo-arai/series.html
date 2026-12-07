@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Series | Kenzo Arai, photographer in Osaka</title>
+<meta name="description" content="A photo series by Kenzo Arai, travel and street photographer in Osaka: the full sequence, captions and camera notes.">
+<link rel="canonical" href="https://kenzo-arai.sifat.codes/series.html">
+<meta name="theme-color" content="#0a0e17">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2712%27%20fill%3D%27%230a0e17%27%2F%3E%3Ccircle%20cx%3D%2732%27%20cy%3D%2732%27%20r%3D%2718%27%20fill%3D%27none%27%20stroke%3D%27%23f2a33a%27%20stroke-width%3D%274%27%2F%3E%3Ccircle%20cx%3D%2732%27%20cy%3D%2732%27%20r%3D%275%27%20fill%3D%27%23f2a33a%27%2F%3E%3C%2Fsvg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kenzo Arai">
+<meta property="og:title" content="Photo series by Kenzo Arai">
+<meta property="og:description" content="Long personal series on city nights, the Pacific coast, the mountains, Kyoto and the people of Osaka's night shift.">
+<meta property="og:url" content="https://kenzo-arai.sifat.codes/series.html">
+<meta property="og:image" content="https://kenzo-arai.sifat.codes/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Photo series by Kenzo Arai">
+<meta name="twitter:description" content="Long personal series on city nights, the Pacific coast, the mountains, Kyoto and the people of Osaka's night shift.">
+<meta name="twitter:image" content="https://kenzo-arai.sifat.codes/og.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Photo series by Kenzo Arai","url":"https://kenzo-arai.sifat.codes/series.html","author":{"@type":"Person","name":"Kenzo Arai","url":"https://kenzo-arai.sifat.codes/"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="expect" href="#s-cover" blocking="render">
+<script type="module" src="series-page.js"></script>
+</head>
+<body class="page-series">
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="site-header" data-header>
+  <a class="brand" href="./" aria-label="Kenzo Arai, home">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-name">Kenzo Arai</span>
+  </a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-btn>
+    <span class="menu-lines" aria-hidden="true"></span>
+    <span class="menu-label">Menu</span>
+  </button>
+  <nav class="site-nav" id="site-nav" aria-label="Main" data-nav>
+    <ul>
+      <li><a href="index.html#series">Series</a></li>
+      <li><a href="index.html#about">About</a></li>
+      <li><a href="index.html#clients">Clients</a></li>
+      <li><a href="index.html#prints">Prints <span class="req-count" data-req-count hidden>0</span></a></li>
+      <li><a href="index.html#booking">Booking</a></li>
+    </ul>
+    <a class="btn btn-sodium nav-cta" href="index.html#contact">Book a shoot</a>
+  </nav>
+</header>
+
+<main id="main">
+  <header class="s-hero">
+    <nav class="s-crumbs" aria-label="Breadcrumb">
+      <a href="index.html#series">All series</a>
+      <span aria-hidden="true">/</span>
+      <span data-s-crumb aria-current="page">Series</span>
+    </nav>
+    <div class="s-hero-grid">
+      <div>
+        <p class="s-kicker" data-s-kicker></p>
+        <h1 data-s-title data-lines>Series</h1>
+      </div>
+      <div class="s-hero-text">
+        <p class="s-intro" data-s-intro>Loading the series.</p>
+        <dl class="s-facts" data-s-facts></dl>
+      </div>
+    </div>
+  </header>
+
+  <figure class="s-cover" id="s-cover" data-s-cover hidden>
+    <button type="button" class="s-open" data-s-cover-btn>
+      <img data-s-cover-img data-vt-cover alt="" width="2000" height="1000">
+    </button>
+    <figcaption data-s-cover-cap></figcaption>
+  </figure>
+  <script>
+    // Arriving from the home page: show the photo that was clicked at once, from the browser cache,
+    // so the page-to-page morph lands on a real picture.
+    (function () {
+      try {
+        var h = JSON.parse(sessionStorage.getItem('kenzo.vt') || 'null');
+        var id = new URLSearchParams(location.search).get('id');
+        if (!h || h.id !== id) return;
+        window.kenzoVT = h;
+        if (!h.src) return;
+        var f = document.getElementById('s-cover'), i = f.querySelector('img');
+        i.decoding = 'sync';
+        i.src = h.src;
+        f.hidden = false;
+      } catch (e) { /* storage blocked */ }
+    })();
+  </script>
+
+  <section class="s-sequence" aria-labelledby="seq-title" data-s-seq-wrap hidden>
+    <h2 class="sr-only" id="seq-title">Photographs in this series</h2>
+    <div class="s-seq" data-s-seq></div>
+  </section>
+
+  <section class="s-cta" aria-labelledby="cta-title" data-s-cta hidden>
+    <h2 id="cta-title">Live with one of these.</h2>
+    <p>Every frame in this series is available as a signed archival print in three sizes, on baryta, matt cotton or handmade washi.</p>
+    <div class="s-cta-actions">
+      <a class="btn btn-sodium" href="index.html#prints" data-s-print>Build a print request</a>
+      <a class="btn btn-ghost" href="index.html#contact">Commission similar work</a>
+    </div>
+  </section>
+
+  <nav class="s-pager" aria-label="More series" data-s-pager hidden></nav>
+</main>
+
+<footer class="site-footer">
+  <p class="foot-name">Kenzo <em>Arai</em></p>
+  <nav aria-label="Footer">
+    <ul>
+      <li><a href="index.html#series">Series</a></li>
+      <li><a href="index.html#about">About</a></li>
+      <li><a href="index.html#prints">Prints</a></li>
+      <li><a href="index.html#booking">Booking</a></li>
+      <li><a href="index.html#contact">Contact</a></li>
+    </ul>
+  </nav>
+  <div class="foot-meta">
+    <p>© 2026 Kenzo Arai</p>
+    <p class="credit">Website by <a href="https://sifat.codes/">Sifat Ahmed</a></p>
+  </div>
+</footer>
+
+<dialog class="viewer" data-viewer aria-labelledby="viewer-title">
+  <div class="viewer-inner">
+    <figure class="viewer-figure">
+      <div class="viewer-img-wrap">
+        <img data-viewer-img alt="">
+        <span class="viewer-spin" aria-hidden="true"></span>
+      </div>
+      <figcaption class="viewer-cap">
+        <p class="v-count" data-v-count></p>
+        <h2 id="viewer-title" data-v-title></h2>
+        <p class="v-place" data-v-place></p>
+        <p class="v-note" data-v-note></p>
+        <dl class="v-exif">
+          <div><dt>Camera</dt><dd data-v-camera></dd></div>
+          <div><dt>Lens</dt><dd data-v-lens></dd></div>
+          <div><dt>Exposure</dt><dd data-v-exposure></dd></div>
+        </dl>
+        <div class="v-links">
+          <a class="v-link" data-v-request href="index.html#prints">Request a print of this photo</a>
+        </div>
+        <div class="v-nav">
+          <button class="icon-btn" type="button" data-v-prev aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button class="icon-btn" type="button" data-v-next aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          <span class="v-hint">Arrow keys or swipe</span>
+        </div>
+      </figcaption>
+    </figure>
+    <button class="viewer-close" type="button" data-viewer-close aria-label="Close viewer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      <span>Close</span>
+    </button>
+  </div>
+</dialog>
+</body>
+</html>

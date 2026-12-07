@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Page not found · Sifat Ahmed</title>
+<meta name="description" content="This page is not in the studio. Head back to Sifat Ahmed’s portfolio.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://sifat-ahmed.sifat.codes/">
+<meta name="theme-color" content="#120c09">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23120c09'/%3E%3Cpath d='M38 21C32 15 18 17 18 26C18 36 38 30 38 41C38 50 23 52 16 45' fill='none' stroke='%23f4ead9' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='49' cy='46' r='5' fill='%23ff7a2f'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sifat Ahmed">
+<meta property="og:title" content="Page not found · Sifat Ahmed">
+<meta property="og:description" content="This page is not in the studio.">
+<meta property="og:url" content="https://sifat-ahmed.sifat.codes/">
+<meta property="og:image" content="https://sifat-ahmed.sifat.codes/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Page not found · Sifat Ahmed">
+<meta name="twitter:description" content="This page is not in the studio.">
+<meta name="twitter:image" content="https://sifat-ahmed.sifat.codes/og.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"Page not found","url":"https://sifat-ahmed.sifat.codes/404.html","author":{"@type":"Person","name":"Sifat Ahmed"}}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&amp;family=Manrope:wght@400..800&amp;display=swap">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+  <a class="brand" href="index.html" aria-label="Sifat Ahmed, home">sifat<span>.</span></a>
+  <nav class="nav-links" id="nav-links" aria-label="Main">
+    <a href="index.html#about">About</a>
+    <a href="index.html#products">Products</a>
+    <a href="index.html#stack">Stack</a>
+    <a href="index.html#services">Services</a>
+    <a href="index.html#contact">Contact</a>
+  </nav>
+  <a class="btn btn-ghost nav-cta" href="index.html#contact">Start a brief</a>
+  <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links"><span class="menu-lines" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+</header>
+<main id="main">
+  <section class="lost" aria-labelledby="lost-title">
+    <p class="lost-word" aria-hidden="true">404</p>
+    <canvas class="lost-sparks" id="sparks" aria-hidden="true"></canvas>
+    <img src="assets/sifat-sm.webp" alt="Illustrated portrait of Sifat Ahmed sitting on a folding chair" width="480" height="720">
+    <div class="lost-copy">
+      <h1 id="lost-title">This page is not in the studio.</h1>
+      <p>The link may be old, or the address has a typo. Everything on this site is one click away from the home page.</p>
+      <div>
+        <a class="btn btn-solid" href="index.html">Back to the studio</a>
+        <a class="btn btn-ghost" href="index.html#products">See the products</a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <p>© 2026 Sifat Ahmed</p>
+  <p class="foot-links"><a href="https://sifat.email">sifat.email</a><a href="https://sifat.codes">sifat.codes</a><a href="index.html">Home</a></p>
+</footer>
+<script type="module">
+  import { initNav } from './js/ui.js';
+  initNav();
+  // warm sparks drifting up through the light, pushed aside by the cursor
+  const c = document.getElementById('sparks'), x = c.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w, h, mx = -9999, my = -9999, last = performance.now();
+  const sp = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 1.8, v: .02 + Math.random() * .05, p: Math.random() * 6.28, dx: 0 }));
+  const size = () => { const dpr = Math.min(devicePixelRatio || 1, 2); w = c.clientWidth; h = c.clientHeight; c.width = w * dpr; c.height = h * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  addEventListener('resize', () => { size(); if (still) draw(last); });
+  size();
+  addEventListener('pointermove', (e) => { const b = c.getBoundingClientRect(); mx = e.clientX - b.left; my = e.clientY - b.top; }, { passive: true });
+  function draw(t) {
+    const dt = Math.min((t - last) / 1000, .1); last = t;
+    x.clearRect(0, 0, w, h); x.globalCompositeOperation = 'lighter';
+    for (const s of sp) {
+      if (!still) { s.y -= s.v * dt; s.p += dt; if (s.y < -.02) { s.y = 1.02; s.x = Math.random(); } }
+      const px = s.x * w + Math.sin(s.p) * 8 + s.dx, py = s.y * h;
+      const ddx = px - mx, ddy = py - my, d2 = ddx * ddx + ddy * ddy;
+      if (d2 < 14400) s.dx += (ddx / Math.sqrt(d2 + 1)) * 60 * dt;
+      s.dx *= .96;
+      x.fillStyle = 'rgba(255,' + (150 + s.r * 30 | 0) + ',70,' + (.35 + .4 * Math.sin(s.p * 2)).toFixed(2) + ')';
+      x.beginPath(); x.arc(px, py, s.r, 0, 6.283); x.fill();
+    }
+    if (!still && !document.hidden) requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !still) { last = performance.now(); requestAnimationFrame(draw); } });
+</script>
+</body>
+</html>

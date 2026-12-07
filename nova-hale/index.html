@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nova Hale, creative developer in Rotterdam</title>
+  <meta name="description" content="Nova Hale is a creative developer in Rotterdam building interactive web experiences, WebGL campaigns and data visualisations for brands and museums.">
+  <link rel="canonical" href="https://nova-hale.sifat.codes/">
+  <meta name="theme-color" content="#0a0b1d">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%238fb8ff'/%3E%3Cstop offset='1' stop-color='%23ffb592'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%230a0b1d'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='url(%23g)' stroke-width='5' stroke-dasharray='0.5 6' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='6' fill='url(%23g)'/%3E%3C/svg%3E">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Nova Hale">
+  <meta property="og:title" content="Nova Hale, creative developer in Rotterdam">
+  <meta property="og:description" content="Nova Hale is a creative developer in Rotterdam building interactive web experiences, WebGL campaigns and data visualisations for brands and museums.">
+  <meta property="og:url" content="https://nova-hale.sifat.codes/">
+  <meta property="og:image" content="https://nova-hale.sifat.codes/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Nova Hale, creative developer in Rotterdam">
+  <meta name="twitter:description" content="Nova Hale is a creative developer in Rotterdam building interactive web experiences, WebGL campaigns and data visualisations for brands and museums.">
+  <meta name="twitter:image" content="https://nova-hale.sifat.codes/og.jpg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&display=swap">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="modulepreload" href="./vendor/three.min.js">
+  <script>(function(){var r=document.documentElement;r.classList.add('js');try{var t=localStorage.getItem('nh-theme');if(t==='light'||t==='dark')r.setAttribute('data-theme',t);var m=localStorage.getItem('nh-motion');if(m==='calm'||m==='full')r.setAttribute('data-motion',m);}catch(e){}
+r.classList.add('curtain-on');var goal=0.04,shown=0,lift,t0=performance.now();
+window.__nhCurtain=new Promise(function(res){lift=res;});
+window.__nhLoad=function(p){if(p>goal)goal=p;};
+function tick(){var el=document.getElementById('curtain');var dest=goal>=1?1:Math.min(Math.max(goal,shown+0.0016),goal+0.09);shown+=(dest-shown)*(goal>=1?0.16:0.08);
+if(el){el.style.setProperty('--p',shown.toFixed(4));var n=el.querySelector('.curtain-pct');if(n)n.textContent=String(Math.round(shown*100));}
+if(goal>=1&&shown>0.99){r.classList.add('curtain-lift');lift();setTimeout(function(){r.classList.remove('curtain-on');},1500);return;}
+if(performance.now()-t0>14000)goal=1;requestAnimationFrame(tick);}
+requestAnimationFrame(tick);})();</script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Nova Hale",
+    "jobTitle": "Creative developer",
+    "description": "Creative developer building interactive web experiences, WebGL campaigns and data visualisations for brands and museums.",
+    "url": "https://nova-hale.sifat.codes/",
+    "image": "https://nova-hale.sifat.codes/og.jpg",
+    "email": "mailto:studio@novahale.studio",
+    "telephone": "+31 10 555 0142",
+    "address": { "@type": "PostalAddress", "addressLocality": "Rotterdam", "addressCountry": "NL" },
+    "knowsAbout": ["WebGL", "Creative coding", "Data visualisation", "Interactive installations", "Three.js", "GLSL shaders"],
+    "knowsLanguage": ["en", "nl", "de"]
+  }
+  </script>
+</head>
+<body class="page-home">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="curtain" id="curtain" aria-hidden="true">
+    <div class="curtain-inner">
+      <p class="curtain-mark"><span>Nova</span> <em>Hale</em></p>
+      <div class="curtain-meter"><span class="curtain-bar"></span></div>
+      <p class="curtain-meta"><span>Gathering the light</span><span><span class="curtain-pct">0</span>%</span></p>
+    </div>
+  </div>
+
+  <div class="backdrop" aria-hidden="true"></div>
+  <div class="field" id="field">
+    <canvas id="field-canvas" aria-hidden="true"></canvas>
+    <div class="field-fallback" aria-hidden="true"></div>
+  </div>
+  <div class="fx" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./" aria-current="page">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">Nova Hale</span>
+      </a>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="./work.html">Work</a></li>
+          <li><a href="./about.html">About</a></li>
+          <li><a class="nav-cta" href="./#contact">Start a project</a></li>
+        </ul>
+      </nav>
+      <div class="header-tools">
+        <button class="pref-btn" type="button" data-pref="theme" aria-pressed="false" title="Light theme"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg><span class="sr-only">Light theme</span></button>
+        <button class="pref-btn" type="button" data-pref="motion" aria-pressed="false" title="Calm motion"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path class="wave-line" d="M3 12c2.4-4.5 4.6-4.5 7 0s4.6 4.5 7 0c1.2-2.2 2.6-3 4-2.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="sr-only">Calm motion</span></button>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+          <span class="menu-toggle-label">Menu</span>
+          <span class="menu-toggle-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="rail" id="rail" aria-label="Project chapters">
+    <ol id="rail-list"></ol>
+  </nav>
+
+  <main id="main">
+    <section class="hero" id="hero" data-stop="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title" class="hero-title">Nova <em>Hale</em></h1>
+      <p class="hero-role" data-intro="1">Creative developer, Rotterdam</p>
+      <p class="hero-note" data-intro="1"><span class="status-dot" aria-hidden="true"></span>Booking projects from March 2027</p>
+      <div class="hero-bottom">
+        <p class="hero-pitch" data-split data-intro="2">I turn data, collections and campaigns into things people want to touch: interactive sites, WebGL launches and installations for brands and museums.</p>
+        <div class="hero-actions" data-intro="3">
+          <a class="button button-solid" href="#work">See selected work</a>
+          <a class="button button-ghost" href="#contact">Start a project</a>
+        </div>
+      </div>
+      <p class="hero-hint" data-intro="4" data-needs-webgl><span class="hint-pointer">Move to pull the light, click to send a ripple.</span><span class="hint-touch">Tap the field to send a ripple.</span> <span class="key-hint">Press <kbd>J</kbd> and <kbd>K</kbd> to move between projects.</span></p>
+      <p class="sr-only">Behind the page, sixty thousand points of light stream in from the distance and gather into a tilted ring around the name Nova Hale, passing in front of and behind the letters. As you scroll, the field reshapes into a different form for each project. It is decorative; every project it represents is described in text.</p>
+    </section>
+
+    <section class="chapters" id="work" aria-labelledby="work-title">
+      <header class="chapters-intro" data-stop="intro">
+        <h2 id="work-title" class="chapters-title" data-split>Selected work</h2>
+        <p class="chapters-lede" data-split>Six projects from 2023 to 2026. Each one gives the field its own form, its own light. Scroll through them, or jump straight to one with the index.</p>
+        <a class="text-link" href="./work.html" id="all-work-link">All projects, with filters</a>
+      </header>
+      <div class="chapter-list" id="chapter-list"></div>
+    </section>
+
+    <section class="approach" id="approach" data-stop="approach" aria-labelledby="approach-title">
+      <div class="approach-head">
+        <h2 id="approach-title" class="section-title">Approach</h2>
+        <p class="approach-statement">Code is my sketchbook. I prototype in the browser from the first week, so you react to something you can <em>touch</em>, not a slide about it.</p>
+      </div>
+      <div class="services" id="services"></div>
+      <p class="approach-more"><a class="button button-ghost" href="./about.html">Process, services and CV</a></p>
+    </section>
+
+    <section class="now" id="now" data-stop="now" aria-labelledby="now-title">
+      <div class="now-inner">
+        <h2 id="now-title" class="section-title">Now</h2>
+        <p class="now-lede">I grew up between a container port and a planetarium, which explains most of my work. After six years as a developer at studios in Amsterdam and Berlin, I went independent in 2021 and moved back to the river.</p>
+        <div class="now-grid">
+          <div>
+            <h3 class="now-subtitle">This winter</h3>
+            <ul class="now-list">
+              <li>Building a tide-driven light line along a Rotterdam quay, switched on in February.</li>
+              <li>Teaching an evening course in shaders for designers, twelve students per term.</li>
+              <li>Writing a short field guide to museum interfaces that work for everyone.</li>
+            </ul>
+          </div>
+          <dl class="now-facts">
+            <div><dt>Based in</dt><dd>Katendrecht, Rotterdam</dd></div>
+            <div><dt>Working with</dt><dd>Teams across Europe, on site or remote</dd></div>
+            <div><dt>Languages</dt><dd>English, Dutch, German</dd></div>
+            <div><dt>Independent since</dt><dd>2021</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="recognition" id="recognition" data-stop="recognition" aria-labelledby="recognition-title">
+      <h2 id="recognition-title" class="section-title">Recognition</h2>
+      <div class="recognition-grid">
+        <div>
+          <h3 class="recognition-subtitle">Awards</h3>
+          <ul class="honours">
+            <li><span class="honour-year">2026</span><span class="honour-name">Gold, data storytelling</span><span class="honour-source">Northern Interaction Awards, for Tidewater</span></li>
+            <li><span class="honour-year">2025</span><span class="honour-name">Best museum experience</span><span class="honour-source">Lowlands Digital Heritage Prize, for Resonance</span></li>
+            <li><span class="honour-year">2025</span><span class="honour-name">Site of the month</span><span class="honour-source">Signal &amp; Form, for Night Bloom</span></li>
+            <li><span class="honour-year">2024</span><span class="honour-name">Jury commendation</span><span class="honour-source">Open Collections Forum, for Atlas of Small Things</span></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="recognition-subtitle">Press and talks</h3>
+          <ul class="honours">
+            <li><span class="honour-year">2026</span><span class="honour-name">“Making the sea legible”</span><span class="honour-source">Kader Magazine, interview</span></li>
+            <li><span class="honour-year">2026</span><span class="honour-name">Shaders for people who hate maths</span><span class="honour-source">Talk at Pixel Harbour, Rotterdam</span></li>
+            <li><span class="honour-year">2025</span><span class="honour-name">Ten makers to watch</span><span class="honour-source">Northfold Design Review</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="clients">
+        <h3 class="recognition-subtitle">Clients and collaborators</h3>
+        <ul class="client-list" id="client-list"></ul>
+      </div>
+    </section>
+
+    <section class="contact" id="contact" data-stop="contact" aria-labelledby="contact-title">
+      <div class="contact-intro">
+        <h2 id="contact-title" class="section-title">Start a project</h2>
+        <p class="contact-lede">Tell me what you are making and who it is for. I reply to every brief within two working days, usually with a question or two.</p>
+        <ul class="contact-direct">
+          <li><a href="mailto:studio@novahale.studio">studio@novahale.studio</a></li>
+          <li><a href="tel:+31105550142">+31 10 555 0142</a></li>
+        </ul>
+      </div>
+
+      <div class="contact-form-wrap">
+        <form class="brief-form" data-form="brief" data-done="form-done" novalidate>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="f-name">Your name</label>
+              <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="f-name-error">
+              <p class="field-error" id="f-name-error" hidden></p>
+            </div>
+            <div class="form-field">
+              <label for="f-email">Email</label>
+              <input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="f-email-error">
+              <p class="field-error" id="f-email-error" hidden></p>
+            </div>
+            <div class="form-field">
+              <label for="f-org">Organisation <span class="optional">(optional)</span></label>
+              <input id="f-org" name="organisation" type="text" autocomplete="organization">
+            </div>
+            <div class="form-field">
+              <label for="f-type">Kind of project</label>
+              <select id="f-type" name="type" required aria-describedby="f-type-error">
+                <option value="">Choose one</option>
+                <option>Interactive campaign</option>
+                <option>Data visualisation</option>
+                <option>Museum or installation</option>
+                <option>Prototype or partnership</option>
+                <option>Something else</option>
+              </select>
+              <p class="field-error" id="f-type-error" hidden></p>
+            </div>
+            <div class="form-field">
+              <label for="f-budget">Budget range</label>
+              <select id="f-budget" name="budget">
+                <option value="">Not sure yet</option>
+                <option>Under €15,000</option>
+                <option>€15,000 to €40,000</option>
+                <option>€40,000 to €90,000</option>
+                <option>Over €90,000</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="f-when">Ideal launch <span class="optional">(optional)</span></label>
+              <input id="f-when" name="launch" type="text" placeholder="For example, spring 2027">
+            </div>
+            <div class="form-field form-field-wide">
+              <label for="f-msg">The short version</label>
+              <textarea id="f-msg" name="message" rows="4" required minlength="20" aria-describedby="f-msg-error" placeholder="What it is, who it is for, and what success looks like."></textarea>
+              <p class="field-error" id="f-msg-error" hidden></p>
+            </div>
+          </div>
+          <p class="form-error" role="alert" hidden></p>
+          <div class="form-actions">
+            <button class="button button-solid" type="submit">Send the brief</button>
+            <p class="form-note">No mailing lists. Your brief stays between us.</p>
+          </div>
+        </form>
+        <div class="form-done" id="form-done" role="status" tabindex="-1" hidden>
+          <p class="form-done-title">Thank you<span data-done-name></span>.</p>
+          <p>Your brief has landed. Expect a reply within two working days, from a person, with a question or two.</p>
+          <button class="button button-ghost" type="button" data-form-reset>Send another brief</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p class="footer-mark">Nova <em>Hale</em></p>
+      <ul class="footer-links">
+        <li><a href="./work.html">Work</a></li>
+        <li><a href="./about.html">About</a></li>
+        <li><a href="./#contact">Contact</a></li>
+        <li><a href="mailto:studio@novahale.studio">studio@novahale.studio</a></li>
+      </ul>
+      <div class="footer-legal">
+        <p>© 2026 Nova Hale. Creative development from Rotterdam.</p>
+        <p class="credit">Website by <a href="https://sifat.codes/">Sifat Ahmed</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <p class="sr-only" id="field-status" aria-live="polite"></p>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

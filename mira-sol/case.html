@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case study, Mira Sol</title>
+<meta name="description" content="A product design case study by Mira Sol: the problem, the decisions, a working prototype and the results.">
+<link rel="canonical" href="https://mira-sol.sifat.codes/case.html">
+<meta name="theme-color" content="#F0EEE9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2064%2064'%3E%3Crect%20width%3D'64'%20height%3D'64'%20rx%3D'14'%20fill%3D'%2316171D'%2F%3E%3Cpath%20d%3D'M17%2040a15%2015%200%200%201%2030%200z'%20fill%3D'%23F2B23E'%2F%3E%3Cpath%20d%3D'M10%2040h44'%20stroke%3D'%23F0EEE9'%20stroke-width%3D'3.2'%20stroke-linecap%3D'round'%2F%3E%3C%2Fsvg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mira Sol">
+<meta property="og:title" content="Case study, Mira Sol">
+<meta property="og:description" content="A product design case study by Mira Sol: the problem, the decisions, a working prototype and the results.">
+<meta property="og:url" content="https://mira-sol.sifat.codes/case.html">
+<meta property="og:image" content="https://mira-sol.sifat.codes/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mira Sol, product and interface designer: calm interfaces for complicated products">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Case study, Mira Sol">
+<meta name="twitter:description" content="A product design case study by Mira Sol: the problem, the decisions, a working prototype and the results.">
+<meta name="twitter:image" content="https://mira-sol.sifat.codes/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200..700;1,6..72,200..700&family=Geist:wght@300..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/proto.css">
+<link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Mira Sol, home"><svg class="mark" viewBox="0 0 30 30" aria-hidden="true"><path class="m-sun" d="M7 18a8 8 0 0 1 16 0z"/><path class="m-line" d="M3 18h24"/></svg><span>Mira Sol</span></a>
+    <nav class="nav" aria-label="Main">
+      <ul><li><a class="nl" href="work.html" aria-current="page">Work</a></li><li><a class="nl" href="about.html">About</a></li><li><a class="nl" href="writing.html">Writing</a></li><li><a class="nl" href="contact.html">Contact</a></li></ul>
+      <span class="status"><i aria-hidden="true"></i>Booking from February 2027</span>
+      <a class="btn btn-sm magnetic header-cta" href="contact.html">Start a project</a>
+    </nav>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><span></span></button>
+  </div>
+</header>
+<div class="mobile-panel" id="mobileMenu">
+  <nav aria-label="Mobile">
+    <ul><li><a href="index.html">Home<small>Start here</small></a></li><li><a href="work.html" aria-current="page">Work<small>Eight projects</small></a></li><li><a href="about.html">About<small>Services and process</small></a></li><li><a href="writing.html">Writing<small>Notes on craft</small></a></li><li><a href="contact.html">Contact<small>Dates and a quote</small></a></li></ul>
+  </nav>
+  <div class="mp-foot">
+    <span class="status"><i aria-hidden="true"></i>Booking from February 2027</span>
+    <a class="btn" href="contact.html">Start a project</a>
+  </div>
+</div>
+<main id="main" tabindex="-1">
+<article id="case">
+  <section class="page-intro wrap case-head">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="work.html">Work</a><span aria-hidden="true">/</span><span id="crumb">Case study</span></nav>
+    <h1 class="h-display" id="caseTitle">Case study</h1>
+    <p class="lead case-sum" id="caseSum"></p>
+    <dl class="meta-grid" id="caseMeta"></dl>
+  </section>
+  <section class="wrap" aria-labelledby="proto-h">
+    <h2 class="sr-only" id="proto-h">Prototype</h2>
+    <div class="proto-stage" id="stage"></div>
+    <div class="ps-bar">
+      <div class="ps-ctrl">
+        <button class="icon-btn" type="button" id="prev" aria-label="Previous screen"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg></button>
+        <button class="icon-btn" type="button" id="play" aria-label="Play prototype" aria-pressed="false"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path class="ic-play" d="M6 4.5v11l9-5.5z"/></svg></button>
+        <button class="icon-btn" type="button" id="next" aria-label="Next screen"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></button>
+      </div>
+      <ol class="ps-steps" id="steps" aria-label="Prototype screens"></ol>
+      <p class="ps-note" id="flowNote"></p>
+      <p class="sr-only" id="stepLive" aria-live="polite"></p>
+    </div>
+  </section>
+  <section class="sec wrap" aria-labelledby="res-h"><h2 class="sr-only" id="res-h">Results</h2><div class="metrics" id="metrics"></div></section>
+  <section class="wrap">
+    <div class="story"><h2>The problem</h2><div class="prose" id="problem"></div></div>
+    <div class="story"><h2>What we changed</h2><div class="prose" id="approach"></div></div>
+  </section>
+  <section class="sec wrap" style="padding-bottom:0" aria-labelledby="dec-h">
+    <div class="sec-head"><h2 class="h-2" id="dec-h">Three decisions that did the work</h2></div>
+    <div class="decisions" id="decisions"></div>
+  </section>
+  <section class="sec wrap" aria-labelledby="ba-h">
+    <div class="sec-head"><h2 class="h-2" id="ba-h">Before and after</h2><p>Drag the handle, or use the arrow keys, to compare the old screen with the one that shipped.</p></div>
+    <div class="ba" id="ba"></div>
+  </section>
+  <section class="wrap" aria-labelledby="fl-h">
+    <div class="sec-head"><h2 class="h-2" id="fl-h">The flow, screen by screen</h2><p>Select a screen to jump the prototype to it.</p></div>
+    <div class="flowstrip" id="flowstrip"></div>
+  </section>
+  <section class="sec wrap" aria-labelledby="sp-h">
+    <div class="story" style="border-top:0;padding-top:0"><h2 id="sp-h">Project details</h2><table class="spec-table" id="specs"></table></div>
+    <figure class="case-quote on-dark" id="cquote"></figure>
+  </section>
+  <nav class="wrap pager" id="pager" aria-label="More projects"></nav>
+</article>
+</main>
+<footer class="site-footer on-dark" data-dark>
+  <div class="f-sun" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="f-top">
+      <div>
+        <h2>Have a product that feels harder than it should?</h2>
+        <a class="f-mail" href="mailto:hello@mirasol.design">hello@mirasol.design <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 15L15 5M7 5h8v8"/></svg></a>
+      </div>
+      <div class="f-cols">
+        <div><h3>Pages</h3><ul><li><a href="work.html">Work</a></li><li><a href="about.html">About</a></li><li><a href="writing.html">Writing</a></li><li><a href="contact.html">Start a project</a></li></ul></div>
+        <div><h3>Studio</h3><ul><li><span>Rua dos Remédios 41</span></li><li><span>1100-445 Lisbon</span></li><li><span>Lisbon time&nbsp;<b class="f-clock" data-clock>09:41</b></span></li></ul></div>
+        <div><h3>Contact</h3><ul><li><a href="mailto:hello@mirasol.design">hello@mirasol.design</a></li><li><a href="tel:+351210555014">+351 210 555 014</a></li><li><span>Mon to Thu, 9:00 to 17:00</span></li></ul></div>
+      </div>
+    </div>
+    <div class="f-bottom">
+      <span>© 2026 Mira Sol Design, Lda.</span>
+      <a href="https://sifat.codes/">Website by Sifat Ahmed</a>
+      <button class="gridtoggle" type="button" data-grid-toggle aria-pressed="false">Show layout grid <kbd>G</kbd></button>
+    </div>
+  </div>
+</footer>
+<script type="module" src="js/case.js"></script>
+</body>
+</html>
