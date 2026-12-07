@@ -1,0 +1,31 @@
+/* 404: the ball that bounced out of the frame */
+.nf { position: relative; min-height: 100svh; display: flex; align-items: flex-end; overflow: hidden; color: var(--milk); padding: 140px 0 clamp(60px, 8vw, 110px);
+  background: radial-gradient(60% 70% at 85% 10%, rgba(110, 96, 255, .7), transparent 70%), linear-gradient(180deg, var(--cobalt) 0%, var(--cobalt-deep) 100%); }
+.nf-frame { position: absolute; left: 50%; top: 52%; width: min(46vw, 640px); aspect-ratio: 16 / 9; translate: -10% -70%; pointer-events: none; }
+.nf-corner { position: absolute; width: 34px; height: 34px; border: 3px solid var(--milk-2); }
+.nf-corner.tl { left: 0; top: 0; border-width: 3px 0 0 3px; }
+.nf-corner.tr { right: 0; top: 0; border-width: 3px 3px 0 0; }
+.nf-corner.bl { left: 0; bottom: 0; border-width: 0 0 3px 3px; }
+.nf-corner.br { right: 0; bottom: 0; border-width: 0 3px 3px 0; }
+.nf-hud { position: absolute; left: 14px; top: 12px; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; letter-spacing: .06em; }
+.nf-hud i { width: 9px; height: 9px; border-radius: 50%; background: #FF4D4D; }
+.js-motion .nf-hud i { animation: rec 1.6s steps(1) infinite; }
+@keyframes rec { 50% { opacity: .25; } }
+.nf-ball { position: absolute; left: 10%; bottom: 8%; width: 13%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 33% 28%, #fff 0 5%, #FFC2A3 14%, var(--tangerine) 48%, #8E2104); transform-origin: 50% 100%; }
+.nf-shadow { position: absolute; left: 10%; bottom: 6%; width: 13%; height: 4%; border-radius: 50%; background: rgba(5, 0, 40, .45); }
+.js-motion .nf-ball { animation: nf-x 3.6s linear infinite, nf-y 1.2s cubic-bezier(.33, 0, .66, 1) infinite; }
+.js-motion .nf-shadow { animation: nf-x 3.6s linear infinite, nf-s 1.2s cubic-bezier(.33, 0, .66, 1) infinite; }
+@keyframes nf-x { 0% { translate: 0 0; } 100% { translate: 900% 0; } }
+@keyframes nf-y { 0%, 100% { margin-bottom: 0; scale: 1.2 .8; } 8% { scale: .92 1.1; } 50% { margin-bottom: 30%; scale: 1 1; } 92% { scale: .96 1.06; } }
+@keyframes nf-s { 0%, 100% { scale: 1; opacity: 1; } 50% { scale: .5; opacity: .4; } }
+.nf-copy { position: relative; z-index: 2; }
+.nf-k { font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--butter); margin-bottom: 14px; }
+.nf h1 { font-family: var(--display); font-size: clamp(72px, 13vw, 230px); line-height: .82; letter-spacing: -.045em; max-width: 9ch; }
+.nf .lead { margin-top: 26px; color: var(--milk-2); max-width: 36ch; }
+.nf-btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+@media (max-width: 820px) {
+  .nf-frame { width: 84vw; left: 8vw; top: 120px; translate: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nf-ball { left: 60%; }
+}
