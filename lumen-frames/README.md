@@ -1,40 +1,25 @@
 # Lumen Frames
 
-Cinematic, let the photos speak. A photographer website demo.
+Travel and portrait photography by a fictional Lisbon photographer, built like a roll of film.
 
 **Live:** https://lumen-frames.sifat.codes/
 
-![Lumen Frames preview](preview.jpg)
+![Lumen Frames website preview](preview.jpg)
 
 ## About
-
-Lumen Frames is a fictional brand. I designed and built this site as a demo of what a modern photographer website can look like: responsive, animated and fast to load.
-
-- Single `index.html` file: hand-written HTML, CSS and vanilla JavaScript, no build step
-- Scroll-reveal and hover animations, with `prefers-reduced-motion` support
-- Mobile-first layout tested from 390px phones to 1440px desktops
-- Photos from [Unsplash](https://unsplash.com/license)
+- Eight pages: home, the archive, stories and a story page per journey (`story.html?id=the-long-walk`), prints and a print configurator (`print.html?id=caravan`), sessions, about with contact, plus a matching 404
+- A lens aperture opens the home page, a film roll scrolls past the gate, the aperture closes as you scroll a portrait, and each journey's route draws itself across a topographic map
+- Tools: archive filter, search and light table, a print configurator with a to-scale wall preview, a cart with shipping by region, and a session planner that computes the real sunrise, sunset and golden hour in Lisbon for the date you pick
+- Validated forms with inline errors, choices saved on your device, View Transitions between pages and `?reel` for an unattended screen-recording tour
+- Responsive from 390px phones to 1920px screens, keyboard friendly, and still under `prefers-reduced-motion`
 
 ## Use it
+Free to use under the MIT license: take the code for your own project.
 
-Free to use under the MIT license: take the code for your own project, change the content and ship it.
+    npx serve .
 
-1. [Download the ZIP](https://github.com/hellosifat-dev/lumen-frames-site/archive/refs/heads/main.zip) or clone the repo.
-2. Open `index.html` in a browser, or serve the folder:
+Open http://localhost:3000. It has no build step and no dependencies.
 
-   ```sh
-   npx serve .
-   ```
+All demos: https://sifat.codes/#websites · Instagram: [@sifat.ahmed_](https://www.instagram.com/sifat.ahmed_/) · hello@sifat.email
 
-3. Replace the brand name, text and photos with your own. There is no build step.
-
-Brand content is fictional; photos are from [Unsplash](https://unsplash.com/license) under their license.
-
-## More demos
-
-All websites: https://sifat.codes/#websites
-
-Want a website like this? Message me on Instagram [@sifat.ahmed_](https://www.instagram.com/sifat.ahmed_/) or email hello@sifat.email.
-
----
-Built by [Sifat Ahmed](https://sifat.email), full-stack developer.
+Built by [Sifat Ahmed](https://sifat.codes), full-stack developer.

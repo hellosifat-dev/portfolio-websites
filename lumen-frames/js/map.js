@@ -66,7 +66,7 @@ const kmBetween = (a, b) => { const R = 6371, dLa = (b.lat - a.lat) * Math.PI / 
 /**
  * Build a route map into `host` for a story. Returns { setProgress(p) } where p runs 0..stops-1 (fractional).
  */
-export function routeMap(host, st, { labels = true, compact = false } = {}) {
+export function routeMap(host, st, { labels = true, compact = false, inset = null } = {}) {
   host.classList.add('rmap');
   host.innerHTML = '';
   const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
@@ -87,11 +87,13 @@ export function routeMap(host, st, { labels = true, compact = false } = {}) {
     let minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
     const padX = compact ? .14 : .16, padY = compact ? .2 : .2;
     const spanX = Math.max(maxX - minX, .05), spanY = Math.max(maxY - minY, .05);
-    const scale = Math.min(w * (1 - padX * 2) / spanX, h * (1 - padY * 2) / spanY);
+    const ins = (typeof inset === 'function' ? inset(w, h) : inset) || { l: 0, r: 0, t: 0, b: 0 };
+    const bw = w * (1 - ins.l - ins.r), bh = h * (1 - ins.t - ins.b), bx = w * ins.l + bw / 2, by = h * ins.t + bh / 2;
+    const scale = Math.min(bw * (1 - padX * 2) / spanX, bh * (1 - padY * 2) / spanY);
     const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
-    const P = s => [w / 2 + (s.lon * kx - cx) * scale, h / 2 + (-s.lat - cy) * scale];
+    const P = s => [bx + (s.lon * kx - cx) * scale, by + (-s.lat - cy) * scale];
     const pts = st.stops.map(P);
-    const inv = (x, y) => ({ lon: ((x - w / 2) / scale + cx) / kx, lat: -((y - h / 2) / scale + cy) });
+    const inv = (x, y) => ({ lon: ((x - bx) / scale + cx) / kx, lat: -((y - by) / scale + cy) });
 
     drawTopo(canvas, st.id, w, h, pts);
     canvas.style.width = w + 'px'; canvas.style.height = h + 'px';

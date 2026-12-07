@@ -373,3 +373,12 @@ export const KIT = [
 
 // availability seed for the booking calendar: days of the month that are already taken
 export const BOOKED = [3, 7, 8, 12, 15, 19, 22, 23, 27];
+
+export const PRINT_FAQ = [
+  ['How are the prints made?', 'Every print is made in the studio on an Epson SC-P9500 with pigment inks, on Hahnemühle Photo Rag or Baryta Prestige. I proof each one at the final size, then sign and number it in pencil on the front margin.'],
+  ['How long does delivery take?', 'Unframed prints leave the studio within five working days, framed prints within ten. Delivery times per region are listed above, and every parcel is tracked and insured.'],
+  ['How are they packed?', 'Unframed prints travel rolled in acid-free tissue inside a 10 cm tube. Framed prints travel in a wooden crate with corner protectors; the crate is yours to keep or send back free of charge.'],
+  ['How should I hang and care for a print?', 'Away from direct sun and radiators. Museum glass blocks 99% of UV light, so framed prints can live in a bright room. Unframed prints should be handled with clean, dry hands, by the edges.'],
+  ['What happens when an edition sells out?', 'It is closed for good. Each frame is printed in one edition of 25 across all sizes, plus two artist proofs that stay with the studio.'],
+  ['Can I return a print?', 'Within 30 days, in its original packing, for a full refund. Framed prints are collected from your door at no cost within the EU.'],
+];

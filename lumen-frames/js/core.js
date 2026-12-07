@@ -46,8 +46,8 @@ export function toast(msg, action) {
   if (!toastWrap) { toastWrap = document.createElement('div'); toastWrap.className = 'toasts'; toastWrap.setAttribute('role', 'status'); toastWrap.setAttribute('aria-live', 'polite'); document.body.append(toastWrap); }
   const t = document.createElement('div');
   t.className = 'toast';
-  t.innerHTML = icon.check + `<span>${esc(msg)}</span>` + (action ? `<a href="${action.href}">${esc(action.label)}</a>` : '');
-  if (action && action.onClick) t.querySelector('a').addEventListener('click', e => { e.preventDefault(); action.onClick(); });
+  t.innerHTML = icon.check + `<span>${esc(msg)}</span>` + (action ? (action.href ? `<a href="${action.href}">${esc(action.label)}</a>` : `<button type="button">${esc(action.label)}</button>`) : '');
+  if (action && action.onClick) t.querySelector('a, button').addEventListener('click', e => { e.preventDefault(); action.onClick(); });
   toastWrap.append(t);
   setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 260); }, 3600);
 }
