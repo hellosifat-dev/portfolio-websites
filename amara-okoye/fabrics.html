@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloth | Amara Okoye</title>
+<meta name="description" content="Handle eight Nigerian and silk cloths: hang one on the line, turn up the wind, pull it with your hand and order real swatches.">
+<link rel="canonical" href="https://amara-okoye.sifat.codes/fabrics.html">
+<meta name="theme-color" content="#f4b324">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23f4b324'/%3E%3Cpath d='M8 14q12 8 24 0 12 8 24 0l-3 38q-11-6-21 0-10 5-21 0z' fill='%2316246b'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='3'%3E%3Ccircle cx='32' cy='34' r='10'/%3E%3Ccircle cx='32' cy='34' r='4'/%3E%3C/g%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Amara Okoye">
+<meta property="og:title" content="Cloth | Amara Okoye">
+<meta property="og:description" content="Handle eight Nigerian and silk cloths: hang one on the line, turn up the wind, pull it with your hand and order real swatches.">
+<meta property="og:url" content="https://amara-okoye.sifat.codes/fabrics.html">
+<meta property="og:image" content="https://amara-okoye.sifat.codes/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cloth | Amara Okoye">
+<meta name="twitter:description" content="Handle eight Nigerian and silk cloths: hang one on the line, turn up the wind, pull it with your hand and order real swatches.">
+<meta name="twitter:image" content="https://amara-okoye.sifat.codes/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..700;1,400..700&family=Kalnia:wdth,wght@100..125,400..700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body class="room">
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr">
+  <a class="brand" href="./">Amara Okoye</a>
+  <nav class="nav" aria-label="Main">
+      <a href="collections.html">Collections</a>
+      <a href="fabrics.html" aria-current="page">Cloth</a>
+      <a href="measure.html">Made to measure</a>
+      <a href="atelier.html">Atelier</a>
+      <a href="fitting.html">Book a fitting</a>
+  </nav>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><i></i><i></i></button>
+</header>
+<div class="menu" id="menu"><nav aria-label="Menu">
+      <a href="./">Home</a>
+      <a href="collections.html">Collections</a>
+      <a href="fabrics.html" aria-current="page">Cloth</a>
+      <a href="measure.html">Made to measure</a>
+      <a href="atelier.html">Atelier</a>
+      <a href="fitting.html">Book a fitting</a>
+  </nav></div>
+<main id="main">
+<section class="room-top" id="room">
+  <h1 class="sr">Cloth room</h1>
+  <div class="room-stage"><canvas class="gl" role="img" aria-label="A cloth hanging on a line. Pull it or push it with your pointer."></canvas><div class="flat" aria-hidden="true"><canvas width="1440" height="900"></canvas></div></div>
+  <div class="room-panel">
+    <div class="room-name"><h2 class="mid" id="c-name"></h2><p id="c-from"></p></div>
+    <div class="chips" id="c-colours" role="group" aria-label="Colourways"></div>
+    <label class="range"><span>Wind</span><input type="range" id="c-wind" min="0" max="3" step=".05" value="1"><output id="c-windout">Breeze</output></label>
+    <button class="btn" type="button" id="c-add">Put a swatch in my box</button>
+  </div>
+</section>
+<div class="shelf-wrap"><div class="shelf" id="shelf" role="group" aria-label="Choose a cloth"></div></div>
+<section class="wrap cloth-facts" aria-live="polite" id="facts"></section>
+<section class="box" id="box" aria-labelledby="bx">
+  <div class="wrap box-in">
+    <div><h2 id="bx" class="big">Your swatch box</h2><p>Up to five pieces, each the size of a postcard, posted anywhere. Free, because nobody should order cloth they have not touched.</p><div class="box-slots" id="slots"></div></div>
+    <form id="box-form" class="form-box">
+      <div class="field"><label for="name">Name</label><input id="name" name="name" data-rules="required name" autocomplete="name"></div>
+      <div class="field"><label for="email">Email</label><input id="email" name="email" data-rules="required email" type="email" autocomplete="email"></div>
+      <div class="field"><label for="address">Postal address</label><textarea id="address" name="address" rows="3" data-rules="required min10" autocomplete="street-address"></textarea></div>
+      <button class="btn" type="submit">Send me the box</button>
+    </form>
+  </div>
+</section>
+</main>
+<footer class="foot">
+  <canvas class="foot-cloth" width="1600" height="150" data-strip="asooke" aria-hidden="true"></canvas>
+  <div class="foot-in">
+    <p class="foot-say">Bring a photograph, a cloth from your grandmother, or only a date.</p>
+    <a class="btn btn-light" href="fitting.html">Book a fitting</a>
+    <div class="foot-cols">
+      <p>14 Raymond Njoku Street<br>Ikoyi, Lagos</p>
+      <p>Tuesday to Saturday<br>10:00 to 18:00</p>
+      <p><a href="mailto:studio@amaraokoye.example">studio@amaraokoye.example</a><br><a href="tel:+2348005550142">+234 800 555 0142</a></p>
+      <nav aria-label="Footer"><a href="collections.html">Collections</a><a href="fabrics.html">Cloth</a><a href="measure.html">Made to measure</a><a href="atelier.html">Atelier</a></nav>
+    </div>
+    <div class="foot-end"><p>© 2026 Amara Okoye</p><p>Website by <a href="https://sifat.codes/">Sifat Ahmed</a></p></div>
+  </div>
+</footer>
+<script type="module" src="js/cloth-room.js"></script>
+</body>
+</html>

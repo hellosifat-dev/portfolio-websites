@@ -1,0 +1,127 @@
+// Cloth: a net of points joined by threads (Verlet integration), plus the material that makes it look like one.
+import * as THREE from '../vendor/three.min.js';
+import { fabric, paint } from './fabrics.js';
+
+export class Cloth {
+  /** nu x nv points. place(u, v, out) gives each point's starting position; loop joins the sides into a tube. */
+  constructor({ nu, nv, w, h, place, loop = false, restU, restV }) {
+    this.nu = nu; this.nv = nv; this.loop = loop; const n = this.n = nu * nv;
+    this.p = new Float32Array(n * 3); this.q = new Float32Array(n * 3); this.free = new Float32Array(n).fill(1);
+    this.home = new Float32Array(n * 3); this.tetherTo = new Int32Array(n).fill(-1); this.tether = new Float32Array(n);
+    const o = [0, 0, 0], uv = new Float32Array((nu + (loop ? 1 : 0)) * nv * 2);
+    for (let j = 0, k = 0; j < nv; j++) for (let i = 0; i < nu; i++, k += 3) { place(i / (loop ? nu : nu - 1), j / (nv - 1), o); this.p.set(o, k); this.q.set(o, k); this.home.set(o, k); }
+    const A = [], B = [], L = [], K = [], du = w / (loop ? nu : nu - 1), dv = h / (nv - 1), id = (i, j) => j * nu + (loop ? (i + nu) % nu : i);
+    const ru = restU || (() => du), rv = restV || (() => dv);
+    const add = (a, b, l, k) => { A.push(a); B.push(b); L.push(l); K.push(k); };
+    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
+      const R = loop || i < nu - 1, D = j < nv - 1, x = ru(j), y = rv(j);
+      if (D) add(id(i, j), id(i, j + 1), y, 1);
+      if (R) add(id(i, j), id(i + 1, j), x, 1);
+      if (R && D) { const d = Math.hypot(x, y); add(id(i, j), id(i + 1, j + 1), d, .35); add(id(i + 1, j), id(i, j + 1), d, .35); }
+      if (loop || i < nu - 2) add(id(i, j), id(i + 2, j), x * 2, -1);
+      if (j < nv - 2) add(id(i, j), id(i, j + 2), y * 2, -1);
+    }
+    this.A = Uint16Array.from(A); this.B = Uint16Array.from(B); this.L = Float32Array.from(L); this.K = Float32Array.from(K);
+    // geometry; a tube repeats its first column so the pattern can close
+    const gu = this.gu = nu + (loop ? 1 : 0), g = this.geo = new THREE.BufferGeometry(), ix = [];
+    for (let j = 0; j < nv; j++) for (let i = 0; i < gu; i++) { uv[(j * gu + i) * 2] = i / (gu - 1); uv[(j * gu + i) * 2 + 1] = 1 - j / (nv - 1); if (i < gu - 1 && j < nv - 1) { const a = j * gu + i; ix.push(a, a + gu, a + 1, a + 1, a + gu, a + gu + 1); } }
+    this.pos = new THREE.BufferAttribute(loop ? new Float32Array(gu * nv * 3) : this.p, 3); this.pos.setUsage(THREE.DynamicDrawUsage);
+    g.setAttribute('position', this.pos); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(ix);
+    this.N = new Float32Array(n * 3);
+    this.gravity = -9; this.drag = .985; this.bend = .05; this.iter = 6; this.lift = 1; this.wind = null; this.collide = null; this.acc = 0; this.time = 0;
+    this.sync();
+  }
+  pin(k, on = true) { this.free[k] = on ? 0 : 1; }
+  /** No point may hang further from its pin than the cloth allows. Cheap, and it stops the cloth stretching. */
+  hang(to, len) { for (let k = 0; k < this.n; k++) { this.tetherTo[k] = to(k); this.tether[k] = len(k); } }
+  loose() { this.tetherTo.fill(-1); }
+
+  step(dt) {
+    const { p, q, free, n, A, B, L, K, N } = this, g = this.gravity * dt * dt, t = this.time += dt, f = [0, 0, 0], d = Math.pow(this.drag, dt * 60), lift = this.lift * dt * dt;
+    for (let k = 0, i = 0; k < n; k++, i += 3) {
+      if (!free[k]) { q[i] = p[i]; q[i + 1] = p[i + 1]; q[i + 2] = p[i + 2]; continue; }
+      let vx = (p[i] - q[i]) * d, vy = (p[i + 1] - q[i + 1]) * d, vz = (p[i + 2] - q[i + 2]) * d;
+      if (this.wind) { // air only pushes along the surface normal
+        this.wind(p[i], p[i + 1], p[i + 2], t, f, k);
+        const a = (N[i] * (f[0] - vx / dt) + N[i + 1] * (f[1] - vy / dt) + N[i + 2] * (f[2] - vz / dt)) * lift;
+        vx += N[i] * a; vy += N[i + 1] * a; vz += N[i + 2] * a;
+      }
+      const m = .25, s = Math.hypot(vx, vy, vz); if (s > m) { vx *= m / s; vy *= m / s; vz *= m / s; }
+      q[i] = p[i]; q[i + 1] = p[i + 1]; q[i + 2] = p[i + 2];
+      p[i] += vx; p[i + 1] += vy + g; p[i + 2] += vz;
+    }
+    const bend = this.bend, m = A.length;
+    for (let it = 0; it < this.iter; it++) {
+      for (let c = 0; c < m; c++) {
+        const a = A[c], b = B[c], wa = free[a], wb = free[b], w = wa + wb; if (!w) continue;
+        const i = a * 3, j = b * 3, x = p[j] - p[i], y = p[j + 1] - p[i + 1], z = p[j + 2] - p[i + 2], l = Math.sqrt(x * x + y * y + z * z) || 1e-6;
+        const s = (l - L[c]) / l * (K[c] < 0 ? bend : l > L[c] ? K[c] : K[c] * .8) / w;
+        p[i] += x * s * wa; p[i + 1] += y * s * wa; p[i + 2] += z * s * wa;
+        p[j] -= x * s * wb; p[j + 1] -= y * s * wb; p[j + 2] -= z * s * wb;
+      }
+      const T = this.tetherTo, R = this.tether;
+      for (let k = 0; k < n; k++) {
+        const o = T[k]; if (o < 0 || !free[k]) continue;
+        const i = k * 3, j = o * 3, x = p[i] - p[j], y = p[i + 1] - p[j + 1], z = p[i + 2] - p[j + 2], l = Math.sqrt(x * x + y * y + z * z);
+        if (l > R[k]) { const s = R[k] / l; p[i] = p[j] + x * s; p[i + 1] = p[j + 1] + y * s; p[i + 2] = p[j + 2] + z * s; }
+      }
+      if (this.collide) this.collide(p, q, free, n);
+    }
+  }
+  /** Advance by real time in fixed steps, whatever the screen's refresh rate. */
+  run(dt, before) {
+    this.acc = Math.min(this.acc + dt, .05); let did = false;
+    while (this.acc >= 1 / 60) { this.acc -= 1 / 60; before && before(1 / 60); this.normals(); this.step(1 / 60); did = true; }
+    if (did) this.sync();
+  }
+  normals() {
+    const { p, N, nu, nv, loop } = this;
+    for (let j = 0, k = 0; j < nv; j++) for (let i = 0; i < nu; i++, k += 3) {
+      const l = (j * nu + (i ? i - 1 : loop ? nu - 1 : 0)) * 3, r = (j * nu + (i < nu - 1 ? i + 1 : loop ? 0 : i)) * 3, u = ((j ? j - 1 : 0) * nu + i) * 3, d = ((j < nv - 1 ? j + 1 : j) * nu + i) * 3;
+      const ax = p[r] - p[l], ay = p[r + 1] - p[l + 1], az = p[r + 2] - p[l + 2], bx = p[u] - p[d], by = p[u + 1] - p[d + 1], bz = p[u + 2] - p[d + 2];
+      const x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx, s = 1 / (Math.sqrt(x * x + y * y + z * z) || 1);
+      N[k] = x * s; N[k + 1] = y * s; N[k + 2] = z * s;
+    }
+  }
+  sync() {
+    this.normals();
+    const { nu, nv, gu, loop, p, N, geo } = this; let a = geo.attributes.normal;
+    if (!a) { a = new THREE.BufferAttribute(new Float32Array(gu * nv * 3), 3); geo.setAttribute('normal', a); }
+    if (loop) for (let j = 0; j < nv; j++) for (let i = 0; i < gu; i++) { const s = (j * nu + i % nu) * 3, d = (j * gu + i) * 3, P = this.pos.array; for (let k = 0; k < 3; k++) { P[d + k] = p[s + k]; a.array[d + k] = N[s + k]; } }
+    else a.array.set(N);
+    this.pos.needsUpdate = a.needsUpdate = true;
+  }
+  dispose() { this.geo.dispose(); }
+}
+
+export const tex = (c, srgb, aniso = 8) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+
+/** Material for a fabric. src lets the caller pass lettered canvases; rep = [x, y] pattern repeats. */
+export function clothMaterial(id, c = 0, { src = paint(id, c), rep = [1, 1], bump = 1 } = {}) {
+  const f = fabric(id), m = new THREE.MeshPhysicalMaterial({
+    side: THREE.DoubleSide, roughness: f.rough, metalness: 0, map: tex(src.map, true), bumpMap: tex(src.height), bumpScale: bump * (id === 'silk' ? 0 : id === 'lace' ? 2.4 : id === 'asooke' || id === 'akwete' ? 1.6 : .9),
+    sheen: f.sheen * .35, sheenRoughness: .45, sheenColor: new THREE.Color(f.colours[c][2]).lerp(new THREE.Color('#fff'), .3), envMapIntensity: id === 'silk' ? 1.15 : .75,
+  });
+  if (src.holes) { m.alphaMap = tex(src.holes); m.alphaTest = .42; }
+  if (f.sheer) { m.transparent = true; m.opacity = f.sheer; m.depthWrite = false; }
+  if (id === 'brocade') { m.roughnessMap = null; m.clearcoat = .25; m.clearcoatRoughness = .5; }
+  for (const t of [m.map, m.bumpMap, m.alphaMap]) if (t) t.repeat.set(...rep);
+  m.shadowSide = THREE.DoubleSide;
+  return m;
+}
+export function freeMaterial(m) { for (const k of ['map', 'bumpMap', 'alphaMap']) m[k] && m[k].dispose(); m.dispose(); }
+
+/** A quiet photo studio made of soft boxes, used for reflections. */
+export function studio(renderer) {
+  const s = new THREE.Scene(), box = (x, y, z, w, h, i, col = '#fff') => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(i), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
+  s.background = new THREE.Color(.34, .33, .37);
+  box(-6, 5, 5, 4, 7, 4.5, '#fff4e6'); box(7, 3, 3, 2, 8, 2.6, '#e8ecff'); box(0, 9, 0, 9, 4, 2.2); box(0, -6, 4, 12, 4, .35); box(3, 2, -8, 8, 5, 1.1);
+  const p = new THREE.PMREMGenerator(renderer), t = p.fromScene(s, .03).texture; p.dispose(); return t;
+}
+
+export function makeRenderer(canvas, { alpha = true, preserve = false } = {}) {
+  const r = new THREE.WebGLRenderer({ canvas, alpha, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: preserve });
+  r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.SRGBColorSpace;
+  return r;
+}
+export { THREE };
