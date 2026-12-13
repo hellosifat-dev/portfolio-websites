@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scene maker | Noor Rahman</title>
+<meta name="description" content="Make your own cut-paper scene: drag palms, boats, tigers and houses onto the desk, choose the hour of the day and save it as a picture.">
+<link rel="canonical" href="https://noor-rahman.sifat.codes/maker.html">
+<meta name="theme-color" content="#86d5da">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 60 32 32 60 4 32z' fill='%23ef3f74'/%3E%3Cpath d='M32 4 60 32H32zM32 60 4 32h28z' fill='%23ffdc62'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Noor Rahman">
+<meta property="og:title" content="Scene maker | Noor Rahman">
+<meta property="og:description" content="Make your own cut-paper scene: drag palms, boats, tigers and houses onto the desk, choose the hour of the day and save it as a picture.">
+<meta property="og:url" content="https://noor-rahman.sifat.codes/maker.html">
+<meta property="og:image" content="https://noor-rahman.sifat.codes/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Scene maker | Noor Rahman">
+<meta name="twitter:description" content="Make your own cut-paper scene: drag palms, boats, tigers and houses onto the desk, choose the hour of the day and save it as a picture.">
+<meta name="twitter:image" content="https://noor-rahman.sifat.codes/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="inner maker">
+<a class="skip" href="#main">Skip to content</a>
+<header class="head">
+  <a class="logo" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 60 32 32 60 4 32z" fill="#ef3f74"/><path d="M32 4 60 32H32zM32 60 4 32h28z" fill="#ffdc62"/><circle cx="32" cy="32" r="6" fill="#fffaf1"/></svg>Noor Rahman</a>
+  <nav id="nav" aria-label="Main"><a href="work.html">Work</a><a href="maker.html" aria-current="page">Scene maker</a><a href="shop.html">Print shop</a><a href="process.html">How I work</a><a class="nav-cta" href="commission.html">Commission a picture</a></nav>
+  <button class="bag-btn" type="button">Basket <b class="bag-n">0</b></button>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav"><span class="sr">Menu</span><i></i></button>
+</header>
+<main id="main">
+<section class="mk"><div class="mk-top"><h1 class="h-l">Scene maker</h1><p>Thirty of my paper pieces, for free. Drag them in, stack them up, save the picture.</p><div class="mk-act"><button class="btn line small" type="button" id="undo" disabled>Undo</button><button class="btn line small" type="button" id="clear">Clear</button><button class="btn line small" type="button" id="surprise">Surprise me</button><button class="btn small" type="button" id="save">Save as PNG</button></div></div>
+  <div class="mk-main">
+    <div class="mk-tray"><h2 class="sr">Pieces</h2><div class="tabs" id="tabs" role="tablist" aria-label="Kinds of pieces"></div><div class="tray" id="tray" role="tabpanel"></div></div>
+    <div class="mk-desk"><canvas id="desk" tabindex="0" role="application" aria-label="Your scene. Add pieces from the tray, then drag them. With a piece chosen: arrow keys move, plus and minus change size, Delete removes."></canvas>
+      <div class="mk-under"><div class="bar" id="bar" role="group" aria-label="Tools for the chosen piece"><strong id="piece">Piece</strong><div class="bar-b"><button type="button" data-do="flip">Flip</button><button type="button" data-do="up">Forward</button><button type="button" data-do="down">Back</button><button type="button" data-do="copy">Copy</button><button type="button" data-do="del">Remove</button></div><label>Size <input id="size" type="range" min="35" max="300" value="100"></label><label>Turn <input id="turn" type="range" min="-180" max="180" value="0"></label><div class="cols" id="colours"></div></div><p class="hint" id="hint"><span id="count">0 pieces</span> on the desk. Choose one to turn, flip or recolour it.</p></div></div>
+    <div class="mk-side"><h2 class="h-m">Hour of the day</h2><div class="skies" id="skies"></div><h2 class="h-m">Start from</h2><div class="chips" id="starts"></div><p class="fine">Your scene stays on this device. Use the saved picture however you like, and tell people you cut it yourself.</p></div>
+  </div></section>
+</main>
+<footer class="foot">
+  <div class="edge" data-edge="hills"></div>
+  <div class="foot-in">
+    <p class="foot-big">Have a story that needs cutting?</p>
+    <div class="foot-cols">
+      <p><a href="mailto:noor@noorrahman.studio">noor@noorrahman.studio</a><a href="tel:+8801700555014">+880 1700 555 014</a></p>
+      <p>Flat 4B, Road 27, Dhanmondi<br>Dhaka 1209, Bangladesh<br>Visits on Saturdays, please write first</p>
+      <p><a href="work.html">Work</a><a href="maker.html">Scene maker</a><a href="shop.html">Print shop</a><a href="process.html">How I work</a><a href="commission.html">Commission</a></p>
+    </div>
+    <p class="foot-end"><span>© 2026 Noor Rahman</span><a href="https://sifat.codes/">Website by Sifat Ahmed</a></p>
+  </div>
+</footer>
+<script type="module" src="js/maker.js"></script>
+</body>
+</html>
