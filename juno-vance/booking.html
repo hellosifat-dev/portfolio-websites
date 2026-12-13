@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booking | Juno Vance</title>
+<meta name="description" content="Book Juno Vance for a club night, festival or private event, or commission a score, a remix or a record. See a price while you fill it in.">
+<link rel="canonical" href="https://juno-vance.sifat.codes/booking.html">
+<meta name="theme-color" content="#ff9fcb">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff9fcb'/%3E%3Ccircle cx='32' cy='32' r='25' fill='%23ff4a1f'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23ffb9a6' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23ffb9a6'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Juno Vance">
+<meta property="og:title" content="Booking | Juno Vance">
+<meta property="og:description" content="Book Juno Vance for a club night, festival or private event, or commission a score, a remix or a record. See a price while you fill it in.">
+<meta property="og:url" content="https://juno-vance.sifat.codes/booking.html">
+<meta property="og:image" content="https://juno-vance.sifat.codes/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Booking | Juno Vance">
+<meta name="twitter:description" content="Book Juno Vance for a club night, festival or private event, or commission a score, a remix or a record. See a price while you fill it in.">
+<meta name="twitter:image" content="https://juno-vance.sifat.codes/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Handjet:wght,ELGR,ELSH@100..900,1..2,0..16&family=Onest:wght@400..700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body class="book">
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr">
+  <a class="brand" href="./">Juno Vance</a>
+  <nav class="nav" aria-label="Main">
+      <a href="releases.html">Releases</a>
+      <a href="machine.html">Machine</a>
+      <a href="gigs.html">Gigs</a>
+      <a href="studio.html">Studio</a>
+      <a href="booking.html" aria-current="page">Booking</a>
+  </nav>
+  <button class="snd" id="snd" type="button" aria-pressed="false"><i aria-hidden="true"><b></b><b></b><b></b></i><span>Sound on</span></button>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><i></i><i></i></button>
+</header>
+<div class="menu" id="menu"><nav aria-label="Menu">
+      <a href="./">Home</a>
+      <a href="releases.html">Releases</a>
+      <a href="machine.html">Machine</a>
+      <a href="gigs.html">Gigs</a>
+      <a href="studio.html">Studio</a>
+      <a href="booking.html" aria-current="page">Booking</a>
+  </nav></div>
+<main id="main">
+<section class="wrap top"><h1 class="huge">Booking</h1><p class="lead">Tell me what it is. The price moves while you type, like everything else here.</p></section>
+<form class="wrap book-grid" id="book">
+  <div class="book-main">
+    <fieldset><legend>What do you need?</legend><div class="kinds" id="kinds"></div></fieldset>
+    <div id="opts"></div>
+    <fieldset class="who"><legend>About you</legend><div class="pair"><div class="field"><label for="name">Name</label><input id="name" name="name" data-rules="name" autocomplete="name"></div><div class="field"><label for="email">Email</label><input id="email" name="email" data-rules="email" type="email" autocomplete="email"></div></div>
+    <div class="pair"><div class="field"><label for="date">Date or deadline</label><input id="date" name="date" data-rules="date" type="date"></div><div class="field"><label for="place">City</label><input id="place" name="place" data-rules="required" autocomplete="address-level2"></div></div>
+    <div class="field"><label for="msg">Tell me about it</label><textarea id="msg" name="msg" rows="5" data-rules="min10" placeholder="The room, the film, the people, the colour of the walls"></textarea></div></fieldset>
+  </div>
+  <aside class="quote" aria-label="Estimate"><h2 class="mid">Estimate</h2><dl id="lines"></dl><p class="sum"><span>About</span><output id="sum"></output></p><p class="quote-note" id="quote-note"></p><button class="btn" type="submit">Send it to Juno</button></aside>
+</form>
+</main>
+<footer class="foot">
+  <canvas class="wave" id="wave" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <p class="foot-say">Somebody has to play last. Ask me.</p>
+    <a class="btn" href="booking.html">Book or commission</a>
+    <div class="foot-cols">
+      <p><a href="mailto:hello@junovance.example">hello@junovance.example</a><br><a href="tel:+493055501822">+49 30 555 01822</a></p>
+      <p>Studio in Neukölln, Berlin<br>Visits on Thursdays, bring cake</p>
+      <nav aria-label="Footer"><a href="releases.html">Releases</a><a href="machine.html">Machine</a><a href="gigs.html">Gigs</a><a href="studio.html">Studio</a></nav>
+    </div>
+    <div class="foot-end"><p>© 2026 Juno Vance</p><p>Website by <a href="https://sifat.codes/">Sifat Ahmed</a></p></div>
+  </div>
+</footer>
+<script type="module" src="js/booking.js"></script>
+</body>
+</html>

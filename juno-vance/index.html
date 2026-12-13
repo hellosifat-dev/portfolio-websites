@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juno Vance | Music producer and DJ in Berlin</title>
+<meta name="description" content="Juno Vance makes club music and film scores in Berlin. Turn the sound on and watch every track move a plate of wet paint, built live in your browser.">
+<link rel="canonical" href="https://juno-vance.sifat.codes/">
+<meta name="theme-color" content="#ff9fcb">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff9fcb'/%3E%3Ccircle cx='32' cy='32' r='25' fill='%23ff4a1f'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23ffb9a6' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23ffb9a6'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Juno Vance">
+<meta property="og:title" content="Juno Vance | Music producer and DJ in Berlin">
+<meta property="og:description" content="Juno Vance makes club music and film scores in Berlin. Turn the sound on and watch every track move a plate of wet paint, built live in your browser.">
+<meta property="og:url" content="https://juno-vance.sifat.codes/">
+<meta property="og:image" content="https://juno-vance.sifat.codes/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Juno Vance | Music producer and DJ in Berlin">
+<meta name="twitter:description" content="Juno Vance makes club music and film scores in Berlin. Turn the sound on and watch every track move a plate of wet paint, built live in your browser.">
+<meta name="twitter:image" content="https://juno-vance.sifat.codes/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Handjet:wght,ELGR,ELSH@100..900,1..2,0..16&family=Onest:wght@400..700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"MusicGroup","name":"Juno Vance","genre":["House","Techno","Film score"],"url":"https://juno-vance.sifat.codes/","image":"https://juno-vance.sifat.codes/og.jpg","email":"hello@junovance.example"}
+</script>
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body class="home">
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr">
+  <a class="brand" href="./">Juno Vance</a>
+  <nav class="nav" aria-label="Main">
+      <a href="releases.html">Releases</a>
+      <a href="machine.html">Machine</a>
+      <a href="gigs.html">Gigs</a>
+      <a href="studio.html">Studio</a>
+      <a href="booking.html">Booking</a>
+  </nav>
+  <button class="snd" id="snd" type="button" aria-pressed="false"><i aria-hidden="true"><b></b><b></b><b></b></i><span>Sound on</span></button>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><i></i><i></i></button>
+</header>
+<div class="menu" id="menu"><nav aria-label="Menu">
+      <a href="./">Home</a>
+      <a href="releases.html">Releases</a>
+      <a href="machine.html">Machine</a>
+      <a href="gigs.html">Gigs</a>
+      <a href="studio.html">Studio</a>
+      <a href="booking.html">Booking</a>
+  </nav></div>
+<main id="main">
+<section class="hero" id="hero" aria-labelledby="nm">
+  <h1 class="name" id="nm"><span>Juno</span> <span>Vance</span></h1>
+  <canvas class="disc" id="disc" role="img" aria-label="A plate of wet paint that ripples with the music"></canvas>
+  <p class="hero-say">Producer and DJ in Berlin. Every sound here is made live in your browser, and the paint moves with it.</p>
+  <div class="deck">
+    <button class="play" id="play" type="button"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="go" d="M12 7l22 13-22 13z"/><path class="no" d="M10 8h7v24h-7zM23 8h7v24h-7z"/></svg><span id="play-t">Turn the sound on</span></button>
+    <div class="deck-now"><a id="now" href="releases.html"></a><span id="part"></span></div>
+    <div class="deck-step"><button type="button" id="prev" aria-label="Previous track">‹</button><button type="button" id="next" aria-label="Next track">›</button></div>
+  </div>
+</section>
+
+<section class="rows" aria-labelledby="rl">
+  <div class="wrap rows-head"><h2 id="rl" class="big">Six records, six paints</h2><p>The colour comes first. I mix a bucket, put it on the speaker and write until the paint looks right.</p></div>
+  <div id="rows"></div>
+</section>
+
+<section class="pads" id="pads" aria-labelledby="pd">
+  <div class="wrap pads-head"><h2 id="pd" class="big">Your turn</h2><p>Four sounds, sixteen steps. Tap the squares while it plays. Nothing you do here can sound wrong for long.</p></div>
+  <div class="wrap"><div class="grid" id="grid" role="group" aria-label="Beat"></div>
+  <div class="row pads-act"><button class="btn" id="pads-play" type="button">Play my beat</button><button class="btn line" id="pads-new" type="button">Surprise me</button><a class="btn line" id="pads-more" href="machine.html">Open the full machine</a></div></div>
+</section>
+
+<section class="soon wrap" aria-labelledby="sn">
+  <h2 id="sn" class="big">Next rooms</h2>
+  <ul class="gigs" id="soon"></ul>
+  <a class="btn line" href="gigs.html">All dates</a>
+</section>
+
+<section class="me" aria-labelledby="me">
+  <img src="https://images.unsplash.com/photo-1521146764736-56c929d59c83?w=1000&h=1150&fit=crop&fm=webp&q=76" width="1000" height="1150" alt="Juno Vance, dark hair and a nose ring, looking straight at the camera" loading="lazy">
+  <div><h2 id="me" class="big">I cannot read music. I can read paint.</h2>
+  <p class="lead">I trained as a sign painter. In 2019 I left an open tin on a bass speaker overnight, came back in the morning and found a flower in it. I have been trying to make it happen on purpose ever since.</p>
+  <p>On stage the plate is real, 1.2 metres wide, filmed from above and thrown on the wall. On this site it is code. Both leak.</p>
+  <div class="row"><a class="btn" href="studio.html">See the studio</a></div></div>
+</section>
+</main>
+<footer class="foot">
+  <canvas class="wave" id="wave" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <p class="foot-say">Somebody has to play last. Ask me.</p>
+    <a class="btn" href="booking.html">Book or commission</a>
+    <div class="foot-cols">
+      <p><a href="mailto:hello@junovance.example">hello@junovance.example</a><br><a href="tel:+493055501822">+49 30 555 01822</a></p>
+      <p>Studio in Neukölln, Berlin<br>Visits on Thursdays, bring cake</p>
+      <nav aria-label="Footer"><a href="releases.html">Releases</a><a href="machine.html">Machine</a><a href="gigs.html">Gigs</a><a href="studio.html">Studio</a></nav>
+    </div>
+    <div class="foot-end"><p>© 2026 Juno Vance</p><p>Website by <a href="https://sifat.codes/">Sifat Ahmed</a></p></div>
+  </div>
+</footer>
+<script type="module" src="js/home.js"></script>
+</body>
+</html>
