@@ -7,7 +7,7 @@ import { MOCKS } from './mocks.js';
 const k = caseById(new URLSearchParams(location.search).get('id')) || CASES[0], [P, I] = PAIRS[k.pair], nx = CASES[(CASES.indexOf(k) + 1) % CASES.length];
 const dark = (h) => parseInt(h.slice(1, 3), 16) * 0.3 + parseInt(h.slice(3, 5), 16) * 0.6 + parseInt(h.slice(5, 7), 16) * 0.1 < 110;
 document.body.className = `case p-${k.pair}${dark(P) ? ' ink-light' : ''}`; document.body.style.setProperty('--q', I); document.body.style.setProperty('--j', P); document.title = `${k.name}: ${k.line} | Otto Lindqvist`; $('meta[name="theme-color"]').content = P; $('meta[name="description"]').content = `${k.name}, ${k.what.toLowerCase()} in ${k.place}. ${k.line} A case study by Otto Lindqvist.`;
-$('link[rel="canonical"]').href = `https://otto-lindqvist.sifat.codes/project.html?id=${k.id}`;
+$('link[rel="canonical"]').href = `https://demos.sifat.codes/otto-lindqvist/project.html?id=${k.id}`;
 $('#c-name').textContent = k.name; $('#c-line').textContent = k.line; $('#c-problem').textContent = k.problem; $('#c-idea').textContent = k.idea; $('#c-rule').textContent = k.rule; $('#c-quote').textContent = k.quote; $('#c-by').textContent = k.by; $('#c-mark').setAttribute('aria-label', `${k.name} logo. It changes with the slider below.`);
 $('#c-facts').innerHTML = [['Client', `${k.name}, ${k.what.toLowerCase()}`], ['Place', k.place], ['Year', k.year], ['Made', k.things.join('<br>')], ['Moves with', k.part]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
 const im = $('#c-img'); im.src = U(k.photo[0], 1600, 1100); im.alt = k.photo[1];

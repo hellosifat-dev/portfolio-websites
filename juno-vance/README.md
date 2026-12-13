@@ -1,6 +1,6 @@
 # Juno Vance
 
-Portfolio of a fictional music producer and DJ in Berlin. Live at https://juno-vance.sifat.codes/
+Portfolio of a fictional music producer and DJ in Berlin. Live at https://demos.sifat.codes/juno-vance/
 
 Every sound is synthesised live with the Web Audio API and every sound moves a plate of wet paint. Nothing plays until the visitor asks for it, and the button in the header mutes everything at once.
 

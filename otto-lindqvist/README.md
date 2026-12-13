@@ -2,7 +2,7 @@
 
 Portfolio of a brand and type designer in Stockholm, where every letter is drawn live and every logo has one moving part.
 
-**Live:** https://otto-lindqvist.sifat.codes/
+**Live:** https://demos.sifat.codes/otto-lindqvist/
 
 ![Otto Lindqvist website preview](preview.jpg)
 
