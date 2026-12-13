@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poster maker | Otto Lindqvist</title>
+<meta name="description" content="Make a type poster in a minute: up to five lines, two inks, letters that fill the sheet. Drag to stretch, then download a PNG or an SVG for free.">
+<link rel="canonical" href="https://otto-lindqvist.sifat.codes/poster.html">
+<meta name="theme-color" content="#c9bbf2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%235b0f22'/%3E%3Crect x='17' y='15' width='30' height='34' rx='9' fill='none' stroke='%23cfe3ec' stroke-width='10'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Otto Lindqvist">
+<meta property="og:title" content="Poster maker | Otto Lindqvist">
+<meta property="og:description" content="Make a type poster in a minute: up to five lines, two inks, letters that fill the sheet. Drag to stretch, then download a PNG or an SVG for free.">
+<meta property="og:url" content="https://otto-lindqvist.sifat.codes/poster.html">
+<meta property="og:image" content="https://otto-lindqvist.sifat.codes/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Poster maker | Otto Lindqvist">
+<meta name="twitter:description" content="Make a type poster in a minute: up to five lines, two inks, letters that fill the sheet. Drag to stretch, then download a PNG or an SVG for free.">
+<meta name="twitter:image" content="https://otto-lindqvist.sifat.codes/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class=" p-lilac">
+<a class="skip" href="#main">Skip to content</a>
+<header class="head">
+  <a class="logo" href="index.html">Otto Lindqvist</a>
+  <nav id="nav" aria-label="Main"><a href="work.html">Work</a><a href="type.html">Typefaces</a><a href="poster.html" aria-current="page">Poster maker</a><a href="studio.html">Studio</a><a class="nav-cta" href="price.html">Get a price</a></nav>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav"><span>Menu</span></button>
+</header>
+<main id="main">
+<section class="pm"><div class="pm-sheet" id="pm-sheet"><canvas id="pm-cv" tabindex="0" role="application" aria-label="Your poster. Drag a letter sideways to widen it, up or down to change the height of its line. Keyboard: left and right choose a letter, up and down change its width, plus and minus change the line height."></canvas></div>
+<div class="pm-ctl"><h1 class="h-xl">Poster maker</h1><p>Drag a letter sideways to widen it. Drag it up or down and the whole line grows.</p>
+<fieldset class="pm-lines"><legend>Your lines</legend><div id="pm-lines"></div><button class="btn line small" type="button" id="pm-add">Add a line</button></fieldset>
+<fieldset><legend>Typeface</legend><div class="opts" id="pm-fam"></div></fieldset>
+<fieldset><legend>Two inks</legend><div class="inks" id="pm-ink"></div></fieldset>
+<fieldset><legend>Sheet</legend><div class="opts" id="pm-size"></div></fieldset>
+<div class="slide"><label for="pm-w">Weight</label><output id="pm-w-o" for="pm-w">100</output><input id="pm-w" type="range" min="40" max="160" value="100" ></div>
+<p class="field"><label for="pm-cap">Small print at the bottom</label><input id="pm-cap" type="text" maxlength="60" value="Set in Brygga, Stockholm"></p>
+<div class="pm-act"><button class="btn" type="button" id="pm-png">Save as PNG</button><button class="btn line" type="button" id="pm-svg">Save as SVG</button><button class="btn line" type="button" id="pm-mix">Surprise me</button></div></div></section>
+</main>
+<footer class="foot p-moss">
+  <div class="foot-cols">
+    <p><a href="mailto:hej@ottolindqvist.studio">hej@ottolindqvist.studio</a><a href="tel:+46855501420">+46 8 555 014 20</a></p>
+    <p>Skånegatan 71, two floors down<br>116 37 Stockholm<br>Coffee at ten and at three</p>
+    <p class="foot-nav"><a href="work.html">Work</a><a href="type.html">Typefaces</a><a href="poster.html">Poster maker</a><a href="studio.html">Studio</a><a href="price.html">Get a price</a></p>
+  </div>
+  <p class="foot-end"><span>© 2026 Otto Lindqvist</span><a href="https://sifat.codes/">Website by Sifat Ahmed</a></p>
+</footer>
+<script type="module" src="js/poster.js"></script>
+</body>
+</html>

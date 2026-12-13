@@ -1,0 +1,12 @@
+// Work: every logo on one page, all driven by one slider.
+import { $, $$, reduced, loop, isReel } from './core.js';
+import { CASES, SMALL, PAIRS } from './data.js';
+import { live } from './marks.js';
+
+$('#tiles').innerHTML = CASES.map((k) => `<li><a class="p-${k.pair}" href="project.html?id=${k.id}"><canvas role="img" aria-label="${k.name} logo"></canvas><span class="tile-t"><b>${k.name}: ${k.line}</b><span data-v></span></span></a></li>`).join('');
+$('#small').innerHTML = SMALL.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('');
+const T = $$('#tiles a').map((el, i) => ({ el, k: CASES[i], out: $('[data-v]', el), m: live($('canvas', el), CASES[i].id, PAIRS[CASES[i].pair][1], { pad: 0, v: 0.5 }) })), all = $('#all'), out = $('#all-o'); let hover = null, mine = false;
+const set = () => { const v = all.value / 100; out.textContent = v < 0.03 ? 'at rest' : v > 0.97 ? 'flat out' : `${all.value} %`; T.forEach((t) => { if (t !== hover) t.m.to(v); }); };
+all.addEventListener('input', () => { mine = true; set(); }); set(); out.textContent = 'halfway';
+T.forEach((t) => { t.el.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; hover = t; const r = t.el.getBoundingClientRect(); t.m.to((e.clientX - r.left) / r.width); }); t.el.addEventListener('pointerleave', () => { hover = null; t.m.to(all.value / 100); }); });
+loop($('#main'), (dt, t) => T.forEach((x, i) => { const r = x.el.getBoundingClientRect(); if (r.bottom < -80 || r.top > innerHeight + 80) return; if (!mine && !reduced && x !== hover) x.m.to(0.5 + 0.42 * Math.sin(t * 0.7 + i * 1.1)); x.m.frame(dt, reduced ? 0 : t); const s = `${x.k.part}: ${x.k.unit(x.m.v)}`; if (x.out.textContent !== s) x.out.textContent = s; }));
