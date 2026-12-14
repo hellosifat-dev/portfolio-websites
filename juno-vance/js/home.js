@@ -9,6 +9,7 @@ import { crate } from './crate.js';
 import { ring } from './ring.js';
 import { harp } from './harp.js';
 import { halftone } from './halftone.js';
+import { warm } from './warm.js';
 import { ticket, wireTickets, over } from './tickets.js';
 
 const body = document.body, S = makeStage(TRACKS[0]); let cur = 0;
@@ -67,6 +68,7 @@ let tunes = 0; end.addEventListener('pluck', () => { if (!E.on) hint.hidden = fa
 $('#harp-on').addEventListener('click', () => { sound(true); hint.hidden = true; });
 
 // Opening: one drop falls on the plate and the name comes out of the splash
+S.ready.then(() => warm({ 'rec-name': TRACKS.map(t => t.name).join('') }, () => { S.dots?.measure(); kick(); }));
 S.ready.then(ok => {
   if (!ok || !once('open') || scrollY > innerHeight * .4 || REEL === 'later') { $('.hero').classList.add('in'); return; }
   S.dots.wait = true; let gone = false; const go = () => { if (gone) return; gone = true; const b = $('#hero .spot').getBoundingClientRect(); S.dots.burst(b.left + b.width / 2, b.top + b.height / 2); $('.hero').classList.add('in'); };

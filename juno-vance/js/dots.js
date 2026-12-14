@@ -4,13 +4,13 @@
 import { clamp, lerp } from './core.js';
 import { lin } from './disc.js';
 
-const EM = 340, glyphs = {}; let ctx;
+const EM = 170, glyphs = {}; let ctx;
 // Find the middle of every dot in a letter, in units of the font size, from the baseline
 function glyph(ch) {
   if (glyphs[ch]) return glyphs[ch];
-  if (!ctx) { const c = document.createElement('canvas'); c.width = 400; c.height = 500; ctx = c.getContext('2d', { willReadFrequently: true }); ctx.font = `100 ${EM}px Handjet`; }
-  ctx.clearRect(0, 0, 400, 500); ctx.fillText(ch, 20, 350); const d = ctx.getImageData(0, 0, 400, 500).data, seen = new Uint8Array(2e5), out = [], on = i => !seen[i] && d[i * 4 + 3] > 90;
-  for (let i = 0; i < 2e5; i++) if (on(i)) { const st = [i]; let x = 0, y = 0, n = 0; seen[i] = 1; while (st.length) { const q = st.pop(); x += q % 400; y += q / 400 | 0; n++; for (const k of [q - 1, q + 1, q - 400, q + 400]) if (k > 0 && k < 2e5 && on(k)) { seen[k] = 1; st.push(k); } } out.push([(x / n - 20) / EM, (y / n - 350) / EM]); }
+  if (!ctx) { const c = document.createElement('canvas'); c.width = 200; c.height = 250; ctx = c.getContext('2d', { willReadFrequently: true }); ctx.font = `100 ${EM}px Handjet`; }
+  ctx.clearRect(0, 0, 200, 250); ctx.fillText(ch, 10, 175); const d = ctx.getImageData(0, 0, 200, 250).data, seen = new Uint8Array(5e4), out = [], on = i => !seen[i] && d[i * 4 + 3] > 90;
+  for (let i = 0; i < 5e4; i++) if (on(i)) { const st = [i]; let x = 0, y = 0, n = 0; seen[i] = 1; while (st.length) { const q = st.pop(); x += q % 200; y += q / 200 | 0; n++; for (const k of [q - 1, q + 1, q - 200, q + 200]) if (k > 0 && k < 5e4 && on(k)) { seen[k] = 1; st.push(k); } } out.push([(x / n - 10) / EM, (y / n - 175) / EM]); }
   return glyphs[ch] = out;
 }
 // Where the dots of a heading are, measured from its own box. Follows the line breaks of the page.

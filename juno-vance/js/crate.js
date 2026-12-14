@@ -1,10 +1,11 @@
 // Six sleeves. Pull a record out, drop it on the plate: its paint runs over the old one and it plays.
 import { $, $$, REDUCE, clamp, lerp, kick } from './core.js';
 import { TRACKS } from './data.js';
+import { sleeve } from './card.js';
 
 export function crate(el, spot, { drop, over }) {
-  el.innerHTML = TRACKS.map((t, i) => `<li style="--bg:${t.bg};--i:${i}"><button type="button" class="slv" data-grab data-i="${i}" aria-label="Put ${t.name} on the plate"><img src="media/${t.id}.webp" width="900" height="900" alt="" draggable="false"><span>${t.name}</span></button></li>`).join('');
-  const bs = $$('.slv', el); bs.forEach(b => $('img', b).decode().catch(() => {})); let d = null, ghost = null, mute = 0;
+  el.innerHTML = TRACKS.map((t, i) => `<li style="--bg:${t.bg};--i:${i}"><button type="button" class="slv" data-grab data-i="${i}" aria-label="Put ${t.name} on the plate"><img src="media/${t.id}.webp" width="900" height="900" alt="" draggable="false"><canvas aria-hidden="true"></canvas><span>${t.name}</span></button></li>`).join('');
+  const bs = $$('.slv', el); bs.forEach((b, i) => { $('img', b).decode().catch(() => {}); sleeve($('canvas', b), TRACKS[i], i); }); let d = null, ghost = null, mute = 0;
   const lift = (b, x, y) => { const r = $('img', b).getBoundingClientRect(), size = Math.max(150, r.width * .8); ghost = document.createElement('div'); ghost.className = 'ghost'; ghost.append($('img', b).cloneNode()); document.body.append(ghost); ghost.style.width = size + 'px'; const g = { el: ghost, size, x: r.left + r.width / 2, y: r.top + r.height / 2, tx: x, ty: y, r: 0, b, sc: r.width * .8 / size }; b.classList.add('out'); return g; };
   const put = g => { g.el.style.transform = `translate(${g.x - g.size / 2}px,${g.y - g.size / 2}px) rotate(${g.r}deg) scale(${g.sc},${g.sc * (g.q ?? 1)})`; };
   const follow = g => { if (g.end) return; g.vx = (g.tx - g.x) * .24; g.x += g.vx; g.y += (g.ty - g.y) * .24; g.r += (clamp(g.vx * 1.4, -24, 24) - g.r) * .2; g.sc += (1 - g.sc) * .15; put(g); requestAnimationFrame(() => follow(g)); };
