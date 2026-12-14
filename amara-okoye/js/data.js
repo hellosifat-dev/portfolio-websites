@@ -41,7 +41,7 @@ export function estimate(g, m = { bust: 92, waist: 74, hip: 100, height: 170 }) 
   const cloth = Math.round(a * fabric(g.fabric).price + b * (b ? fabric(g.second).price : 0)), work = hours * 14, total = Math.round((cloth + work + 60) / 10) * 10, weeks = Math.max(4, Math.round(hours / 9) + (g.fabric === 'asooke' || g.fabric === 'akwete' ? 3 : 1));
   return { a, b, hours, cloth, work, total, weeks };
 }
-export const money = n => '$' + n.toLocaleString('en');
+export const money = n => '$' + String(n).replace(/\B(?=(\d{3})+$)/g, ',');
 export function describe(g) {
   const f = fabric(g.fabric), c = f.colours[g.colour][0].toLowerCase(), b = g.second && fabric(g.second);
   const cut = g.top === 'boubou' ? 'Full-circle boubou' : `${LENGTHS[g.length][0]}-length ${SKIRTS[g.skirt].toLowerCase()} dress, ${NECKS[g.neck].toLowerCase()} neckline${g.neck === 'off' ? '' : ', ' + (g.sleeve === 'none' ? 'sleeveless' : SLEEVES[g.sleeve].toLowerCase() + ' sleeves')}`;

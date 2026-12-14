@@ -1,6 +1,7 @@
 // Cloth: a net of points joined by threads (Verlet integration), plus the material that makes it look like one.
 import * as THREE from '../vendor/three.min.js';
 import { fabric, paint } from './fabrics.js';
+import { letGo } from './folds.js';
 
 // How many fixed steps to take now. A slow machine takes one per frame and moves a little slower, so it never falls behind.
 export function ticks(o, dt) { o.acc = Math.min((o.acc || 0) + dt, .05); let n = Math.floor(o.acc * 60 + 1e-6); o.acc -= n / 60; if ((o.ms || 0) > 5) n = Math.min(n, 1); return n; }
@@ -62,9 +63,9 @@ export class Cloth {
       for (let c = 0; c < m; c++) {
         const a = A[c], b = B[c], wa = free[a], wb = free[b], w = wa + wb; if (!w) continue;
         const i = a * 3, j = b * 3, x = p[j] - p[i], y = p[j + 1] - p[i + 1], z = p[j + 2] - p[i + 2], l = Math.sqrt(x * x + y * y + z * z) || 1e-6;
-        const s = (l - L[c]) / l * (K[c] < 0 ? bend : l > L[c] ? K[c] : K[c] * .8) / w;
-        p[i] += x * s * wa; p[i + 1] += y * s * wa; p[i + 2] += z * s * wa;
-        p[j] -= x * s * wb; p[j + 1] -= y * s * wb; p[j + 2] -= z * s * wb;
+        const r = L[c], g2 = K[c], s = (l - r) / l * (g2 < 0 ? bend : l > r ? g2 : g2 * .8) / w;
+        if (wa) { const h = s * wa; p[i] += x * h; p[i + 1] += y * h; p[i + 2] += z * h; }
+        if (wb) { const h = s * wb; p[j] -= x * h; p[j + 1] -= y * h; p[j + 2] -= z * h; }
       }
       const T = this.tetherTo, R = this.tether;
       for (let k = 0; k < n; k++) {
@@ -107,7 +108,7 @@ export const tex = (c, srgb, aniso = 8) => { const t = new THREE.CanvasTexture(c
 /** Material for a fabric. src lets the caller pass lettered canvases; rep = [x, y] pattern repeats. */
 export function clothMaterial(id, c = 0, { src = paint(id, c), rep = [1, 1], bump = 1 } = {}) {
   const f = fabric(id), m = new THREE.MeshPhysicalMaterial({
-    side: THREE.DoubleSide, roughness: f.rough, metalness: 0, map: tex(src.map, true), bumpMap: tex(src.height), bumpScale: bump * (id === 'silk' ? 0 : id === 'lace' ? 2.4 : id === 'asooke' || id === 'akwete' ? 1.6 : .9),
+    side: THREE.DoubleSide, roughness: f.rough, metalness: id === 'silk' ? .38 : 0, map: tex(src.map, true), bumpMap: tex(src.height), bumpScale: bump * (id === 'silk' ? 0 : id === 'lace' ? 2.4 : id === 'asooke' || id === 'akwete' ? 1.6 : .9),
     sheen: f.sheen * .35, sheenRoughness: .45, sheenColor: new THREE.Color(f.colours[c][2]).lerp(new THREE.Color('#fff'), .3), envMapIntensity: id === 'silk' ? 1.15 : .75,
   });
   if (src.holes) { m.alphaMap = tex(src.holes); m.alphaTest = .42; }
@@ -117,7 +118,7 @@ export function clothMaterial(id, c = 0, { src = paint(id, c), rep = [1, 1], bum
   m.shadowSide = THREE.DoubleSide;
   return m;
 }
-export function freeMaterial(m) { for (const k of ['map', 'bumpMap', 'alphaMap']) m[k] && m[k].dispose(); m.dispose(); }
+export function freeMaterial(m) { for (const k of ['map', 'bumpMap', 'alphaMap']) m[k] && m[k].dispose(); m.userData.fold && letGo(m.userData.fold); m.dispose(); }
 
 // One renderer draws every scene on the page, one after another, and each scene keeps its own flat canvas.
 // So a page with six scenes still has one WebGL context, and a canvas always scrolls exactly with the page.
@@ -136,15 +137,17 @@ export function studio() {
   const s = new THREE.Scene(), box = (x, y, z, w, h, i, col = '#fff') => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(i), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
   s.background = new THREE.Color(.34, .33, .37);
   box(-6, 5, 5, 4, 7, 4.5, '#fff4e6'); box(7, 3, 3, 2, 8, 2.6, '#e8ecff'); box(0, 9, 0, 9, 4, 2.2); box(0, -6, 4, 12, 4, .35); box(3, 2, -8, 8, 5, 1.1);
-  const r = gl(); r.setScissorTest(false); const p = new THREE.PMREMGenerator(r); env = p.fromScene(s, .03).texture; p.dispose(); r.setScissorTest(true); return env;
+  const r = gl(); r.setScissorTest(false); const p = new THREE.PMREMGenerator(r); env = p.fromScene(s, SMALL ? 0 : .03, .1, 100, { size: SMALL ? 64 : 128 }).texture; p.dispose(); r.setScissorTest(true); return env;
 }
 /** A view: looks like a renderer to a scene, draws with the shared one. Lowers its own sharpness when frames come late. */
 export function makeRenderer(canvas) {
   const g = canvas.getContext('2d'), v = {
     ratio: 1, q: 1, w: 0, h: 0, last: 0, slow: 0,
-    setPixelRatio(r) { this.ratio = Math.min(r, SMALL ? 1.5 : 1.75); }, setSize(w, h) { this.w = w; this.h = h; this.fit(); },
+    setPixelRatio(r) { this.ratio = Math.min(r, SMALL ? 1.35 : 1.75); }, setSize(w, h) { this.w = w; this.h = h; this.fit(); },
     fit() { const k = this.ratio * this.q, w = Math.max(1, Math.round(this.w * k)), h = Math.max(1, Math.round(this.h * k)); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } },
     prepare(scene, cam, textures = []) { const r = gl(); if (lost) return; for (const t of textures) t && r.initTexture(t); r.compile(scene, cam); },
+    /** Builds the program for a material that is not hanging yet. */
+    early(scene, cam, m) { const o = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); o.visible = false; o.castShadow = o.receiveShadow = true; scene.add(o); if (!lost) return gl().compileAsync(scene, cam).catch(() => 0).then(() => { scene.remove(o); o.geometry.dispose(); }); },
     /** The same in small steps with a pause between them, so nothing on the page stops. */
     async warm(scene, cam, pause) { const r = gl(), maps = new Set(); scene.traverse(o => { if (o.material) for (const k of ['map', 'bumpMap', 'alphaMap']) o.material[k] && maps.add(o.material[k]); }); for (const t of maps) { if (lost) return; r.initTexture(t); await pause(); } if (!lost) await r.compileAsync(scene, cam); await pause(); },
     render(scene, cam) {

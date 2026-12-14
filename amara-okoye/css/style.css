@@ -116,7 +116,7 @@ html.js .line { height: 560vh; position: relative; }
 .carry { position: fixed; z-index: 70; pointer-events: none; filter: drop-shadow(10px 14px 0 rgba(36, 16, 58, .25)); } .carry svg, .carry canvas { width: 100%; height: 100%; } .carry path { fill: #fff3ea; stroke: var(--ink); stroke-width: 1.6; } .carry circle { fill: var(--wine); }
 .try { display: grid; grid-template-columns: 1.15fr 1fr; background: var(--peach); min-height: min(100vh, 980px); }
 .try-stage { position: relative; min-height: 560px; }
-.form { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
+.form { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; mask: linear-gradient(90deg, transparent, #000 7% 88%, transparent); }
 .form.held { cursor: grabbing; }
 .no-form { background: url(../media/pothole.webp) center/contain no-repeat; }
 .try-side { align-self: center; padding: 60px var(--g) 60px 0; display: grid; gap: 24px; justify-items: start; }
