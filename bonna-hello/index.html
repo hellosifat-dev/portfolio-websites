@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hello, Bonna · Six seasons of Bengal</title>
+<meta name="description" content="The portfolio of illustrator Bonna. One girl painted through the six seasons of Bengal, with prints, process and commissions.">
+<link rel="canonical" href="https://hello.bonna.cloud/">
+<meta name="theme-color" content="#120e0c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23120e0c'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%23ffd23f' stroke-width='6' stroke-dasharray='13 4.8'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23d8362b'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bonna">
+<meta property="og:title" content="Bonna: one girl, six seasons of Bengal">
+<meta property="og:description" content="An illustrated portfolio that changes with the weather. Six paintings, prints and commissions.">
+<meta property="og:url" content="https://hello.bonna.cloud/">
+<meta property="og:image" content="https://hello.bonna.cloud/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,500&family=Hind+Siliguri:wght@500;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Bonna","jobTitle":"Illustrator","url":"https://hello.bonna.cloud/","address":{"@type":"PostalAddress","addressLocality":"Dhaka","addressCountry":"BD"}}</script>
+</head>
+<body class="home hello">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="logo" href="index.html" aria-label="Bonna, home"><span class="logo-ring" aria-hidden="true"></span>Bonna</a>
+  <nav class="nav" aria-label="Main">
+    <a href="index.html" aria-current="page">Seasons</a>
+    <a href="prints.html">Prints</a>
+    <a href="commission.html">Commission</a>
+    <a href="about.html">About</a>
+  </nav>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><span class="sr">Menu</span><i></i><i></i></button>
+</header>
+<div class="menu" id="menu" hidden>
+  <nav aria-label="Menu">
+    <a href="index.html" aria-current="page"><b>Seasons</b><span>the six paintings</span></a>
+    <a href="prints.html"><b>Prints</b><span>numbered, on cotton rag</span></a>
+    <a href="commission.html"><b>Commission</b><span>ask for a painting</span></a>
+    <a href="about.html"><b>About</b><span>the studio in Old Dhaka</span></a>
+    <a href="mailto:studio@bonna.example"><b>Write</b><span>studio@bonna.example</span></a>
+  </nav>
+</div>
+
+<main id="main">
+  <section class="year" id="year" aria-label="The six seasons">
+    <div class="pin">
+      <canvas class="stage" id="stage" aria-hidden="true"></canvas>
+      <canvas class="air" id="air" aria-hidden="true"></canvas>
+      <div class="cover"><img fetchpriority="high" src="img/6-boshonto.jpg" alt="Hello, Bonna"><div class="opening"><span lang="bn">বন্যা &nbsp; ✳ &nbsp; ছয় ঋতু</span><h2>Hello, Bonna</h2><p>One face through six seasons of Bengal</p><a class="begin" href="#gallery">Explore the paintings &nbsp; ↓</a></div></div>
+      <div class="shade" aria-hidden="true"></div>
+      <h1 class="sr">Bonna, illustrator. One girl, six seasons of Bengal.</h1>
+      <div class="mega" id="mega" aria-hidden="true"></div>
+      
+      <article class="cap" id="cap" aria-live="polite">
+        <p class="cap-bn" lang="bn"></p>
+        <h2 class="cap-en"></h2>
+        <p class="cap-line"></p>
+        <a class="btn" href="season.html?s=grishmo">Open this painting</a>
+      </article>
+      <ol class="rail" id="rail" aria-label="Jump to a season"></ol>
+      <p class="hint" aria-hidden="true"><span></span>scroll</p>
+    </div>
+  </section>
+
+  <section class="gallery" id="gallery"><h2>Six seasons <em lang="bn">ছয় ঋতু</em></h2><div id="gallery-list"></div></section><figure class="new-art"><img loading="lazy" src="img/river.jpg" alt="Bonna on the river at sunset"><figcaption>Last boat home · Gouache on paper</figcaption></figure><section class="wheel" id="wheel">
+    <div class="wheel-text">
+      <h2>The year is a wheel.<br><em>Turn it.</em></h2>
+      <p class="wheel-intro">The Bengali calendar has six seasons of two months each. Drag the wheel, or use the arrows, and the page takes that season's colours and air.</p>
+      <div class="wheel-card" id="wcard" aria-live="polite">
+        <p class="wc-bn" lang="bn"></p>
+        <h3 class="wc-name"></h3>
+        <p class="wc-months"></p>
+        <p class="wc-line"></p>
+        <ul class="swatches" id="swatches" aria-label="Palette, press a colour to copy it"></ul>
+        <p class="copied" id="copied" role="status"></p>
+        <div class="wheel-ctl">
+          <button type="button" class="round" id="wprev" aria-label="Previous season">&#8592;</button>
+          <button type="button" class="round" id="wnext" aria-label="Next season">&#8594;</button>
+          <a class="btn" id="wopen" href="season.html?s=grishmo">Open the painting</a>
+        </div>
+      </div>
+    </div>
+    <div class="wheel-wrap">
+      <div class="dial" id="dial" role="img" aria-label="A wheel of the six paintings"></div>
+      <span class="needle" aria-hidden="true"></span>
+    </div>
+  </section>
+
+  <section class="pencil" id="pencil">
+    <div class="pencil-head">
+      <h2>Every painting starts <em>grey</em>.</h2>
+      <p>Pull the brush across to see the drawing under the colour. Three weeks of work sit between the two sides.</p>
+    </div>
+    <div class="easel" id="easel">
+      <canvas id="sketch" aria-hidden="true"></canvas>
+      <div class="brush" id="brush" role="slider" tabindex="0" aria-label="How much of the pencil drawing shows" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span></span></div>
+      <span class="tag tag-l">pencil, day 1</span><span class="tag tag-r">gouache, day 21</span>
+    </div>
+    <ol class="steps">
+      <li><b>Walk</b><span>I go and stand in the weather first. Notes, not photographs.</span></li>
+      <li><b>Draw</b><span>One pencil drawing, full size, on stretched cotton paper.</span></li>
+      <li><b>Ground</b><span>A single flat colour over everything. It decides the season.</span></li>
+      <li><b>Paint</b><span>Light over dark, face last, and no white from the tube.</span></li>
+    </ol>
+  </section>
+
+  <section class="line" id="line">
+    <div class="line-head">
+      <h2>Hung out <em>to dry</em>.</h2>
+      <p>Numbered prints of all six, pegged on the studio line. Push them, they swing.</p>
+      <a class="btn btn-dark" href="prints.html">See sizes and frames</a>
+    </div>
+    <div class="rope" id="rope" tabindex="0" aria-label="Prints on a line, drag sideways">
+      <svg class="string" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 Q500 50 1000 8" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+      <div class="pegs" id="pegs"></div>
+    </div>
+  </section>
+
+  <section class="ask" id="ask">
+    <h2>Have a face, a place or a season <em>in mind?</em></h2>
+    <form class="quick" data-form="quick" novalidate>
+      <fieldset>
+        <legend>What should I paint?</legend>
+        <div class="chips" id="jobs"></div>
+      </fieldset>
+      <label class="range">How soon do you need it?
+        <input type="range" id="rush" min="0" max="2" step="1" value="0" aria-describedby="rushout">
+        <output id="rushout">No hurry</output>
+      </label>
+      <p class="estimate">About <strong id="est">৳45,000</strong> and <strong id="estd">18 working days</strong>.</p>
+      <a class="btn btn-big" id="askgo" href="commission.html?job=cover">Start the brief</a>
+    </form>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-strips" id="fstrips" aria-hidden="true"></div>
+  <div class="foot-grid">
+    <p class="foot-word" aria-hidden="true">বন্যা</p>
+    <ul>
+      <li><a href="prints.html">Prints</a></li>
+      <li><a href="commission.html">Commission a painting</a></li>
+      <li><a href="about.html">About the studio</a></li>
+      <li><a href="mailto:studio@bonna.example">studio@bonna.example</a></li>
+    </ul>
+    <p class="fine">© 2026 Bonna. Studio at 14 Shankhari Bazar Lane, Old Dhaka, by appointment.<br><a href="https://sifat.codes/">Website by Sifat Ahmed</a></p>
+  </div>
+</footer>
+<div class="curtain" id="curtain" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<script type="module" src="js/home.js"></script>
+</body>
+</html>
