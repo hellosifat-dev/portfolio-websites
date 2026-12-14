@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Handjet:wght,ELGR,ELSH@100..900,1..2,0..16&family=Onest:wght@400..700&display=swap">
 <link rel="stylesheet" href="css/style.css">
-<script>document.documentElement.classList.add('js');</script>
+<script>document.documentElement.classList.add('js');addEventListener('pagereveal',e=>{let p;try{p=sessionStorage.getItem('from');sessionStorage.removeItem('from')}catch{}if(e.viewTransition&&p){const[x,y]=p.split(' '),s=document.documentElement.style;s.setProperty('--vx',x+'px');s.setProperty('--vy',y+'px')}})</script>
 </head>
 <body class="gig">
 <a class="skip" href="#main">Skip to content</a>
@@ -41,7 +41,7 @@
   <button class="snd" id="snd" type="button" aria-pressed="false"><i aria-hidden="true"><b></b><b></b><b></b></i><span>Sound on</span></button>
   <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><i></i><i></i></button>
 </header>
-<div class="menu" id="menu"><nav aria-label="Menu">
+<div class="menu" id="menu"><div class="pour" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><nav aria-label="Menu">
       <a href="./">Home</a>
       <a href="releases.html">Releases</a>
       <a href="machine.html">Machine</a>
@@ -52,15 +52,17 @@
 <main id="main">
 <section class="wrap top"><h1 class="huge">Gigs</h1>
   <div class="bar"><div class="chips" id="filter" role="group" aria-label="Show"></div><p id="found" role="status"></p></div></section>
-<section class="wrap"><ul class="gigs long" id="list"></ul></section>
+<section class="wall" aria-label="Dates"><ul class="rope wrapl" id="list"></ul></section>
 <section class="rooms"><figure><img src="https://images.unsplash.com/photo-1574391884720-bbc3740c59d1?w=1400&h=900&fit=crop&fm=webp&q=76" width="1400" height="900" alt="People dancing in a concrete hall with light coming through a wide door" loading="lazy"><figcaption>Fernwerk, seven in the morning</figcaption></figure><figure><img src="https://images.unsplash.com/photo-1545128485-c400e7702796?w=900&h=900&fit=crop&fm=webp&q=76" width="900" height="900" alt="A crowd in red light facing a row of bright tubes" loading="lazy"><figcaption>Kesselhaus Nord, half past one</figcaption></figure></section>
 <section class="wrap rider"><h2 class="big">What I bring, what I need</h2><dl class="spec"><div><dt>DJ set</dt><dd>Two suitcases. Two players, one mixer, a table that does not wobble.</dd></div><div><dt>Live with the disc</dt><dd>The plate, a camera and five litres of paint. A white wall or screen at least four metres wide, and one person who is not afraid of a mop.</dd></div><div><dt>Setup time</dt><dd>Twenty minutes for a DJ set. Ninety with the disc.</dd></div></dl></section>
 </main>
 <footer class="foot">
-  <canvas class="wave" id="wave" aria-hidden="true"></canvas>
-  <div class="wrap">
-    <p class="foot-say">Somebody has to play last. Ask me.</p>
-    <a class="btn" href="booking.html">Book or commission</a>
+  <div class="end" data-grab>
+    <h2 class="dt end-h">You play last</h2>
+    <canvas aria-hidden="true"></canvas>
+    <div class="end-say"><div><p id="harp-t">The paint runs off and turns into strings. Pull one.</p><p class="harp-say" id="harp-say" hidden>You will hear them with the sound on. <button type="button" id="harp-on">Turn it on</button></p></div><a class="btn" href="booking.html">Book or commission</a></div>
+  </div>
+  <div class="wrap foot-in">
     <div class="foot-cols">
       <p><a href="mailto:hello@junovance.example">hello@junovance.example</a><br><a href="tel:+493055501822">+49 30 555 01822</a></p>
       <p>Studio in Neukölln, Berlin<br>Visits on Thursdays, bring cake</p>

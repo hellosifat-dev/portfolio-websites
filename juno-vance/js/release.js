@@ -3,7 +3,7 @@ import { $, $$, esc, params, REDUCE, onFrame, kick } from './core.js';
 import { E } from './engine.js';
 import { BUS } from './synth.js';
 import { TRACKS, track, source, bars, seconds, clock, sectionAt } from './data.js';
-import { liveDisc, toggle, hearing, wirePlay } from './sound.js';
+import { liveDisc, toggle, hearing, wirePlay, setEnd } from './sound.js';
 
 const t = track(params.get('id')), src = source(t), next = TRACKS[(TRACKS.indexOf(t) + 1) % TRACKS.length], total = bars(t) * 16;
 document.title = `${t.name} | Juno Vance`; $('#one').style.setProperty('--bg', t.bg); $('#one').style.setProperty('--paint', t.paint); $('#one').style.setProperty('--shape', t.shape);
@@ -12,8 +12,8 @@ $('#spec').innerHTML = [['Released', `${t.year}, ${t.kind}`], ['Label', t.label]
 $('#after').innerHTML = `<a style="--bg:${next.bg};--shape:${next.shape}" href="release.html?id=${next.id}"><span>Next record</span><b>${next.name}</b><img src="media/${next.id}.webp" width="900" height="900" alt="" loading="lazy"></a>`;
 
 const narrow = matchMedia('(max-width: 820px)').matches;
-const disc = liveDisc($('#disc'), { track: t, view: { tilt: narrow ? 1 : 1.02, dist: 4.4, fov: .5, x: narrow ? 0 : -.22, y: narrow ? -.04 : .02 }, fit: narrow ? 1 : 1.28, squash: .9 });
-E.load(src, 0); if (!REDUCE) E.play();
+const disc = liveDisc($('#disc'), { track: t, turn: true, view: { tilt: narrow ? 1 : 1.02, dist: 4.4, fov: .5, x: narrow ? 0 : -.22, y: narrow ? -.04 : .02 }, fit: narrow ? 1 : 1.28, squash: .9 });
+setEnd(t); E.load(src, 0); if (!REDUCE) E.play();
 wirePlay($('#play'), $('#play-t')); $('#play').addEventListener('click', () => toggle(src));
 
 // Mixer

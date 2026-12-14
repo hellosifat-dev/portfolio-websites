@@ -4,7 +4,7 @@ import { E } from './engine.js';
 import { wav } from './synth.js';
 import { TRACKS } from './data.js';
 import { gridView, KEYS, PRESETS, preset, surprise, blank, toSource, encode, decode } from './grid.js';
-import { liveDisc, toggle, wirePlay } from './sound.js';
+import { liveDisc, toggle, wirePlay, setEnd } from './sound.js';
 
 const saved = store.get('loop', ''), g = decode(location.hash.slice(1)) || decode(saved) || preset('House'), src = toSource(g), COLOURS = TRACKS.map(t => t), narrow = matchMedia('(max-width: 820px)').matches;
 const look = () => COLOURS[[0, 2, 4, 3, 1][g.key]];
@@ -14,7 +14,7 @@ const view = gridView($('#grid'), g, [0, 1, 2, 3, 4, 5, 6, 7], keep);
 $('#presets').innerHTML = Object.keys(PRESETS).map(n => `<button type="button">${n}</button>`).join(''); $('#keys').innerHTML = KEYS.map((k, i) => `<button type="button" data-i="${i}">${k[0]}</button>`).join('');
 function ui() {
   for (const [id, v, s] of [['bpm', g.bpm, `${g.bpm}`], ['swing', g.swing, g.swing ? `${g.swing}%` : 'None']]) { const i = $('#' + id); i.value = v; i.style.setProperty('--f', (v - i.min) / (i.max - i.min)); $(`#${id}-o`).textContent = s; }
-  $$('#keys button').forEach((b, i) => b.setAttribute('aria-pressed', i === g.key)); $('#m').style.setProperty('--bg', look().bg); $('#m').style.setProperty('--paint', look().paint); disc.colour(look());
+  $$('#keys button').forEach((b, i) => b.setAttribute('aria-pressed', i === g.key)); $('#m').style.setProperty('--bg', look().bg); $('#m').style.setProperty('--paint', look().paint); disc.colour(look()); setEnd(look());
 }
 ui(); E.load(src); if (!REDUCE) E.play();
 wirePlay($('#play'), $('#play-t')); $('#play').addEventListener('click', () => toggle(src));

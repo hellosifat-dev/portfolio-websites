@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Handjet:wght,ELGR,ELSH@100..900,1..2,0..16&family=Onest:wght@400..700&display=swap">
 <link rel="stylesheet" href="css/style.css">
-<script>document.documentElement.classList.add('js');</script>
+<script>document.documentElement.classList.add('js');addEventListener('pagereveal',e=>{let p;try{p=sessionStorage.getItem('from');sessionStorage.removeItem('from')}catch{}if(e.viewTransition&&p){const[x,y]=p.split(' '),s=document.documentElement.style;s.setProperty('--vx',x+'px');s.setProperty('--vy',y+'px')}})</script>
 </head>
 <body class="stud">
 <a class="skip" href="#main">Skip to content</a>
@@ -41,7 +41,7 @@
   <button class="snd" id="snd" type="button" aria-pressed="false"><i aria-hidden="true"><b></b><b></b><b></b></i><span>Sound on</span></button>
   <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><i></i><i></i></button>
 </header>
-<div class="menu" id="menu"><nav aria-label="Menu">
+<div class="menu" id="menu"><div class="pour" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><nav aria-label="Menu">
       <a href="./">Home</a>
       <a href="releases.html">Releases</a>
       <a href="machine.html">Machine</a>
@@ -56,6 +56,7 @@
 <section class="mood" id="mood" aria-labelledby="md">
   <canvas class="disc" id="disc" role="img" aria-label="Paint moving with the score"></canvas>
   <div class="mood-side"><h2 id="md" class="big">Same scene, other music</h2><p class="lead" id="scene">A woman locks a shop and walks to her car.</p><p>Choose what the audience should think is about to happen.</p><div class="chips big-chips" id="moods" role="group" aria-label="Mood"></div><p id="why" role="status"></p></div>
+  <canvas class="street" id="street" role="img" aria-label="The scene in dots: a street at night, a shop, a parked car and a woman walking to it"></canvas>
 </section>
 <section class="wrap work"><h2 class="big">What people ask me for</h2>
   <div class="work-list">
@@ -67,10 +68,12 @@
 <section class="wrap gear"><h2 class="big">On the table</h2><ul id="gear"><li><b>One monosynth</b><span>All the bass on all the records</span></li><li><b>A drum machine from a flea market</b><span>The clap is broken in a good way</span></li><li><b>Four tins of gloss paint</b><span>Changed monthly, photographed weekly</span></li><li><b>A harmonium</b><span>Belongs to the neighbour with the quinces</span></li><li><b>A kitchen timer</b><span>Twenty-five minutes, then outside</span></li></ul></section>
 </main>
 <footer class="foot">
-  <canvas class="wave" id="wave" aria-hidden="true"></canvas>
-  <div class="wrap">
-    <p class="foot-say">Somebody has to play last. Ask me.</p>
-    <a class="btn" href="booking.html">Book or commission</a>
+  <div class="end" data-grab>
+    <h2 class="dt end-h">You play last</h2>
+    <canvas aria-hidden="true"></canvas>
+    <div class="end-say"><div><p id="harp-t">The paint runs off and turns into strings. Pull one.</p><p class="harp-say" id="harp-say" hidden>You will hear them with the sound on. <button type="button" id="harp-on">Turn it on</button></p></div><a class="btn" href="booking.html">Book or commission</a></div>
+  </div>
+  <div class="wrap foot-in">
     <div class="foot-cols">
       <p><a href="mailto:hello@junovance.example">hello@junovance.example</a><br><a href="tel:+493055501822">+49 30 555 01822</a></p>
       <p>Studio in Neukölln, Berlin<br>Visits on Thursdays, bring cake</p>

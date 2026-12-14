@@ -30,12 +30,18 @@ class Engine {
   mute(bus, v) { v ? this.muted.add(bus) : this.muted.delete(bus); this.mix(); }
   cutoff(x) { if (this.rig) this.rig.filter.frequency.setTargetAtTime(160 * (19000 / 160) ** x, this.ctx.currentTime, .04); }
   tick() {
+    if (this.hand) return; // somebody is turning the plate
     const ahead = document.hidden ? 1.4 : .13, now = this.clock(); if (this.next < now - .5) this.next = now + .03;
     while (this.next < now + ahead) {
       const s = this.step % this.src.steps, d = 15 / this.src.bpm, t = this.next + (s % 2 ? (this.src.swing || 0) * d : 0);
       for (const e of this.src.at(s)) { if (this.on) this.rig.hit(e.v, t, e.n, e.a, (e.len || 1) * d, e.c); this.q.push({ t, e }); }
       this.q.push({ t, s }); this.next += d; this.step = (s + 1) % this.src.steps;
     }
+  }
+  // Turned by hand: play the next step in either direction at once
+  nudge(dir) {
+    const n = this.src.steps, s = this.now = ((this.now + dir) % n + n) % n, t = this.clock(), d = 15 / this.src.bpm; this.step = (s + 1) % n; this.at = t;
+    for (const e of this.src.at(s)) { if (this.on && this.playing) this.rig.hit(e.v, t + .005, e.n, (e.a ?? 1) * .8, Math.min(1, e.len || 1) * d, e.c); this.q.push({ t, e }); }
   }
   // Called once per frame by the page. Returns [low, mid, high] between 0 and about 1.
   levels(dt) {

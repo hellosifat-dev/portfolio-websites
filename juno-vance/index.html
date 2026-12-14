@@ -28,7 +28,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"MusicGroup","name":"Juno Vance","genre":["House","Techno","Film score"],"url":"https://juno-vance.sifat.codes/","image":"https://juno-vance.sifat.codes/og.jpg","email":"hello@junovance.example"}
 </script>
-<script>document.documentElement.classList.add('js');</script>
+<script>document.documentElement.classList.add('js');addEventListener('pagereveal',e=>{let p;try{p=sessionStorage.getItem('from');sessionStorage.removeItem('from')}catch{}if(e.viewTransition&&p){const[x,y]=p.split(' '),s=document.documentElement.style;s.setProperty('--vx',x+'px');s.setProperty('--vy',y+'px')}})</script>
 </head>
 <body class="home">
 <a class="skip" href="#main">Skip to content</a>
@@ -44,7 +44,7 @@
   <button class="snd" id="snd" type="button" aria-pressed="false"><i aria-hidden="true"><b></b><b></b><b></b></i><span>Sound on</span></button>
   <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><i></i><i></i></button>
 </header>
-<div class="menu" id="menu"><nav aria-label="Menu">
+<div class="menu" id="menu"><div class="pour" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><nav aria-label="Menu">
       <a href="./">Home</a>
       <a href="releases.html">Releases</a>
       <a href="machine.html">Machine</a>
@@ -53,47 +53,54 @@
       <a href="booking.html">Booking</a>
   </nav></div>
 <main id="main">
-<section class="hero" id="hero" aria-labelledby="nm">
-  <h1 class="name" id="nm"><span>Juno</span> <span>Vance</span></h1>
-  <canvas class="disc" id="disc" role="img" aria-label="A plate of wet paint that ripples with the music"></canvas>
+<section class="hero" id="hero" data-stop aria-labelledby="nm">
+  <h1 class="name dt" id="nm"><span>Juno</span> <span>Vance</span></h1>
+  <div class="spot" data-tilt=".6" data-near="3.85" role="img" aria-label="A plate of wet paint that ripples with the music"></div>
   <p class="hero-say">Producer and DJ in Berlin. Every sound here is made live in your browser, and the paint moves with it.</p>
   <div class="deck">
     <button class="play" id="play" type="button"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="go" d="M12 7l22 13-22 13z"/><path class="no" d="M10 8h7v24h-7zM23 8h7v24h-7z"/></svg><span id="play-t">Turn the sound on</span></button>
     <div class="deck-now"><a id="now" href="releases.html"></a><span id="part"></span></div>
-    <div class="deck-step"><button type="button" id="prev" aria-label="Previous track">‹</button><button type="button" id="next" aria-label="Next track">›</button></div>
+    <div class="deck-step"><button type="button" id="shake" class="shake">Shake</button><button type="button" id="prev" aria-label="Previous track">‹</button><button type="button" id="next" aria-label="Next track">›</button></div>
   </div>
 </section>
 
-<section class="rows" aria-labelledby="rl">
-  <div class="wrap rows-head"><h2 id="rl" class="big">Six records, six paints</h2><p>The colour comes first. I mix a bucket, put it on the speaker and write until the paint looks right.</p></div>
-  <div id="rows"></div>
+<section class="crate" id="crate" data-stop aria-labelledby="rl"><div class="pin">
+  <p class="rec-name dt" id="rec-name" role="status">Nachtbus</p>
+  <div class="spot" data-tilt=".98"></div>
+  <div class="crate-l"><h2 id="rl" class="mid">Six records, six paints</h2><p>Pull one out of its sleeve and drop it on the plate.</p></div>
+  <div class="crate-r"><p id="rec-line" class="lead"></p><p id="rec-kind"></p><div class="row"><button class="play" id="rec-play" type="button"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="go" d="M12 7l22 13-22 13z"/><path class="no" d="M10 8h7v24h-7zM23 8h7v24h-7z"/></svg><span id="rec-play-t">Play it</span></button><a class="btn line" id="rec-go" href="releases.html">Open the record</a></div></div>
+  <ul class="sleeves" id="sleeves"></ul>
+</div></section>
+
+<section class="pads" id="pads" data-stop aria-labelledby="pd"><div class="pin">
+  <div class="pads-l"><h2 id="pd" class="big dt">Your turn</h2><p class="lead">The plate is a drum machine now. Tap to let a drop of paint fall, and the arm plays it when it comes past.</p>
+  <ul class="keys"><li>Kick</li><li>Clap</li><li>Hat</li><li>Bell, tap again to go higher</li></ul>
+  <div class="row pads-act"><button class="btn" id="pads-play" type="button">Play my beat</button><button class="btn line" id="pads-new" type="button">Surprise me</button><button class="btn line" id="pads-clear" type="button">Wipe it</button></div><a class="pads-more" id="pads-more" href="machine.html">Take this beat to the full machine</a></div>
+  <div class="ring spot" id="ring" data-tilt="1.5708" role="group" aria-label="Beat"><i class="arm" aria-hidden="true"></i></div>
+</div></section>
+
+<section class="dates" id="dates" data-stop aria-labelledby="sn">
+  <div class="spot" data-tilt=".8"></div>
+  <div class="wrap dates-h"><h2 id="sn" class="big dt">Next rooms</h2><p>Tear off a stub to put the night in your calendar. <a href="gigs.html">See all dates</a></p></div>
+  <ul class="rope" id="soon"></ul>
 </section>
 
-<section class="pads" id="pads" aria-labelledby="pd">
-  <div class="wrap pads-head"><h2 id="pd" class="big">Your turn</h2><p>Four sounds, sixteen steps. Tap the squares while it plays. Nothing you do here can sound wrong for long.</p></div>
-  <div class="wrap"><div class="grid" id="grid" role="group" aria-label="Beat"></div>
-  <div class="row pads-act"><button class="btn" id="pads-play" type="button">Play my beat</button><button class="btn line" id="pads-new" type="button">Surprise me</button><a class="btn line" id="pads-more" href="machine.html">Open the full machine</a></div></div>
-</section>
-
-<section class="soon wrap" aria-labelledby="sn">
-  <h2 id="sn" class="big">Next rooms</h2>
-  <ul class="gigs" id="soon"></ul>
-  <a class="btn line" href="gigs.html">All dates</a>
-</section>
-
-<section class="me" aria-labelledby="me">
-  <img src="https://images.unsplash.com/photo-1521146764736-56c929d59c83?w=1000&h=1150&fit=crop&fm=webp&q=76" width="1000" height="1150" alt="Juno Vance, dark hair and a nose ring, looking straight at the camera" loading="lazy">
-  <div><h2 id="me" class="big">I cannot read music. I can read paint.</h2>
+<section class="me" data-stop aria-labelledby="me">
+  <div class="me-pic"><img id="face" crossorigin="anonymous" src="https://images.unsplash.com/photo-1521146764736-56c929d59c83?w=1000&h=1150&fit=crop&fm=webp&q=76" width="1000" height="1150" alt="Juno Vance, dark hair and a nose ring, looking straight at the camera"></div>
+  <div class="me-t"><div class="spot" data-tilt="1.05"></div><h2 id="me" class="big dt">I cannot read music. I can read paint.</h2>
   <p class="lead">I trained as a sign painter. In 2019 I left an open tin on a bass speaker overnight, came back in the morning and found a flower in it. I have been trying to make it happen on purpose ever since.</p>
   <p>On stage the plate is real, 1.2 metres wide, filmed from above and thrown on the wall. On this site it is code. Both leak.</p>
-  <div class="row"><a class="btn" href="studio.html">See the studio</a></div></div>
+  <div class="row"><a class="btn" href="studio.html">See the studio</a><p class="me-hint">Rub the portrait to bring it closer.</p></div></div>
 </section>
 </main>
 <footer class="foot">
-  <canvas class="wave" id="wave" aria-hidden="true"></canvas>
-  <div class="wrap">
-    <p class="foot-say">Somebody has to play last. Ask me.</p>
-    <a class="btn" href="booking.html">Book or commission</a>
+  <div class="end" data-stop data-grab>
+    <div class="spot" data-tilt=".24" data-near="5"></div>
+    <h2 class="dt end-h">You play last</h2>
+    <canvas aria-hidden="true"></canvas>
+    <div class="end-say"><div><p id="harp-t">The paint runs off and turns into strings. Pull one.</p><p class="harp-say" id="harp-say" hidden>You will hear them with the sound on. <button type="button" id="harp-on">Turn it on</button></p></div><a class="btn" href="booking.html">Book or commission</a></div>
+  </div>
+  <div class="wrap foot-in">
     <div class="foot-cols">
       <p><a href="mailto:hello@junovance.example">hello@junovance.example</a><br><a href="tel:+493055501822">+49 30 555 01822</a></p>
       <p>Studio in Neukölln, Berlin<br>Visits on Thursdays, bring cake</p>

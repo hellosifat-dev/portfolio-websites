@@ -2,7 +2,8 @@
 import { $, $$, REDUCE } from './core.js';
 import { E } from './engine.js';
 import { track, source } from './data.js';
-import { liveDisc, sound } from './sound.js';
+import { liveDisc, sound, setEnd } from './sound.js';
+import { street } from './street.js';
 
 const O = '................', M = {
   Nothing: { from: 'quitte', why: 'Nothing happens. She drives home and has soup. Two chords, no drums.', t: { form: [['', 8, 'sl']], bpm: 76 } },
@@ -12,5 +13,6 @@ const O = '................', M = {
 };
 const mk = k => ({ ...track(M[k].from), ...M[k].t, id: 'mood-' + k }), disc = liveDisc($('#disc'), { track: mk('Nothing'), view: innerWidth > 820 ? { tilt: .95, dist: 4.4, fov: .5, x: -.22 } : { tilt: .95, dist: 4.4, fov: .5 }, fit: innerWidth > 820 ? 1.3 : 1.05, squash: .85 });
 $('#moods').innerHTML = Object.keys(M).map(k => `<button type="button" aria-pressed="false">${k}</button>`).join('');
-function set(k) { const t = mk(k); disc.colour(t); $('#mood').style.setProperty('--bg', t.bg); $$('#moods button').forEach(b => b.setAttribute('aria-pressed', b.textContent === k)); $('#why').textContent = M[k].why; E.load(source(t)); if (!REDUCE || E.on) E.play(); }
+const film = street($('#street'));
+function set(k) { const t = mk(k); setEnd(t); film.mood(k, t); disc.colour(t); $('#mood').style.setProperty('--bg', t.bg); $$('#moods button').forEach(b => b.setAttribute('aria-pressed', b.textContent === k)); $('#why').textContent = M[k].why; E.load(source(t)); if (!REDUCE || E.on) E.play(); }
 set('Nothing'); $('#moods').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { set(b.textContent); sound(true); } });
