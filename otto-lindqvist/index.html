@@ -23,6 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
+<style>@view-transition { navigation: auto; }</style>
 <link rel="stylesheet" href="css/style.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Otto Lindqvist","jobTitle":"Brand and type designer","url":"https://otto-lindqvist.sifat.codes/","image":"https://otto-lindqvist.sifat.codes/og.jpg","email":"mailto:hej@ottolindqvist.studio","address":{"@type":"PostalAddress","addressLocality":"Stockholm","addressCountry":"SE"},"knowsAbout":["Type design","Logo design","Brand identity"]}</script>
 </head>
@@ -30,7 +31,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="head">
   <a class="logo" href="index.html">Otto Lindqvist</a>
-  <nav id="nav" aria-label="Main"><a href="work.html">Work</a><a href="type.html">Typefaces</a><a href="poster.html">Poster maker</a><a href="studio.html">Studio</a><a class="nav-cta" href="price.html">Get a price</a></nav>
+  <nav id="nav" aria-label="Main"><a data-w="WORK" href="work.html"><span>Work</span></a><a data-w="TYPEFACES" href="type.html"><span>Typefaces</span></a><a data-w="POSTERS" href="poster.html"><span>Poster maker</span></a><a data-w="STUDIO" href="studio.html"><span>Studio</span></a><a class="nav-cta" data-w="PRICE" href="price.html"><span>Get a price</span></a></nav>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav"><span>Menu</span></button>
 </header>
 <main id="main">
@@ -39,12 +40,12 @@
   <canvas id="board" aria-hidden="true"></canvas>
   <div class="strip" id="strip"><p id="cap">Brand and type designer in Stockholm. Push the letters, they make room.</p><a id="cap-a" href="work.html">See the work</a><i aria-hidden="true"></i></div>
 </div></section>
-<section class="say p-ice"><p class="big">A logo is looked at for a second, thousands of times. So I give each one a single moving part and tie it to something real: the speed of a boat, the hour of the dough, the wind.</p><p class="say-note">Every big letter on this site is drawn live, from three typefaces I designed. Go on, push them.</p></section>
+<section class="say p-ice"><p class="big" id="say-big">A logo is looked at for a second, thousands of times. So I give each one a single moving part and tie it to something real: the speed of a boat, the hour of the dough, the wind.</p><p class="say-note">Every big letter here is drawn live. This O came loose. Pick it up, it has a job further down.</p></section>
 <section class="rows" id="cases" aria-labelledby="rows-h"><h2 class="sr" id="rows-h">Selected work</h2><ul id="rows"></ul></section>
-<section class="faces p-mint"><div class="faces-top"><h2 class="h-xl">Three typefaces, one skeleton</h2><p class="lead">Pull a letter as wide as you like. The stems keep their weight, because every letter is drawn again for the space it gets.</p></div><ul id="faces"></ul><a class="btn" href="type.html">Test the typefaces</a></section>
-<section class="mini p-tomato"><div class="mini-text"><h2 class="h-xl">Make a poster while the coffee brews</h2><p class="lead">Five lines, two inks, letters that fill the sheet. Download it for the printer or for your phone.</p><a class="btn" href="poster.html">Open the poster maker</a></div><ul id="minis" aria-label="Three example posters"></ul></section>
-<section class="quotes p-pink"><h2 class="sr">What clients say</h2><figure id="quote" aria-live="polite"><blockquote></blockquote><figcaption></figcaption></figure><div class="q-nav" id="q-nav" role="group" aria-label="Choose a quote"></div></section>
-<section class="pile-sec p-ox"><div class="pile-top"><h2 class="h-xl">Some letters are left over</h2><div class="pile-act"><label class="sr" for="pile-in">Letters to drop</label><input id="pile-in" type="text" maxlength="24" value="Hej hör av dig" autocomplete="off"><button class="btn" type="button" id="pile-drop">Drop them</button><button class="btn line" type="button" id="pile-shake">Shake</button><button class="btn line" type="button" id="pile-tidy">Tidy up</button></div></div><canvas id="pile" aria-label="A pile of loose letters. Drag one to throw it." role="img"></canvas></section>
+<section class="faces p-mint"><div class="faces-top"><h2 class="h-xl">Three typefaces, one skeleton</h2><p class="lead">Pull a letter sideways and it gets wider. Pull it up and the word gets heavier. Every letter is drawn again for the space it has.</p></div><ul id="faces"></ul></section>
+<section class="mini p-tomato"><div class="mini-text"><h2 class="h-xl">Tear one off</h2><p class="lead">Pull a corner. There is another poster underneath, and when you like one it opens in the poster maker with your own words.</p><div class="mini-act"><i id="roll" class="o-home"></i><button class="btn" type="button" id="tear">Tear all three</button><a class="btn line" href="poster.html">Make your own</a></div></div><ul id="minis" aria-label="Three pads of posters"></ul></section>
+<section class="quotes p-pink"><h2 class="sr">What clients say</h2><div class="mouth-box"><i id="mouth"></i></div><div class="q-side"><figure id="quote" aria-live="polite"><blockquote></blockquote><figcaption></figcaption></figure><div class="q-nav" id="q-nav" role="group" aria-label="Choose a quote"></div></div></section>
+<section class="pile-sec p-ox"><div class="pile-top"><h2 class="h-xl">Some letters are left over</h2><div class="pile-act"><label class="sr" for="pile-in">Letters to drop</label><input id="pile-in" type="text" maxlength="24" value="Hej hör av dig" autocomplete="off"><button class="btn" type="button" id="pile-drop">Drop them</button><button class="btn line" type="button" id="pile-shake">Shake</button><button class="btn line" type="button" id="pile-tidy">Tidy up</button></div></div><canvas id="pile" aria-label="Loose letters and the menu as bars. Drag to throw, click a bar to go there." role="img"></canvas></section>
 </main>
 <footer class="foot p-ox">
   <div class="foot-cols">

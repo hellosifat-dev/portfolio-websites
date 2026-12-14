@@ -1,6 +1,7 @@
 // A board is a sheet completely filled with rows of letters. Rows share its height, letters share
 // the width of their row. Push one and the rest make room: every size is a spring.
 import { FAMILIES, advance, clean, paint, parts, stem } from './letters.js';
+import { dpr as sharp, Q } from './quality.js';
 
 export class Board {
   constructor(canvas, o = {}) {
@@ -11,7 +12,7 @@ export class Board {
     this.rows = lines.map((l, i) => { const old = this.rows[i], T = [...(clean(l.text) || ' ')]; const r = old || { h: l.h * 0.2, v: 0 }; r.aim = l.h; r.text = T.join('');
       r.L = T.map((ch, j) => { const p = old?.L[j]; return { ch, a: advance(ch), s: p ? p.s : 0.2, v: p ? p.v : 0, pin: l.pins?.[j] ?? 1 }; }); return r; }); this.dirty = true; return this;
   }
-  size(w, h, dpr = Math.min(devicePixelRatio || 1, 2)) { this.W = w; this.H = h; this.dpr = dpr; this.cv.width = Math.round(w * dpr); this.cv.height = Math.round(h * dpr); this.dirty = true; }
+  size(w, h, dpr) { this.auto = !dpr; dpr ||= sharp(); this.qk = Q.k; this.W = w; this.H = h; this.dpr = dpr; this.cv.width = Math.round(w * dpr); this.cv.height = Math.round(h * dpr); this.dirty = true; this.lay(); }
   point(x, y, dt = 0.016) { const p = this.ptr; if (p.x >= 0 && p.on) { p.vx = p.vx * 0.7 + ((x - p.x) / dt) * 0.3; p.vy = p.vy * 0.7 + ((y - p.y) / dt) * 0.3; } p.x = x; p.y = y; p.on = 1; }
   leave() { this.ptr.on = 0; }
   settle() { for (let i = 0; i < 240; i++) this.step(0.016); return this; }
@@ -34,8 +35,9 @@ export class Board {
   }
   stems(r, l) { const tv = stem(l.w / l.a, r.u, this.weight); return [tv, Math.min(r.ph * 0.2, r.u * 0.42) * this.weight * this.contrast]; }
   draw() {
-    const c = this.c; c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); c.fillStyle = this.paper; c.fillRect(0, 0, this.W, this.H);
-    for (const r of this.rows) { c.save(); if (this.skew) { const k = this.skew * Math.min(1, r.ph / 260); c.transform(1, 0, -k, 1, k * (r.y + r.ph / 2), 0); } for (const l of r.L) if (l.ch !== ' ') { const [tv, th] = this.stems(r, l); paint(c, l.ch, l.x, r.y, l.w, r.ph, tv, th, this.fam, this.ink); } c.restore(); }
+    if (this.auto && this.qk !== Q.k) this.size(this.W, this.H); const c = this.c; c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); c.fillStyle = this.paper; c.fillRect(0, 0, this.W, this.H);
+    this.rows.forEach((r, i) => { if (!r.pair) return; const a = i ? r.y - this.g / 2 : 0, b = i < this.rows.length - 1 ? r.y + r.ph + this.g / 2 : this.H; c.fillStyle = r.pair[0]; c.fillRect(0, a - 0.5, this.W, b - a + 1); });
+    for (const r of this.rows) { c.save(); if (this.skew) { const k = this.skew * Math.min(1, r.ph / 260); c.transform(1, 0, -k, 1, k * (r.y + r.ph / 2), 0); } for (const l of r.L) if (l.ch !== ' ' && !l.out) { const [tv, th] = this.stems(r, l); paint(c, l.ch, l.x, r.y, l.w, r.ph, tv, th, this.fam, r.pair ? r.pair[1] : this.ink); } c.restore(); }
   }
   hit(x, y) { for (let i = 0; i < this.rows.length; i++) { const r = this.rows[i]; if (y >= r.y - 2 && y <= r.y + r.ph + this.g) { const j = r.L.findIndex((l) => x < l.x + l.w + this.g / 2); return { row: i, col: j < 0 ? r.L.length - 1 : j }; } } return null; }
   svg(extra = '') {

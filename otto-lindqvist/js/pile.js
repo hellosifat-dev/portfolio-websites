@@ -1,17 +1,24 @@
 // A box of loose letters with weight: they fall, stack, can be picked up and thrown.
 // Rigid boxes, separating-axis contacts, a few impulse passes per step. No library.
-import { advance, clean, paint, FAMILIES } from './letters.js';
+import { advance, clean, paint, stem, FAMILIES } from './letters.js';
+import { dpr, Q } from './quality.js';
 
 const G = 2600;
 export class Pile {
-  constructor(cv, o) { this.cv = cv; this.c = cv.getContext('2d'); Object.assign(this, { ink: '#000', fam: FAMILIES.brygga, unit: 120, tall: 1.25 }, o); this.b = []; this.grab = null; }
-  size(w, h) { const d = Math.min(devicePixelRatio || 1, 2), dx = w / (this.W || w); this.W = w; this.H = h; this.d = d; this.cv.width = w * d; this.cv.height = h * d; this.b.forEach((b) => { b.x *= dx; b.y = Math.min(b.y, h - b.hh); }); this.wake(); }
+  constructor(cv, o) { this.cv = cv; this.c = cv.getContext('2d'); Object.assign(this, { ink: '#000', paper: '#fff', gx: 0, gy: 1, fam: FAMILIES.brygga, unit: 120, tall: 1.25 }, o); this.b = []; this.grab = null; }
+  size(w, h) { const d = dpr(), dx = w / (this.W || w); this.W = w; this.H = h; this.d = d; this.qk = Q.k; this.b.forEach((b) => (b.img = null)); this.cv.width = w * d; this.cv.height = h * d; this.b.forEach((b) => { b.x *= dx; b.y = Math.min(b.y, h - b.hh); }); this.wake(); }
   fill(text) { this.home = null; const T = [...clean(text)].filter((c) => c !== ' '), u = this.unit; this.b = T.map((ch, i) => { const w = Math.max(0.5, advance(ch)) * u * (0.8 + ((i * 7) % 5) * 0.16), h = u * this.tall * (0.8 + ((i * 11) % 4) * 0.15), lw = this.W - w; return { ch, hw: w / 2, hh: h / 2, x: w / 2 + ((i * 0.618) % 1) * lw, y: -h - (i % 7) * u * 0.9 - Math.floor(i / 7) * u * 1.4, a: ((i * 1.7) % 1.4) - 0.7, vx: 0, vy: 0, w: ((i * 3.1) % 4) - 2, im: 4000 / (w * h), ii: 12 * 4000 / (w * h * (w * w + h * h)) }; }); this.wake(); }
+  /** One more body. o: { ch | word, w, h, x, y, vx, vy, a, href } in pixels. */
+  add(o) { const { w, h } = o, m = 4000 / (w * h); const b = { vx: 0, vy: 0, w: 0, a: 0, ...o, hw: w / 2, hh: h / 2, im: m, ii: (12 * m) / (w * w + h * h) }; b.w = o.spin || 0; delete b.h; this.b.push(b); this.wake(); return b; }
+  remove(b) { this.b = this.b.filter((x) => x !== b); if (this.grab?.b === b) this.grab = null; this.wake(); }
+  /** Words cut out of a solid bar. Click one to go there. */
+  planks(list, h) { list.forEach(([word, href], i) => { const n = [...word].reduce((a, c) => a + advance(c), 0), w = Math.min(this.W * 0.82, (n + 0.5) * h * 0.72); this.add({ word, href, w, h, x: w / 2 + ((i * 0.618 + 0.2) % 1) * Math.max(1, this.W - w), y: -h * (2 + i * 2.4), a: ((i * 1.9) % 1) - 0.5 }); }); }
   wake() { this.still = 0; }
   at(x, y) { for (let i = this.b.length - 1; i >= 0; i--) { const b = this.b[i], c = Math.cos(b.a), s = Math.sin(b.a), dx = x - b.x, dy = y - b.y; if (Math.abs(dx * c + dy * s) < b.hw && Math.abs(-dx * s + dy * c) < b.hh) return b; } return null; }
-  take(x, y) { const b = this.at(x, y); if (!b) return false; this.home = null; const c = Math.cos(b.a), s = Math.sin(b.a), dx = x - b.x, dy = y - b.y; this.grab = { b, lx: dx * c + dy * s, ly: -dx * s + dy * c, x, y }; this.wake(); return true; }
-  drag(x, y) { if (this.grab) { this.grab.x = x; this.grab.y = y; this.wake(); } }
-  drop() { this.grab = null; }
+  take(x, y) { const b = this.at(x, y); if (!b) return false; this.home = null; const c = Math.cos(b.a), s = Math.sin(b.a), dx = x - b.x, dy = y - b.y; this.grab = { b, lx: dx * c + dy * s, ly: -dx * s + dy * c, x, y, x0: x, y0: y }; this.wake(); return true; }
+  drag(x, y) { if (this.grab) { this.grab.far = Math.max(this.grab.far || 0, Math.hypot(x - this.grab.x0, y - this.grab.y0)); this.grab.x = x; this.grab.y = y; this.wake(); } }
+  /** Returns the body if it was only tapped, not thrown. */
+  drop() { const g = this.grab; this.grab = null; return g && (g.far || 0) < 7 ? g.b : null; }
   shake(p = 1) { this.home = null; this.b.forEach((b, i) => { b.vy -= (900 + ((i * 71) % 700)) * p; b.vx += (((i * 37) % 11) - 5) * 130 * p; b.w += (((i * 13) % 9) - 4) * 1.7 * p; }); this.wake(); }
   /** Line the letters up in rows again, in reading order. */
   tidy() { const rows = [[]]; let w = 0; for (const b of this.b) { if (w + b.hw * 2 > this.W * 0.94) { rows.push([]); w = 0; } rows.at(-1).push(b); w += b.hw * 2 + 8; } let y = this.H; this.home = new Map(); for (const r of rows.reverse()) { const hh = Math.max(...r.map((b) => b.hh)), tw = r.reduce((a, b) => a + b.hw * 2 + 8, -8); let x = (this.W - tw) / 2; for (const b of r) { this.home.set(b, [x + b.hw, y - b.hh]); x += b.hw * 2 + 8; } y -= hh * 2 + 8; } this.wake(); }
@@ -21,10 +28,10 @@ export class Pile {
     const N = 4, h = dt / N; for (let q = 0; q < N; q++) this.sub(h); let e = 0; for (const b of this.b) e = Math.max(e, Math.abs(b.vx) + Math.abs(b.vy) + Math.abs(b.w) * 40); this.still = e < 14 && !this.grab ? this.still + dt : 0;
   }
   sub(h) {
-    const B = this.b, C = []; for (const b of B) { b.vy += G * h; b.vx *= 1 - 0.25 * h; b.w *= 1 - 0.7 * h; }
+    const B = this.b, C = []; for (const b of B) { b.vy += G * this.gy * h; b.vx += G * this.gx * h; b.vx *= 1 - 0.25 * h; b.w *= 1 - 0.7 * h; }
     if (this.grab) { const g = this.grab, b = g.b, c = Math.cos(b.a), s = Math.sin(b.a), rx = c * g.lx - s * g.ly, ry = s * g.lx + c * g.ly, vx = b.vx - b.w * ry, vy = b.vy + b.w * rx, K = 420, D = 26, m = 1 / b.im; const fx = ((g.x - b.x - rx) * K - vx * D) * m, fy = ((g.y - b.y - ry) * K - vy * D) * m - G * m * 0.9; b.vx += fx * b.im * h; b.vy += fy * b.im * h; b.w += (rx * fy - ry * fx) * b.ii * h; b.w *= 1 - 5 * h; }
     for (const b of B) b.p = this.corners(b);
-    for (const b of B) for (const [x, y] of b.p) { if (y > this.H) C.push([b, null, 0, -1, y - this.H, x, y]); if (x < 0) C.push([b, null, 1, 0, -x, x, y]); if (x > this.W) C.push([b, null, -1, 0, x - this.W, x, y]); }
+    for (const b of B) for (const [x, y] of b.p) { if (this.gy < 0.5 && y < 0 && b.y > 0) C.push([b, null, 0, 1, -y, x, y]); if (y > this.H) C.push([b, null, 0, -1, y - this.H, x, y]); if (x < 0) C.push([b, null, 1, 0, -x, x, y]); if (x > this.W) C.push([b, null, -1, 0, x - this.W, x, y]); }
     for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) this.pair(B[i], B[j], C);
     for (let k = 0; k < 7; k++) for (const [a, b, nx, ny, d, x, y] of C) {
       const ax = x - a.x, ay = y - a.y, bx = b ? x - b.x : 0, by = b ? y - b.y : 0, bm = b ? b.im : 0, bi = b ? b.ii : 0; let vx = a.vx - a.w * ay - (b ? b.vx - b.w * by : 0), vy = a.vy + a.w * ax - (b ? b.vy + b.w * bx : 0); const vn = vx * nx + vy * ny, an = ax * ny - ay * nx, bn = bx * ny - by * nx; const want = Math.min(260, Math.max(0, d - 0.6) * 0.16 / h); if (vn > want) continue;
@@ -40,5 +47,23 @@ export class Pile {
     const inside = (o, p) => { const c = Math.cos(o.a), s = Math.sin(o.a), dx = p[0] - o.x, dy = p[1] - o.y; return Math.abs(dx * c + dy * s) <= o.hw + 0.5 && Math.abs(-dx * s + dy * c) <= o.hh + 0.5; }; let n = 0;
     for (const p of a.p) if (inside(b, p)) { C.push([a, b, nx, ny, best, p[0], p[1]]); n++; } for (const p of b.p) if (inside(a, p)) { C.push([a, b, nx, ny, best, p[0], p[1]]); n++; } if (!n) C.push([a, b, nx, ny, best, (a.x + b.x) / 2, (a.y + b.y) / 2]);
   }
-  draw() { const c = this.c; c.setTransform(this.d, 0, 0, this.d, 0, 0); c.clearRect(0, 0, this.W, this.H); for (const b of this.b) { c.save(); c.translate(b.x, b.y); c.rotate(b.a); const t = Math.min(b.hw, b.hh) * 0.52; paint(c, b.ch, -b.hw, -b.hh, b.hw * 2, b.hh * 2, t, t * 0.86, this.fam, this.ink); c.restore(); } }
+  /** Each body is painted once and then only moved. */
+  sprite(b) { const d = this.d, w = b.hw * 2, h = b.hh * 2, i = (b.img = document.createElement('canvas')), c = i.getContext('2d'); i.width = Math.max(1, Math.ceil(w * d)); i.height = Math.max(1, Math.ceil(h * d)); c.setTransform(d, 0, 0, d, 0, 0);
+    if (b.word) { c.fillStyle = this.ink; c.fillRect(0, 0, w, h); const T = [...clean(b.word)], p = h * 0.17, g = h * 0.045, sum = T.reduce((a, q) => a + advance(q), 0), u = (w - p * 2 - g * (T.length - 1)) / sum; let x = p; for (const q of T) { const lw = advance(q) * u; paint(c, q, x, p, lw, h - p * 2, stem(u, u, 1), (h - p * 2) * 0.2, this.fam, this.paper); x += lw + g; } return; }
+    const t = Math.min(b.hw, b.hh) * 0.52; paint(c, b.ch, 0, 0, w, h, b.tv || t, b.th || t * 0.86, b.fam || this.fam, this.ink); }
+  draw() { if (this.qk !== Q.k) this.size(this.W, this.H); const c = this.c; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = this.paper; c.fillRect(0, 0, this.cv.width, this.cv.height); for (const b of this.b) { if (b.y + b.hw + b.hh < 0) continue; if (!b.img) this.sprite(b); const q = Math.cos(b.a) * this.d, z = Math.sin(b.a) * this.d; c.setTransform(q, z, -z, q, b.x * this.d, b.y * this.d); c.drawImage(b.img, -b.hw, -b.hh, b.hw * 2, b.hh * 2); } }
+}
+/** Pointer, thumb and tilt for a pile. */
+export function hands(cv, pile, { still } = {}) {
+  const at = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.addEventListener('pointerdown', (e) => { if (!pile.take(...at(e))) return; cv.setPointerCapture(e.pointerId); cv.classList.add('held'); });
+  cv.addEventListener('pointermove', (e) => { if (pile.grab) pile.drag(...at(e)); else if (e.pointerType === 'mouse') cv.style.cursor = pile.at(...at(e))?.href ? 'pointer' : ''; });
+  cv.addEventListener('touchmove', (e) => pile.grab && e.preventDefault(), { passive: false });
+  cv.addEventListener('pointerup', () => { cv.classList.remove('held'); const b = pile.drop(); if (b?.href) location.href = b.href; else if (b && !still) { b.vy -= 1100; b.w += 5; pile.wake(); } }); cv.addEventListener('pointercancel', () => { pile.drop(); cv.classList.remove('held'); });
+}
+let tilting = false;
+/** After a tap: let the phone itself tilt and shake the pile. */
+export async function tilt(pile) {
+  if (tilting || !matchMedia('(pointer: coarse)').matches || typeof DeviceMotionEvent === 'undefined') return; try { if (DeviceMotionEvent.requestPermission && (await DeviceMotionEvent.requestPermission()) !== 'granted') return; } catch { return; } tilting = true;
+  let lx = 0, ly = 0, seen = false; addEventListener('devicemotion', (e) => { const g = e.accelerationIncludingGravity; if (!g || g.x === null) return; const ios = /iP(hone|ad|od)/.test(navigator.userAgent) ? -1 : 1, x = (-g.x * ios) / 9.8, y = (g.y * ios) / 9.8; if (seen && Math.hypot(x - lx, y - ly) > 1.5) pile.shake(0.8); seen = true; lx = x; ly = y; pile.home || ((pile.gx = Math.max(-1, Math.min(1, x))), (pile.gy = Math.max(-1, Math.min(1.2, Math.abs(y) < 0.25 ? 0.3 : y)))); if (Math.abs(x) > 0.12) pile.wake(); });
 }

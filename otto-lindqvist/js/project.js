@@ -3,6 +3,7 @@ import { $, $$, reduced, loop, clamp } from './core.js';
 import { CASES, caseById, PAIRS, U } from './data.js';
 import { live, MARKS } from './marks.js';
 import { MOCKS } from './mocks.js';
+import { dpr } from './quality.js';
 
 const k = caseById(new URLSearchParams(location.search).get('id')) || CASES[0], [P, I] = PAIRS[k.pair], nx = CASES[(CASES.indexOf(k) + 1) % CASES.length];
 const dark = (h) => parseInt(h.slice(1, 3), 16) * 0.3 + parseInt(h.slice(3, 5), 16) * 0.6 + parseInt(h.slice(5, 7), 16) * 0.1 < 110;
@@ -21,7 +22,7 @@ const mk = $('#c-mark'); let drag = false; mk.addEventListener('pointerdown', (e
 const C = $$('#c-mocks canvas').map((cv, i) => ({ cv, c: cv.getContext('2d'), d: MOCKS[k.mocks[i]].draw, pair: i === 2 ? [I, P] : [P, I] }));
 loop($('#main'), (dt, t) => {
   now = t; const tt = reduced ? 0 : t; if (run) { const v = 0.5 + 0.5 * Math.sin(base + (t - t00) * 0.9); set(v); } if (inView(mk)) hero.frame(dt, tt); else hero.frame(dt, tt);
-  for (const m of C) { if (!inView(m.cv)) continue; const r = m.cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); if (m.cv.width !== Math.round(r.width * d) || m.cv.height !== Math.round(r.height * d)) { m.cv.width = Math.round(r.width * d); m.cv.height = Math.round(r.height * d); } m.c.setTransform(d, 0, 0, d, 0, 0); m.c.fillStyle = m.pair[0]; m.c.fillRect(0, 0, r.width, r.height); m.d(m.c, r.width, r.height, k, hero.v, tt, m.pair); }
+  for (const m of C) { if (!inView(m.cv)) continue; const r = m.cv.getBoundingClientRect(), d = dpr(); if (m.cv.width !== Math.round(r.width * d) || m.cv.height !== Math.round(r.height * d)) { m.cv.width = Math.round(r.width * d); m.cv.height = Math.round(r.height * d); } m.c.setTransform(d, 0, 0, d, 0, 0); m.c.fillStyle = m.pair[0]; m.c.fillRect(0, 0, r.width, r.height); m.d(m.c, r.width, r.height, k, hero.v, tt, m.pair); }
 });
 function inView(e) { const r = e.getBoundingClientRect(); return r.bottom > -60 && r.top < innerHeight + 60; }
 const a = $('#c-next'); a.href = `project.html?id=${nx.id}`; a.classList.add(`p-${nx.pair}`); $('b', a).textContent = `${nx.name}, ${nx.what.toLowerCase()}`; const nm = live($('canvas', a), nx.id, PAIRS[nx.pair][1], { pad: 0, v: 0.4 }); loop(a, (dt, t) => { if (!reduced) nm.to(0.5 + 0.4 * Math.sin(t)); nm.frame(dt, reduced ? 0 : t); });

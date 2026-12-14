@@ -23,17 +23,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
+<style>@view-transition { navigation: auto; }</style>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="lost p-tomato">
 <a class="skip" href="#main">Skip to content</a>
 <header class="head">
   <a class="logo" href="index.html">Otto Lindqvist</a>
-  <nav id="nav" aria-label="Main"><a href="work.html">Work</a><a href="type.html">Typefaces</a><a href="poster.html">Poster maker</a><a href="studio.html">Studio</a><a class="nav-cta" href="price.html">Get a price</a></nav>
+  <nav id="nav" aria-label="Main"><a data-w="WORK" href="work.html"><span>Work</span></a><a data-w="TYPEFACES" href="type.html"><span>Typefaces</span></a><a data-w="POSTERS" href="poster.html"><span>Poster maker</span></a><a data-w="STUDIO" href="studio.html"><span>Studio</span></a><a class="nav-cta" data-w="PRICE" href="price.html"><span>Get a price</span></a></nav>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav"><span>Menu</span></button>
 </header>
 <main id="main">
-<section class="lost-in"><h1 class="sr">This page does not exist</h1><canvas id="lost" role="img" aria-label="The numbers 4 0 4, stretching towards your pointer"></canvas><div class="strip"><p>There is nothing on this page, but the numbers are fun to push.</p><a href="index.html">Back to the start</a></div></section>
+<section class="lost-in"><h1 class="sr">This page does not exist</h1><canvas id="lost" role="img" aria-label="The numbers 4 0 4, stretching towards your pointer"></canvas><div class="strip"><p>Nothing here, but it falls over nicely.</p><span class="lost-act"><button class="btn small line" type="button" id="push">Push it over</button><a href="index.html">Back to the start</a></span></div></section>
 </main>
 <footer class="foot p-ox">
   <div class="foot-cols">

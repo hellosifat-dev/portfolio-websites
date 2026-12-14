@@ -23,24 +23,26 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
+<style>@view-transition { navigation: auto; }</style>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body class=" p-pink">
 <a class="skip" href="#main">Skip to content</a>
 <header class="head">
   <a class="logo" href="index.html">Otto Lindqvist</a>
-  <nav id="nav" aria-label="Main"><a href="work.html">Work</a><a href="type.html">Typefaces</a><a href="poster.html">Poster maker</a><a href="studio.html" aria-current="page">Studio</a><a class="nav-cta" href="price.html">Get a price</a></nav>
+  <nav id="nav" aria-label="Main"><a data-w="WORK" href="work.html"><span>Work</span></a><a data-w="TYPEFACES" href="type.html"><span>Typefaces</span></a><a data-w="POSTERS" href="poster.html"><span>Poster maker</span></a><a data-w="STUDIO" href="studio.html" aria-current="page"><span>Studio</span></a><a class="nav-cta" data-w="PRICE" href="price.html"><span>Get a price</span></a></nav>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav"><span>Menu</span></button>
 </header>
 <main id="main">
 <section class="top"><h1 class="drawn-h" data-word="STUDIO" data-ratio="0.17" data-fam="brygga" data-weight="1">Studio</h1></section>
 <section class="me"><figure class="duo"><img src="https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=1000&h=1180&q=70" width="1000" height="1180" alt="Otto Lindqvist, portrait against a plain wall"></figure><div class="me-text"><p class="big">I am Otto. I was fifteen when I got a summer job holding the ladder for a sign painter.</p><p>He let me fill in the letters. After a few weeks I noticed that he made every S a little different, depending on the wall. A wide wall got a wide S. Nobody had told him a letter should be fixed.</p><p>I studied type in Reading and The Hague, then spent six years at an agency making logos that had to look the same everywhere. In 2019 I opened my own studio to do the opposite: logos that are free to change, inside one clear rule.</p><p>I work alone, with a developer and two sign makers I call often. I take five identities a year.</p></div></section>
-<section class="how p-butter"><h2 class="h-xl">Twelve weeks, start to finish</h2><ol id="how"></ol></section>
+<section class="how p-butter"><h2 class="h-xl">Twelve weeks, start to finish</h2><p class="lead" id="wk-o" role="status" aria-live="off">Week 1 and 2: wild guesses, thin pencil.</p><canvas id="wk-cv" role="img" aria-label="The Swedish word for week, going from pencil lines to finished letters"></canvas><div class="slide"><label for="wk" class="sr">Week</label><input id="wk" type="range" min="0" max="120" value="0"></div><ol id="how"></ol></section>
 <section class="press"><figure class="duo"><img src="https://images.unsplash.com/photo-1503694978374-8a2fa686963a?auto=format&fit=crop&w=1800&h=900&q=70" width="1800" height="900" alt="A large offset press with a printed sheet running through it" loading="lazy"></figure></section>
 <section class="faq p-mint"><h2 class="h-xl">Things people ask</h2><div id="faq"></div></section>
 <section class="end p-forest"><p class="big">The next free start is in March 2027.</p><a class="btn" href="price.html">Get a price</a></section>
 </main>
 <footer class="foot p-forest">
+  <canvas id="foot-pile" data-word="Fika kl 3" role="img" aria-label="Loose letters and the menu as bars. Drag to throw, click a bar to go there."></canvas>
   <div class="foot-cols">
     <p><a href="mailto:hej@ottolindqvist.studio">hej@ottolindqvist.studio</a><a href="tel:+46855501420">+46 8 555 014 20</a></p>
     <p>Skånegatan 71, two floors down<br>116 37 Stockholm<br>Coffee at ten and at three</p>

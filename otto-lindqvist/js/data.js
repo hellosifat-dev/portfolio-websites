@@ -39,7 +39,7 @@ export const SMALL = [['2026', 'Lumi', 'Wordmark for a sauna raft'], ['2025', 'V
 
 export const TYPES = [
   { id: 'brygga', name: 'Brygga', year: 2019, pair: 'ox', note: 'Squarish curves, like the planks and bolts of a jetty. The workhorse: signs, headlines, long names.', sample: 'SÖDERMALM' },
-  { id: 'rulle', name: 'Rulle', year: 2022, pair: 'mint', note: 'Full round curves. It wants to roll off the page, so give it a heavy weight and something to lean on.', sample: 'BULLDEG' },
+  { id: 'rulle', name: 'Rulle', year: 2022, pair: 'mint', note: 'Full round curves. It wants to roll off the page, so give it a heavy weight and something to lean on.', sample: 'KLOT' },
   { id: 'platt', name: 'Plåt', year: 2024, pair: 'moss', note: 'Every curve is a straight cut, as if folded from sheet metal. Good on machines, tickets and scoreboards.', sample: 'VERKSTAD' }
 ];
 export const LICENCES = { size: [['solo', 'Just me', 1], ['small', '2 to 20 people', 2.4], ['mid', '21 to 200 people', 6], ['big', 'More than 200', 14]], use: [['print', 'Print and logos', 900], ['web', 'Website', 700], ['app', 'Apps and screens', 1200]] };

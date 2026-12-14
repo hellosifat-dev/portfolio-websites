@@ -8,7 +8,9 @@ Portfolio of a brand and type designer in Stockholm, where every letter is drawn
 
 ## About
 - The type is original and made in code: `js/letters.js` draws A to Z, Å Ä Ö, figures and punctuation from a skeleton, so a letter can be pulled to any width or height while its stems keep their weight. Three families come from the same engine.
-- The home page is a board of giant letters on springs. They make room for the pointer, lean with its speed, and change rows, colours and words as you scroll. Further down, loose letters fall, stack and can be thrown (a small rigid-body solver in `js/pile.js`).
+- The home page is a board of giant letters on springs. They make room for the pointer, lean with its speed, and change rows, colours and words as you scroll. One O then falls out of the headline and rolls down the page: the sentence gets narrower to let it through, it lands in an unfinished word, speaks for the clients and ends in a pile of loose letters that can be thrown (a small rigid-body solver in `js/pile.js`).
+- Typefaces can be pulled wider and heavier where they stand, and posters tear off a pad by the corner.
+- On phones the menu is a stack of shutters that opens under your thumb, and the pile listens to the phone being tilted.
 - Six case studies with living logos: one slider (boat speed, floor, sound level, wind) moves the mark and all its applications together.
 - Type tester with draggable letter widths and SVG export, poster maker with PNG and SVG export, licence prices and an identity calculator that prints the quote as a poster.
 - Eight pages, no libraries, responsive, keyboard friendly, respects reduced motion. Add `?reel` to the home page for an unattended tour.

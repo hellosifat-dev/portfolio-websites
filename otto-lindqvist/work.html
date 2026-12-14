@@ -23,13 +23,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
+<style>@view-transition { navigation: auto; }</style>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body class=" p-butter">
 <a class="skip" href="#main">Skip to content</a>
 <header class="head">
   <a class="logo" href="index.html">Otto Lindqvist</a>
-  <nav id="nav" aria-label="Main"><a href="work.html" aria-current="page">Work</a><a href="type.html">Typefaces</a><a href="poster.html">Poster maker</a><a href="studio.html">Studio</a><a class="nav-cta" href="price.html">Get a price</a></nav>
+  <nav id="nav" aria-label="Main"><a data-w="WORK" href="work.html" aria-current="page"><span>Work</span></a><a data-w="TYPEFACES" href="type.html"><span>Typefaces</span></a><a data-w="POSTERS" href="poster.html"><span>Poster maker</span></a><a data-w="STUDIO" href="studio.html"><span>Studio</span></a><a class="nav-cta" data-w="PRICE" href="price.html"><span>Get a price</span></a></nav>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav"><span>Menu</span></button>
 </header>
 <main id="main">
@@ -38,6 +39,7 @@
 <section class="jobs p-ice"><h2 class="h-xl">Smaller jobs</h2><table><caption class="sr">Smaller jobs by year</caption><thead class="sr"><tr><th>Year</th><th>Client</th><th>What</th></tr></thead><tbody id="small"></tbody></table></section>
 </main>
 <footer class="foot p-plum">
+  <canvas id="foot-pile" data-word="Arbete" role="img" aria-label="Loose letters and the menu as bars. Drag to throw, click a bar to go there."></canvas>
   <div class="foot-cols">
     <p><a href="mailto:hej@ottolindqvist.studio">hej@ottolindqvist.studio</a><a href="tel:+46855501420">+46 8 555 014 20</a></p>
     <p>Skånegatan 71, two floors down<br>116 37 Stockholm<br>Coffee at ten and at three</p>
