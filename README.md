@@ -10,11 +10,11 @@ Made by [Sifat Ahmed](https://sifat.codes). Browse every demo with previews at *
 | [Nova Hale](nova-hale) | Creative developer: a field of light that takes a new form for every project | [nova-hale.sifat.codes](https://nova-hale.sifat.codes/) |
 | [Kenzo Arai](kenzo-arai) | Street photographer: a rainy Osaka night you scroll through, photos hung as lightboxes | [kenzo-arai.sifat.codes](https://kenzo-arai.sifat.codes/) |
 | [Iris Vale](iris-vale) | Industrial designer: a scroll-driven studio film in 3D | [iris-vale.sifat.codes](https://iris-vale.sifat.codes/) |
-| [Mateo Rivas](mateo-rivas) | Film director: scroll pulls a 35 mm strip through a projector, with a look lab and a 3D sun courtyard | [demos.sifat.codes/mateo-rivas](https://demos.sifat.codes/mateo-rivas/) |
-| [Amara Okoye](amara-okoye) | Fashion designer: simulated cloth on a washing line and a made-to-measure dress designer | [demos.sifat.codes/amara-okoye](https://demos.sifat.codes/amara-okoye/) |
-| [Noor Rahman](noor-rahman) | Cut-paper illustrator: a 3D pop-up book, a scene maker and a print shop | [demos.sifat.codes/noor-rahman](https://demos.sifat.codes/noor-rahman/) |
-| [Juno Vance](juno-vance) | Music producer and DJ: sound made live in the browser moves a plate of wet paint | [demos.sifat.codes/juno-vance](https://demos.sifat.codes/juno-vance/) |
-| [Otto Lindqvist](otto-lindqvist) | Brand and type designer: letters drawn in code, a type tester and a poster maker | [demos.sifat.codes/otto-lindqvist](https://demos.sifat.codes/otto-lindqvist/) |
+| [Mateo Rivas](mateo-rivas) | Film director: scroll pulls a 35 mm strip through a projector, with a look lab and a 3D sun courtyard | [mateo-rivas.sifat.codes](https://mateo-rivas.sifat.codes/) |
+| [Amara Okoye](amara-okoye) | Fashion designer: simulated cloth on a washing line and a made-to-measure dress designer | [amara-okoye.sifat.codes](https://amara-okoye.sifat.codes/) |
+| [Noor Rahman](noor-rahman) | Cut-paper illustrator: a 3D pop-up book, a scene maker and a print shop | [noor-rahman.sifat.codes](https://noor-rahman.sifat.codes/) |
+| [Juno Vance](juno-vance) | Music producer and DJ: sound made live in the browser moves a plate of wet paint | [juno-vance.sifat.codes](https://juno-vance.sifat.codes/) |
+| [Otto Lindqvist](otto-lindqvist) | Brand and type designer: letters drawn in code, a type tester and a poster maker | [otto-lindqvist.sifat.codes](https://otto-lindqvist.sifat.codes/) |
 | [Arif Haque](arif-dev) | Full-stack engineer | [arif-dev.sifat.codes](https://arif-dev.sifat.codes/) |
 | [Mira Sol](mira-sol) | Product and interface designer | [mira-sol.sifat.codes](https://mira-sol.sifat.codes/) |
 | [Kai Motion](kai-motion) | 3D and motion design studio | [kai-motion.sifat.codes](https://kai-motion.sifat.codes/) |

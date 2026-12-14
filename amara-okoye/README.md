@@ -1,6 +1,6 @@
 # Amara Okoye
 
-Website for a fictional fashion designer in Lagos. Live at https://demos.sifat.codes/amara-okoye/
+Website for a fictional fashion designer in Lagos. Live at https://amara-okoye.sifat.codes/
 
 The idea: you can see how the cloth behaves before you order it. The home page hangs full-width cloths on a washing line, and each collection's cloth answers the pointer and the wind.
 

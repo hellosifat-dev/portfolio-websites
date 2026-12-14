@@ -2,7 +2,7 @@
 
 Portfolio of a cut-paper illustrator in Dhaka, told through a pop-up book.
 
-**Live:** https://demos.sifat.codes/noor-rahman/
+**Live:** https://noor-rahman.sifat.codes/
 
 ![Noor Rahman website preview](preview.jpg)
 

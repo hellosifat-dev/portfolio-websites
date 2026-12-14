@@ -2,7 +2,7 @@
 
 Portfolio for a Mexico City film director and cinematographer. Scroll pulls a 35 mm strip through a projector gate, and the frame in the light becomes the shot.
 
-**Live:** https://demos.sifat.codes/mateo-rivas/
+**Live:** https://mateo-rivas.sifat.codes/
 
 ![Mateo Rivas website preview](preview.jpg)
 

@@ -3,7 +3,7 @@ import { FILMS, film, ph, ratioName } from './data.js';
 const f = film(params.get('id')) || FILMS[0], i = FILMS.indexOf(f), next = FILMS[(i + 1) % FILMS.length], prev = FILMS[(i + FILMS.length - 1) % FILMS.length];
 document.title = `${f.title} (${f.year}) | Mateo Rivas`;
 $('meta[name=description]').content = f.logline;
-$('link[rel=canonical]').href = `https://demos.sifat.codes/mateo-rivas/film.html?id=${f.id}`;
+$('link[rel=canonical]').href = `https://mateo-rivas.sifat.codes/film.html?id=${f.id}`;
 $('meta[name=theme-color]').content = f.wall;
 const NAMES = { sun: 'Sun or sky', hmi: 'HMI', tungsten: 'Tungsten', led: 'LED', practical: 'Light that was there', bounce: 'Bounce', flag: 'Flag, takes light away' };
 const COL = { sun: '#f2a516', hmi: '#5b78ff', tungsten: '#ff7a3a', led: '#e0217e', practical: '#ffc95c', bounce: '#fff3f6', flag: '#1b0d1a' };
