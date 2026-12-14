@@ -46,7 +46,7 @@ float perf(vec2 uv){ float y=fract((uv.y+off*${PITCH.toFixed(3)})/${(PITCH / 4).
 
 export class Projector {
   constructor(canvas, films, { onReady } = {}) {
-    this.canvas = canvas; this.films = films; this.p = 0; this.ptr = { x: 0, y: 0, cx: 0, cy: 0 }; this.idle = 0; this.idleT = 0; this.wallI = -1;
+    this.canvas = canvas; this.films = films; this.p = 0; this.ptr = { x: 0, y: 0, cx: 0, cy: 0 }; this.idle = 0; this.idleT = 0; this.wallI = -1; this.lit = 1; this.q = 1; this.slow = 0;
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
     this.scene = new THREE.Scene();
@@ -200,7 +200,7 @@ export class Projector {
   resize() {
     const el = this.canvas, w = el.clientWidth, h = el.clientHeight; if (!w || !h) return;
     this.w = w; this.h = h;
-    this.r.setPixelRatio(Math.min(devicePixelRatio, w < 800 ? 1.5 : 2)); this.r.setSize(w, h, false);
+    this.r.setPixelRatio(Math.min(devicePixelRatio, w < 800 ? 1.5 : 1.75) * this.q); this.r.setSize(w, h, false);
     this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
     const a = w / h, tan = Math.tan(this.cam.fov * Math.PI / 360);
     this.fullZ = Math.min(FW * .985 / a, FH * .985) / 2 / tan;       // distance where the frame covers the screen
@@ -238,6 +238,8 @@ export class Projector {
     return { i, t: clamp(r / travel), h: clamp((r - travel) / hold) };
   }
 
+  strike(done) { this.strikeAt = performance.now(); this.onlit = done; }
+
   render(now = performance.now(), u = this.p) {
     const { i, t, h } = this.layout(u), n = this.films.length, P = this.ptr;
     const tm = now / 1000;
@@ -254,11 +256,14 @@ export class Projector {
       if (Math.abs(d) < .002) this.idle = this.idleT;
       if (this.idle >= 5 && this.idle === this.idleT) { this.idle -= 5; this.idleT -= 5; }
     }
-    this.last = tm;
+    const raw = tm - (this.last || tm); this.last = tm;
+    if (raw > 0 && raw < .12) { this.slow += ((raw > .024 ? 1 : 0) - this.slow) * .03; if (this.slow > .6 && this.q > .6) { this.q -= .15; this.slow = 0; this.resize(); } }
+    // the lamp strikes: a few failed flickers, then the wall is in full sun and the film runs up to speed
+    let lit = 1, run = 0; if (this.strikeAt) { const s = (now - this.strikeAt) / 1150; if (s >= 1) { this.strikeAt = 0; this.onlit && this.onlit(); } else { const g = Math.max(0, s); lit = g < .34 ? [0, .55, .08, .8, .2, .9][Math.floor(g / .0567)] ?? 1 : 1; this.lit = smooth(.3, .95, g); run = -5 * Math.pow(1 - smooth(.1, 1, g), 2); } } if (!this.strikeAt) this.lit = 1;
     const fl = Math.floor(this.idle), idle = fl + smooth(.6, 1, this.idle - fl);
     off += idle;
     // frames run 0..4 downwards; film i sits in the gate at off = i * HOP
-    this.u.off.value = off + 600; this.u.tm.value = tm % 50;
+    off += run; this.u.off.value = off + 600; this.u.tm.value = tm % 50;
     this.rollers.forEach(g => { g.rotation.x = off * PITCH / .4; });
 
     // wall colours change only while a frame covers the whole screen
@@ -277,7 +282,7 @@ export class Projector {
     // lettering sits left of the strip
     this.placeText(i, V);
     this.u.full.value = smooth(.6, 1, z); this.u.focus.value = h + (zoomOut && i ? zoomOut : 0) * 0;
-    this.u.lamp.value = 1; this.glow.material.uniforms.k.value = 1 - z;
+    this.u.lamp.value = lit; this.glow.material.uniforms.k.value = (1 - z) * lit * (1 + (1 - this.lit) * 1.6); this.sun.intensity = 2.7 * this.lit; this.sky.intensity = .1 + 1.25 * this.lit;
     this.sun.position.x = 5.5 + px * 3; this.sun.position.y = 5.2 - py * 2;
     this.slab.visible = !this.tall;
     this.r.render(this.scene, this.cam);

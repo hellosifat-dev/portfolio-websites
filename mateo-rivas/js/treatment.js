@@ -1,4 +1,6 @@
 import { $, $$, esc, store, wireForm, validate, done, toast, REDUCE } from './core.js';
+import { slate } from './slate.js';
+import './end.js';
 import { GRADES } from './looks.js';
 import { ph } from './data.js';
 const form = $('#brief'), steps = $$('.step', form), dots = $('#dots');
@@ -21,7 +23,8 @@ function go(i, check = true) {
   if (!REDUCE) steps[at].animate([{ opacity: 0, transform: 'translateX(28px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
 }
 const usd = n => '$' + (Math.round(n / 500) * 500).toLocaleString('en');
-let shownDays = -1;
+let shownDays = -1; const board = slate($('.slate'), { rest: -9, onclap: n => { $('#s-take').textContent = n + 1; } });
+if (store.get('title', '')) $('#b-title').value = store.get('title', ''); // written on the can, on any page
 function estimate() {
   const k = KIND[$('#b-kind').value], m = MIN[$('#b-min').value], loc = +$('#b-loc').value, cast = +$('#b-cast').value, film = $('#b-film').checked, night = $('#b-night').checked, far = $('#b-far').checked;
   const days = Math.max(1, Math.ceil(m / k.pace + (loc - 1) * .34 + cast * .05 + (night ? Math.max(.5, m / k.pace * .2) : 0))), crew = Math.round(k.crew + loc * .25 + cast * .15 + (night ? 2 : 0));
@@ -31,7 +34,7 @@ function estimate() {
   $('#s-title').textContent = $('#b-title').value.trim() || 'Untitled'; $('#s-kind').textContent = $('#b-kind').value; $('#s-len').textContent = LEN[$('#b-min').value];
   $('#s-days').textContent = `${days} ${days === 1 ? 'day' : 'days'}`; $('#s-crew').textContent = crew + ' people'; $('#s-price').textContent = `${usd(sum * .9)} to ${usd(sum * 1.15)}`;
   $('#s-bars').innerHTML = Object.entries(parts).filter(p => p[1]).map(([n, v]) => `<li><span>${n}</span><i style="--w:${(v / max).toFixed(3)}"></i><b>${usd(v)}</b></li>`).join('');
-  if (days !== shownDays && shownDays !== -1 && !REDUCE) $('.clap i').animate([{ transform: 'rotate(-18deg)' }, { transform: 'rotate(0)' }], { duration: 260, easing: 'cubic-bezier(.6,0,.9,.3)' });
+  if (days !== shownDays && shownDays !== -1) board.clap(false);
   shownDays = days;
 }
 form.addEventListener('input', estimate); form.addEventListener('change', estimate);

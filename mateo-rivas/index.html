@@ -28,7 +28,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Mateo Rivas","jobTitle":"Film director and cinematographer","url":"https://mateo-rivas.sifat.codes/","image":"https://mateo-rivas.sifat.codes/og.jpg","email":"hola@mateorivas.example","address":{"@type":"PostalAddress","addressLocality":"Mexico City","addressCountry":"MX"}}
 </script>
-<script>document.documentElement.classList.add('js');</script>
+<script>document.documentElement.classList.add('js');try{if(document.documentElement.matches(':root')&&/(^|\/)(index\.html)?$/.test(location.pathname)&&!sessionStorage.getItem('mr-open')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('dark')}catch(e){}</script>
 </head>
 <body class="home">
 <a class="skip" href="#main">Skip to content</a>
@@ -43,7 +43,7 @@
   <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><i></i><i></i></button>
 </header>
 <div class="menu" id="menu"><nav aria-label="Menu">
-      <a href="./">Home</a>
+      <a href="./" aria-current="page">Home</a>
       <a href="films.html">Films</a>
       <a href="look.html">Look lab</a>
       <a href="about.html">About</a>
@@ -71,10 +71,10 @@
 
 <section class="work-for wrap" aria-labelledby="wf">
   <h2 id="wf" class="big" data-in>I direct and I hold the camera, so the story and the light have the same boss.</h2>
-  <div class="three">
-    <div><h3>Fiction</h3><p>Two features and five shorts. I join at the script, build the look book with you and stay until the grade is signed.</p><p class="fact">Booking from August 2027</p></div>
-    <div><h3>Documentary</h3><p>Crews of three to five, on foot if needed. No interviews unless there is really no other way to know something.</p><p class="fact">Booking from March 2027</p></div>
-    <div><h3>Commercials and music</h3><p>One idea, shot properly. You get a written treatment within six working days, with a shooting plan and a price.</p><p class="fact">Booking from January 2027</p></div>
+  <div class="boards">
+    <article class="board" style="--s:var(--rosa)"><div class="sticks"><button type="button" class="stick" aria-label="Clap the fiction slate"></button></div><div class="board-in"><h3>Fiction</h3><p>Two features and five shorts. I join at the script, build the look book with you and stay until the grade is signed.</p><dl><div><dt>Booking from</dt><dd>August 2027</dd></div><div><dt>Take</dt><dd class="take">1</dd></div></dl></div></article>
+    <article class="board" style="--s:var(--ochre)"><div class="sticks"><button type="button" class="stick" aria-label="Clap the documentary slate"></button></div><div class="board-in"><h3>Documentary</h3><p>Crews of three to five, on foot if needed. No interviews unless there is really no other way to know something.</p><dl><div><dt>Booking from</dt><dd>March 2027</dd></div><div><dt>Take</dt><dd class="take">1</dd></div></dl></div></article>
+    <article class="board" style="--s:var(--lila)"><div class="sticks"><button type="button" class="stick" aria-label="Clap the commercials and music slate"></button></div><div class="board-in"><h3>Commercials and music</h3><p>One idea, shot properly. You get a written treatment within six working days, with a shooting plan and a price.</p><dl><div><dt>Booking from</dt><dd>January 2027</dd></div><div><dt>Take</dt><dd class="take">1</dd></div></dl></div></article>
   </div>
 </section>
 
@@ -96,9 +96,8 @@
 </section>
 
 <section class="rows wrap" aria-labelledby="all">
-  <div class="split"><h2 id="all" class="big" data-in>Every film in its own shape</h2><p>Square, wide or very wide. Each still below keeps the aspect ratio the film was shot in.</p></div>
-  <div class="ratio-wall" id="ratio-wall"></div>
-  <a class="btn" href="films.html">Open the films index</a>
+  <div class="split"><h2 id="all" class="big" data-in>Every film in its own shape</h2><p>Square, wide or very wide. Push the strips around and hold the loupe over a frame to see it as a picture.</p></div>
+  <div id="table" role="group" aria-label="Light table with eight films"></div>
 </section>
 
 <section class="peek" aria-labelledby="pk">
@@ -115,13 +114,16 @@
   <h2 id="wd" class="sr">What people say</h2>
   <blockquote><p>He waited eleven minutes for me to look at my watch. I thought the camera had broken.</p><footer>Adaeze Cole, La hora azul</footer></blockquote>
   <blockquote><p>We asked for sixty seconds and got the film our founder cried at. Twice, in a meeting.</p><footer>Marcos Ibarra, Ruta Norte</footer></blockquote>
-  <ul class="laurels" id="laurels"></ul>
+  <div class="passes-head"><h2 class="big">I keep every festival pass</h2><button type="button" class="btn btn-line" id="shake">Shake the rail</button></div>
+  <div id="passes"></div>
 </section>
 </main>
 <footer class="foot">
   <div class="foot-strip" aria-hidden="true"></div>
+  <div class="can"><canvas aria-hidden="true"></canvas></div>
   <div class="foot-in">
-    <a class="foot-cta" href="treatment.html">Tell me the story</a>
+    <p class="foot-cta">Tell me the story</p>
+    <form class="end-form"><label for="film-title">What is it called? It goes on the can.</label><input id="film-title" name="title" maxlength="26" autocomplete="off" placeholder="Untitled"><a class="btn btn-paper end-go" href="treatment.html">Start this film</a></form>
     <div class="foot-cols">
       <p>Calle Orizaba 118, interior 4<br>Colonia Roma, 06700 Mexico City</p>
       <p><a href="mailto:hola@mateorivas.example">hola@mateorivas.example</a><br><a href="tel:+525555014273">+52 55 5501 4273</a></p>

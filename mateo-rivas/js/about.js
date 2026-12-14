@@ -1,4 +1,5 @@
 import { $, $$, esc, onFrame, kick, REDUCE, reveal } from './core.js';
+import './end.js';
 import { PORTRAIT, CREW, YEARS, ph } from './data.js';
 $('#portrait').src = ph(PORTRAIT, 1100, .84, 76);
 $('#crew').innerHTML = CREW.map(c => `<figure><img src="${ph(c.img, 700, 1, 72, '&crop=faces')}" alt="${esc(c.name)}" loading="lazy"><figcaption><h3>${esc(c.name)}</h3><p class="role">${esc(c.role)}</p><p>${esc(c.text)}</p></figcaption></figure>`).join('');

@@ -1,4 +1,5 @@
 import { $, $$, esc, clamp, store, toast, onFrame, kick, onScreen, REDUCE } from './core.js';
+import './end.js';
 import { GRADES, MM, RATIOS, describe } from './looks.js';
 
 const SCENES = [

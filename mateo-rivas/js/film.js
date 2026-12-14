@@ -1,4 +1,5 @@
 import { $, $$, esc, params, clamp, lerp, onFrame, reveal, REDUCE } from './core.js';
+import './end.js';
 import { FILMS, film, ph, ratioName } from './data.js';
 const f = film(params.get('id')) || FILMS[0], i = FILMS.indexOf(f), next = FILMS[(i + 1) % FILMS.length], prev = FILMS[(i + FILMS.length - 1) % FILMS.length];
 document.title = `${f.title} (${f.year}) | Mateo Rivas`;

@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@600;800;900&family=Hanken+Grotesk:ital,wght@0,400..700;1,400..700&display=swap">
 <link rel="stylesheet" href="css/style.css">
-<script>document.documentElement.classList.add('js');</script>
+<script>document.documentElement.classList.add('js');try{if(document.documentElement.matches(':root')&&/(^|\/)(index\.html)?$/.test(location.pathname)&&!sessionStorage.getItem('mr-open')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('dark')}catch(e){}</script>
 </head>
 <body class="inner look-page">
 <a class="skip" href="#main">Skip to content</a>
@@ -75,8 +75,10 @@
 </main>
 <footer class="foot">
   <div class="foot-strip" aria-hidden="true"></div>
+  <div class="can"><canvas aria-hidden="true"></canvas></div>
   <div class="foot-in">
-    <a class="foot-cta" href="treatment.html">Tell me the story</a>
+    <p class="foot-cta">Tell me the story</p>
+    <form class="end-form"><label for="film-title">What is it called? It goes on the can.</label><input id="film-title" name="title" maxlength="26" autocomplete="off" placeholder="Untitled"><a class="btn btn-paper end-go" href="treatment.html">Start this film</a></form>
     <div class="foot-cols">
       <p>Calle Orizaba 118, interior 4<br>Colonia Roma, 06700 Mexico City</p>
       <p><a href="mailto:hola@mateorivas.example">hola@mateorivas.example</a><br><a href="tel:+525555014273">+52 55 5501 4273</a></p>

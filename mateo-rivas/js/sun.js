@@ -61,7 +61,7 @@ export function initSun() {
     Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 12, bottom: -10, near: 1, far: 70 });
     sky = new THREE.HemisphereLight('#bcd8ff', '#f0b8a0', 1.2);
     scene.add(sun, sun.target, sky); scene.background = new THREE.Color('#9cc8f2');
-    const size = () => { const W = box.clientWidth, H = box.clientHeight; r.setPixelRatio(Math.min(devicePixelRatio, W < 800 ? 1.5 : 2)); r.setSize(W, H, false); cam.aspect = W / H; const n = W / H; cam.position.set(1.5, 3.1, n < 1 ? 21 : 17.5); cam.lookAt(n < 1 ? -1.6 : n > 1.5 ? 1.2 : -.6, n < 1 ? 3.1 : 2.2, -1); cam.updateProjectionMatrix(); cur = null; kick(); };
+    const size = () => { const W = box.clientWidth, H = box.clientHeight; r.setPixelRatio(Math.min(devicePixelRatio, W < 800 ? 1.5 : 1.75)); r.setSize(W, H, false); cam.aspect = W / H; const n = W / H; cam.position.set(1.5, 3.1, n < 1 ? 21 : 17.5); cam.lookAt(n < 1 ? -1.6 : n > 1.5 ? 1.2 : -.6, n < 1 ? 3.1 : 2.2, -1); cam.updateProjectionMatrix(); cur = null; kick(); };
     new ResizeObserver(size).observe(box); size();
   } catch { box.classList.add('no-gl'); r = null; }
 
@@ -105,5 +105,8 @@ export function initSun() {
   });
   const on = () => { label(); kick(); };
   hour.addEventListener('input', on); month.addEventListener('input', on); label();
+  // Drag across the courtyard: the sun follows your hand
+  let grab = null; canvas.addEventListener('pointerdown', e => { if (e.button) return; grab = { x: e.clientX, h: +hour.value }; box.classList.add('drag'); });
+  addEventListener('pointermove', e => { if (!grab) return; hour.value = clamp(grab.h + (e.clientX - grab.x) / box.clientWidth * 13, 5.5, 19); on(); }); const drop = () => { grab = null; box.classList.remove('drag'); }; addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
   return { set(h) { hour.value = h; on(); } };
 }
