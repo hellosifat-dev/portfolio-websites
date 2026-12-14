@@ -7,7 +7,9 @@ Portfolio of a cut-paper illustrator in Dhaka, told through a pop-up book.
 ![Noor Rahman website preview](preview.jpg)
 
 ## About
-- The home page is a three.js pop-up book. Scrolling turns the pages, and every layer is a real V-fold solved from the page angle, so five paper scenes stand up and lie down as the day goes from dawn to night.
+- The home page is a three.js pop-up book. Scrolling turns the pages, and every layer is a real V-fold solved from the page angle, so five paper scenes stand up and lie down as the day goes from dawn to night. At the end the same book comes back and folds shut.
+- Minu the cat is a jointed paper puppet: her head follows the pointer, and she jumps from section to section. Paper bands tear as you scroll (or when you pull them), pictures open into their six layers, frames swing on their nails, letters unfold.
+- On a phone the menu is a house with a floor for every page, pages turn with a swipe, and shaking the phone (or the button) shakes the book.
 - All twelve illustrations are drawn in code (`js/paper.js` and `js/scenes.js`): flat shapes, soft shadows, cut edges and paper grain. There are no stock pictures.
 - Scene maker: 30 paper pieces to drag, turn, recolour and stack, with undo, keyboard control and PNG export.
 - Print shop with a true-to-scale wall preview and a basket, a fold lab that explains pop-ups and exports a printable template, and a commission quote with dates.

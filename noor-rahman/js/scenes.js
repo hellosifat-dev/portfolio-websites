@@ -4,6 +4,7 @@
 // z / phi = where it stands on the book page and how sharply it folds, d(c) draws it, g(c) draws what glows at night.
 import { C, at, cut, strip, rect, poly, circle, svg, ridge, waves, scallop, arch, sun, moon, cloud, star, palm, tree, banana, mangrove, reeds, lotus, pad, bird, egret, tiger, cat, fish, umbrella, person, boat, rickshaw, cng, train, house, palace, hut, kite, lamp, bunting, mango, books, puff, leafShape, rng, layerCanvas, addGrain } from './paper.js';
 
+export const away = { minu: false }; // true while the live Minu stands in for the drawn one
 export const FW = 1600, FH = 1100;
 const Z = [-1.08, -0.56, -0.04, 0.5, 1.02], BASE = [800, 875, 950, 1025, 1100], PHI = [101, 100, 99, 98, 97];
 const L = (i, w, h, d, more = {}) => ({ w, h, d, z: Z[i], base: BASE[i], phi: PHI[i], ...more });
@@ -114,7 +115,7 @@ export const SCENES = {
       L(0, 1600, 900, (c) => { at(c, 0, -470, 1, (k) => { [430, 350, 270].forEach((r, i) => cut(k, circle(0, 0, r), ['#ff7d7f', '#ffa06a', '#ffd067'][i], 11)); }); [[-560, -640, 1], [580, -560, 1.2]].forEach(([x, y, s]) => at(c, x, y, s, (k) => cloud(k, { a: '#ffc4c4' }))); }),
       L(1, 1600, 620, (c) => { [[-680, 470, 12, 'flat'], [-450, 380, 15, 'dome'], [-230, 300, 18, 'flat'], [240, 320, 20, 'flat'], [470, 430, 23, 'dome'], [690, 500, 26, 'flat']].forEach(([x, h, seed, top], i) => at(c, x, 0, 1, (k) => house(k, { w: 220, h, seed, top, a: i % 2 ? '#8e3b86' : '#a5478c', b: '#e58bb0', lit: 0.45, shut: null, win: '#4a1f5e' }))); }),
       L(2, 1600, 720, (c) => { strip(c, [[-640, -40], [-640, -470]], 9, C.ink, 5); strip(c, [[640, -40], [640, -500]], 9, C.ink, 5); strip(c, [[-640, -450], [-320, -390], [0, -372], [320, -396], [640, -480]], 4, C.ink, 0); [[-500, -424, C.lemon], [-350, -396, C.white], [300, -394, C.aqua], [450, -426, C.marigold]].forEach(([x, y, a], i) => cut(c, svg(`M${x} ${y}h110c-8 60 10 110 0 ${150 + i * 14}c-40 -12 -70 12 -106 0c6 -60 -10 -100 -4 ${-150 - i * 14}Z`), a, 8)); }),
-      L(3, 1600, 640, (c) => { at(c, 0, -60, 3, (k) => cat(k)); cut(c, rect(-800, -76, 1600, 76), '#6b2d7a', 10); for (let i = 0; i < 20; i++) cut(c, rect(-790 + i * 82, -62, 70, 22, 3), i % 2 ? '#7d3a8c' : '#84408f', 0); }),
+      L(3, 1600, 640, (c) => { if (!away.minu) at(c, 0, -60, 3, (k) => cat(k)); cut(c, rect(-800, -76, 1600, 76), '#6b2d7a', 10); for (let i = 0; i < 20; i++) cut(c, rect(-790 + i * 82, -62, 70, 22, 3), i % 2 ? '#7d3a8c' : '#84408f', 0); }),
       L(4, 1600, 360, (c) => { [[-640, C.orange], [-500, C.river], [560, C.leaf], [690, C.pink]].forEach(([x, a], i) => at(c, x, 0, 1.2, (k) => { at(k, 0, -62, 0.9, (m) => (i % 2 ? reeds(m, { w: 90, h: 130, n: 7, seed: i + 2, a: C.leaf, b: C.lime }) : banana(m, { l: 130, n: 5 }))); cut(k, svg('M-52-74H52L38 0H-38Z'), a, 8); cut(k, rect(-58, -82, 116, 17, 4), C.white, 4); })); })
     ]
   },
@@ -149,9 +150,10 @@ export function flat(canvas, id) {
   c.setTransform(k, 0, 0, k, 0, 0); groundPaint(c, s); s.layers.forEach((l) => drawLayer(c, l)); addGrain(c, canvas.width, canvas.height);
 }
 /** One canvas per layer, each the size of the whole picture, so they can be slid apart. */
-export function layerSheets(id, width) {
+export function layerJobs(id, width) {
   const s = SCENES[id], k = width / FW;
-  const make = (fn) => { const cv = document.createElement('canvas'); cv.width = width; cv.height = Math.round(FH * k); const c = cv.getContext('2d'); c.setTransform(k, 0, 0, k, 0, 0); fn(c); addGrain(c, cv.width, cv.height); return cv; };
+  const make = (fn) => () => { const cv = document.createElement('canvas'); cv.width = width; cv.height = Math.round(FH * k); const c = cv.getContext('2d'); c.setTransform(k, 0, 0, k, 0, 0); fn(c); addGrain(c, cv.width, cv.height); return cv; };
   return [make((c) => groundPaint(c, s)), ...s.layers.map((l) => make((c) => drawLayer(c, l)))];
 }
+export const layerSheets = (id, width) => layerJobs(id, width).map((f) => f());
 export { layerCanvas };

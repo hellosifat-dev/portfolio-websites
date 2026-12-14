@@ -1,5 +1,5 @@
 // Commission: a live quote with a price range and a calendar, then a short brief form.
-import { $, $$, form, esc, store } from './core.js';
+import { $, $$, form, esc, store, reduced } from './core.js';
 import { JOBS, DEPTHS, RIGHTS, taka } from './data.js';
 
 const KEY = 'noor-quote', st = { job: 'book', n: 12, depth: 5, rights: 'one', rush: false, original: false, ...store.get(KEY, {}) }; if (!JOBS.some((j) => j.id === st.job)) st.job = 'book';
@@ -24,4 +24,6 @@ function calc() {
 $('#quote').addEventListener('input', (e) => { const t = e.target; if (t.name === 'job') { st.job = t.value; st.n = job().start; } else if (t.name === 'depth') st.depth = Number(t.value); else if (t.name === 'rights') st.rights = t.value; else if (t.id === 'q-n') st.n = Number(t.value); else if (t.id === 'q-rush') st.rush = t.checked; else if (t.id === 'q-original') st.original = t.checked; calc(); });
 $('#quote').addEventListener('submit', (e) => { e.preventDefault(); $('#brief').scrollIntoView({ behavior: 'smooth' }); $('#c-name').focus({ preventScroll: true }); });
 calc();
-form($('#brief-form'), (d) => `<h3>Thank you, ${esc(d.name.split(' ')[0])}. Your brief is on my desk.</h3><p>${esc(text)}. I read every brief myself and answer within two working days, with questions. This is a demo form, so nothing was sent.</p>`);
+/* the brief folds itself into a plane and leaves */
+const plane = () => { if (reduced) return; const r = $('#brief-form').getBoundingClientRect(), e = document.createElement('div'); e.className = 'plane'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = '<svg viewBox="0 0 200 120"><path fill="#fffdfa" d="M4 66 196 6 84 88z"/><path fill="#cdbdf0" d="M84 88 196 6 74 116z"/><path fill="#ffdc62" d="M84 88 196 6 112 106z"/></svg>'; e.style.left = `${r.left + r.width / 2}px`; e.style.top = `${Math.min(innerHeight * 0.6, r.top + r.height / 2)}px`; document.body.append(e); e.animate([{ transform: 'translate(-50%,-50%) scale(1.7,1.2) rotate(8deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.1) rotate(12deg)', opacity: 1, offset: 0.16 }, { transform: 'translate(-90%,-20%) scale(1) rotate(2deg)', offset: 0.36 }, { transform: 'translate(40%,-160%) scale(.85) rotate(-14deg)', offset: 0.62 }, { transform: `translate(${innerWidth}px,-${innerHeight}px) scale(.3) rotate(-24deg)`, opacity: 1 }], { duration: 1900, easing: 'cubic-bezier(.4,0,.5,1)' }).onfinish = () => e.remove(); };
+form($('#brief-form'), (d) => plane() || `<h3>Thank you, ${esc(d.name.split(' ')[0])}. Your brief is on my desk.</h3><p>${esc(text)}. I read every brief myself and answer within two working days, with questions. This is a demo form, so nothing was sent.</p>`);

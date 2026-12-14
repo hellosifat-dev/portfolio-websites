@@ -1,5 +1,6 @@
 // Print shop: choose picture, size, paper and frame, see it on a wall at true scale, then order.
 import { $, artImg, esc, basket, openBag, toast, form, watch, reduced } from './core.js';
+import { hang } from './swing.js';
 import { WORKS, SIZES, PAPERS, FRAMES, WALLS, EXTRAS, taka, workById } from './data.js';
 
 const want = new URLSearchParams(location.search).get('print');
@@ -13,11 +14,11 @@ $('#o-paper').innerHTML = radios('paper', PAPERS, (p) => `<b>${p.label}</b><smal
 $('#o-frame').innerHTML = radios('frame', FRAMES, (f) => `<i style="--c:${f.color || 'transparent'}" class="${f.color ? '' : 'nil'}"></i>${f.label}`);
 $('#o-wall').innerHTML = radios('wall', WALLS, (w) => `<i style="--c:${w.color}"></i><span class="sr">${w.label}</span>`);
 
-const room = $('#room'), pic = $('#hung');
+const room = $('#room'), pic = $('#hung'), nail = hang([pic], { pull: 0.6, pre: 'translateX(-50%) ' });
 function paint() {
   const w = workById(st.art), s = by(SIZES, st.size), f = by(FRAMES, st.frame);
   room.style.setProperty('--wall', by(WALLS, st.wall).color); pic.style.setProperty('--w', s.cm[0]); pic.style.setProperty('--h', s.cm[1]); pic.style.setProperty('--f', f.color || 'transparent'); pic.classList.toggle('framed', !!f.color); pic.classList.toggle('relief', st.paper === 'relief');
-  const im = $('img', pic); if (!im.src.endsWith(`${w.id}.webp`)) { im.src = `art/${w.id}.webp`; im.alt = `${w.title}, shown on a wall above a sofa`; if (!reduced) pic.animate([{ transform: 'translateX(-50%) rotate(-5deg)' }, { transform: 'translateX(-50%) rotate(3deg)' }, { transform: 'translateX(-50%) rotate(-1deg)' }, { transform: 'translateX(-50%)' }], { duration: 900, easing: 'ease-out' }); }
+  const im = $('img', pic); if (!im.src.endsWith(`${w.id}.webp`)) { im.src = `art/${w.id}.webp`; im.alt = `${w.title}, shown on a wall above a sofa`; nail.knock(0, 46); }
   $('#p-name').textContent = w.title; $('#p-price').textContent = taka(price()); $('#p-sum').textContent = `${s.label}, ${by(PAPERS, st.paper).label.toLowerCase()}, ${f.color ? `${f.label.toLowerCase()} frame` : 'unframed'}. The sofa is 180 cm wide, the print is to scale.`;
 }
 $('#config').addEventListener('change', (e) => { if (e.target.name in st) { st[e.target.name] = e.target.value; paint(); } });

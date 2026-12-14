@@ -2,9 +2,11 @@
 import { $, artImg, esc, reduced, clamp, toast, watch } from './core.js';
 import { WORKS, workById, CATS } from './data.js';
 import { SCENES, layerSheets } from './scenes.js';
+import { sheetsOf } from './layers.js';
 
 const id = new URLSearchParams(location.search).get('id'), w = workById(id) || WORKS[0], i = WORKS.indexOf(w), s = SCENES[w.id];
 document.title = `${w.title} | Noor Rahman`; document.documentElement.style.setProperty('--bg', s.bg);
+const [lr, lg, lb] = [1, 3, 5].map((n) => parseInt(s.bg.slice(n, n + 2), 16)); if (lr * 0.3 + lg * 0.59 + lb * 0.11 < 90) document.body.classList.add('on-dark');
 $('#title').textContent = w.title; $('#intro').textContent = w.intro;
 $('#facts').innerHTML = [['Client', w.client], ['Kind', CATS[w.cat]], ['Year', w.year], ['Format', w.size], ['Pieces of paper', w.pieces], ['Hours at the desk', w.hours]].map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('');
 $('#story').innerHTML = w.story.map((p) => `<p>${esc(p)}</p>`).join('');
@@ -26,8 +28,8 @@ view.addEventListener('pointermove', (e) => { if (drag) { ty = clamp(drag[3] + (
 ['pointerup', 'pointercancel', 'pointerleave'].forEach((n) => view.addEventListener(n, () => (drag = null)));
 
 const type = Promise.race([document.fonts.load('800 40px "Baloo Da 2"', 'Aam একদিন'), new Promise((r) => setTimeout(r, 2500))]).catch(() => {});
-type.then(() => {
-  sheets = layerSheets(w.id, small ? 760 : 1300).map((cv, k) => { const e = document.createElement('div'); e.className = 'sheet'; e.append(cv); e.dataset.k = k; return e; });
+type.then(async () => {
+  sheets = (small ? await sheetsOf(w.id) : layerSheets(w.id, 1300)).map((cv, k) => { const e = document.createElement('div'); e.className = 'sheet'; e.append(cv); e.dataset.k = k; return e; });
   deck.append(...sheets); $('.poster', deck).classList.add('sr'); pose();
   if (!reduced) { want = 1; range.value = 100; label(); setTimeout(go, 250); }
 });

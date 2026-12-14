@@ -3,8 +3,11 @@ import { $, reduced, toast, watch, clamp } from './core.js';
 import { STEPS, FAQ } from './data.js';
 import { C, at, cut, svg, rect, layerCanvas, palm, tree, house, boat, tiger, waves, palace } from './paper.js';
 
-$('#steps').innerHTML = STEPS.map((s) => `<li data-fold><span class="days">${s.days}</span><h3>${s.name}</h3><p>${s.text}</p></li>`).join('');
+$('#steps').innerHTML = STEPS.map((s) => `<li><span class="days">${s.days}</span><h3>${s.name}</h3><p>${s.text}</p></li>`).join('');
 $('#faq').innerHTML = FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+
+/* ---------- the five steps are one long strip, folded like a concertina: scroll or pull to open it ---------- */
+import('./concertina.js').then((m) => m.concertina($('#steps')));
 
 /* ---------- fold lab ---------- */
 const PX = 2.1; // screen px per millimetre before scaling
@@ -35,6 +38,9 @@ $('#l-art').addEventListener('click', (e) => { const b = e.target.closest('butto
 let anim = 0;
 function play() { const o = $('#l-open'); cancelAnimationFrame(anim); if (reduced) return fold(); const t0 = performance.now(); const f = (t) => { const k = clamp((t - t0) / 1700), e = k < 0.42 ? 1 - Math.sin((k / 0.42) * Math.PI / 2) * 0.98 : 0.02 + (1 - Math.pow(1 - (k - 0.42) / 0.58, 3)) * 0.98; st.open = Math.round(180 * e); o.value = st.open; $('#v-open').textContent = `${st.open}°`; fold(); if (k < 1) anim = requestAnimationFrame(f); }; anim = requestAnimationFrame(f); }
 $('#l-play').addEventListener('click', play);
+/* or take the page by its edge */
+const lv = $('.lab-view'); let held = null; lv.addEventListener('pointerdown', (e) => { cancelAnimationFrame(anim); held = [e.clientX, st.open, e.clientX < lv.getBoundingClientRect().left + lv.clientWidth / 2 ? -1 : 1]; if (e.pointerType === 'mouse') lv.setPointerCapture(e.pointerId); });
+lv.addEventListener('pointermove', (e) => { if (!held) return; st.open = Math.round(clamp(held[1] + (e.clientX - held[0]) * held[2] * 0.5, 4, 180)); $('#l-open').value = st.open; $('#v-open').textContent = `${st.open}°`; fold(); }); ['pointerup', 'pointercancel'].forEach((n) => lv.addEventListener(n, () => (held = null)));
 document.fonts.ready.then(() => { art(); fold(); }); art(); fold(); new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); play(); } }, { threshold: 0.5 }).observe(world);
 
 /* a true-to-size template: solid = cut, dashed = fold, grey = glue tab */

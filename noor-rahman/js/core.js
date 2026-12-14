@@ -12,7 +12,16 @@ export const artImg = (id, alt = '', extra = '') => `<img src="art/${id}.webp" w
 
 /* ---------- menu ---------- */
 const btn = $('.menu-btn'), nav = $('#nav');
-const menu = (open) => { btn.setAttribute('aria-expanded', open); nav.classList.toggle('open', open); document.body.classList.toggle('menu-open', open); };
+const house = matchMedia('(max-width: 960px)'); let cat = null;
+/* the phone menu is the house on Road 27: a floor for every page, and Minu at the window you point at */
+const floors = () => $$('a', nav), floor = (a, jump) => { floors().forEach((x) => x.classList.toggle('lit', x === a)); if (!cat || !a) return; a.append(cat.el); if (jump && !reduced) cat.el.animate([{ transform: 'translateY(60%) scale(1.1,.7)' }, { transform: 'translateY(-14%) scale(.95,1.1)', offset: 0.6 }, { transform: 'none' }], { duration: 300, easing: 'ease-out' }); };
+async function tenant() { if (!house.matches) return; if (!cat) { const { Puppet } = await import('./minu.js'); cat = new Puppet(); } floor($('[aria-current]', nav) || floors()[0]); }
+let slid = null;
+nav?.addEventListener('pointerdown', (e) => { if (house.matches) slid = { y: e.clientY, moved: false }; });
+nav?.addEventListener('touchmove', (e) => { if (!slid) return; e.preventDefault(); const t = e.touches[0]; if (Math.abs(t.clientY - slid.y) > 14) slid.moved = true; const a = document.elementFromPoint(t.clientX, t.clientY)?.closest('#nav a'); if (a && slid.moved && !a.classList.contains('lit')) floor(a, true); }, { passive: false });
+nav?.addEventListener('touchend', (e) => { if (slid?.moved) { e.preventDefault(); $('a.lit', nav)?.click(); } slid = null; });
+nav?.addEventListener('focusin', (e) => house.matches && btn.getAttribute('aria-expanded') === 'true' && e.target.matches('a') && e.target.matches(':focus-visible') && floor(e.target, true));
+const menu = (open) => { if (open) tenant(); btn.setAttribute('aria-expanded', open); nav.classList.toggle('open', open); document.body.classList.toggle('menu-open', open); };
 btn?.addEventListener('click', () => menu(btn.getAttribute('aria-expanded') !== 'true'));
 nav?.addEventListener('click', (e) => e.target.closest('a') && menu(false));
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && btn?.getAttribute('aria-expanded') === 'true') { menu(false); btn.focus(); } });
@@ -30,6 +39,8 @@ export function edgePath(kind, w = 1600, h = 60) {
   else while (x < w) { a.push(`q50 ${h * 0.7} 100 0`); x += 100; }
   return a.join('') + `V${h + 2}Z`;
 }
+for (const n of ['pagereveal', 'pageswap']) addEventListener(n, (e) => { const v = e.viewTransition; if (!v) return; v.ready.catch(() => {}); v.finished.catch(() => {}); const a = n === 'pageswap' ? e.activation : window.navigation?.activation; if (a?.navigationType === 'traverse' && a.entry?.index < a.from?.index) v.types?.add('back'); });
+document.addEventListener('click', (e) => { const c = e.target.closest?.('a.card'); if (c) $('.pic', c).style.viewTransitionName = `art-${new URL(c.href).searchParams.get('id')}`; });
 $$('.edge').forEach((e) => { const k = e.dataset.edge; e.setAttribute('aria-hidden', 'true'); e.innerHTML = `<svg viewBox="0 0 1600 62" preserveAspectRatio="none"><path d="${edgePath(k)}"/></svg>`; });
 
 /* ---------- things unfold when they arrive ---------- */
@@ -79,3 +90,4 @@ export function form(el, done) {
 /* ---------- tilt: a card follows the pointer like a sheet held at one corner ---------- */
 export function tilt(els, max = 7) { if (reduced || !matchMedia('(hover:hover)').matches) return; els.forEach((e) => { e.addEventListener('pointermove', (v) => { const r = e.getBoundingClientRect(), x = (v.clientX - r.left) / r.width - 0.5, y = (v.clientY - r.top) / r.height - 0.5; e.style.setProperty('--rx', `${(-y * max).toFixed(2)}deg`); e.style.setProperty('--ry', `${(x * max).toFixed(2)}deg`); e.style.setProperty('--mx', x.toFixed(3)); e.style.setProperty('--my', y.toFixed(3)); }); e.addEventListener('pointerleave', () => ['--rx', '--ry', '--mx', '--my'].forEach((p) => e.style.removeProperty(p))); }); }
 if (isReel) document.documentElement.classList.add('reel');
+if ($('#street')) import('./street.js');

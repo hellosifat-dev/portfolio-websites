@@ -45,10 +45,20 @@ function coverCanvas(k) {
   });
 }
 
+function backCanvas(k) { // the back cover, read when the book has been folded shut
+  return make(Math.round(760 * k), Math.round(1052 * k), (c, w, h) => {
+    c.translate(w, h); c.rotate(Math.PI); c.scale(k, k); c.fillStyle = C.pink; c.fillRect(0, 0, 760, 1052); cut(c, rect(698, 0, 62, 1052), '#c91f58', 10);
+    cut(c, circle(350, 380, 236), C.marigold, 12); cut(c, circle(350, 380, 186), C.lemon, 9); cut(c, circle(350, 380, 134), C.white, 8);
+    c.textAlign = 'center'; c.fillStyle = C.white; c.font = '800 92px "Baloo Da 2"'; c.fillText('শেষ', 350, 760); c.font = '700 46px "Baloo Da 2"'; c.fillText('The end', 350, 826);
+    cut(c, rect(70, 900, 210, 100, 4), C.white, 5); c.fillStyle = C.ink; for (let i = 0, x = 86; i < 24; i++) { const b = [3, 6, 2, 4][(i * 7) % 4]; c.fillRect(x, 914, b, 56); x += b + 3.6; } c.font = '600 18px "Hind Siliguri"'; c.fillText('2,752 pieces, 1 cat', 175, 990);
+    c.fillStyle = C.white; c.textAlign = 'right'; c.font = '700 34px "Baloo Da 2"'; c.fillText('Noor Rahman', 640, 986);
+  });
+}
+
 export function createBook(canvas, { small = false, still = false } = {}) {
   const gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  gl.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.6 : 2)); gl.outputColorSpace = THREE.SRGBColorSpace;
-  gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap;
+  let ratio = Math.min(devicePixelRatio || 1, small ? 1.5 : 1.75), slow = 0, seen = 0, frames = 0; gl.setPixelRatio(ratio); gl.outputColorSpace = THREE.SRGBColorSpace;
+  gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; gl.shadowMap.autoUpdate = !small;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, 0.1, 60);
   const K = small ? 0.62 : 1.05;
 
@@ -68,7 +78,7 @@ export function createBook(canvas, { small = false, still = false } = {}) {
   for (let i = 0; i <= 5; i++) {
     const m = new THREE.Mesh(boardGeo, [i === 0 || i === 5 ? coverM : side, side, side, side, side, side]); m.castShadow = m.receiveShadow = true; m.visible = false; root.add(m); boards.push(m);
   }
-  boards[0].material[2] = faceMat(coverCanvas(K)); boards[5].material[3] = coverM;
+  boards[0].material[2] = faceMat(coverCanvas(K)); boards[5].material[3] = faceMat(backCanvas(K * 0.9));
   const block = (x) => { const g = new THREE.BoxGeometry(W - 0.05, 0.12, D - 0.06); g.translate(x * (W / 2 - 0.02), -0.06, 0); const m = new THREE.Mesh(g, side); m.position.y = -TH * 2.4; m.castShadow = m.receiveShadow = true; root.add(m); return m; };
   const blockR = block(1), blockL = block(-1);
   const backR = new THREE.Mesh(new THREE.BoxGeometry(W + 0.06, 0.03, D + 0.08).translate(W / 2, 0, 0), coverM); backR.position.y = -0.2; backR.castShadow = true; root.add(backR);
@@ -76,14 +86,19 @@ export function createBook(canvas, { small = false, still = false } = {}) {
 
   /* spreads */
   const spreads = ORDER.map(() => ({ group: new THREE.Group(), layers: [], ready: false })); spreads.forEach((s) => { s.group.visible = false; root.add(s.group); });
-  function* buildSpread(i) {
+  /* the layers are loaded as files (the same drawings, saved) instead of being drawn while you wait */
+  async function files(i) {
+    const id = ORDER[i], one = async (n) => { const b = await (await fetch(`art/${small ? 'b' : 'b2'}/${id}-${n}.webp`)).blob(), t = new THREE.Texture(await createImageBitmap(b, { imageOrientation: 'flipY' })); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; return t; };
+    try { return await Promise.all(SCENES[id].layers.map(async (l, j) => ({ map: await one(j), glow: l.g ? await one(`${j}g`) : null }))); } catch { return null; }
+  }
+  function* buildSpread(i, ready) {
     const id = ORDER[i], s = SCENES[id];
     boards[i].material[3] = faceMat(pageCanvas(id, 0, K * 0.9)); yield;
     boards[i + 1].material[2] = faceMat(pageCanvas(id, 1, K * 0.9)); yield;
-    for (const l of s.layers) {
-      const cv = layerCanvas(l.d, l.w, l.h, K), map = canvasTex(cv, gl);
+    for (const [j, l] of s.layers.entries()) {
+      const map = ready?.[j].map || canvasTex(layerCanvas(l.d, l.w, l.h, K), gl);
       const mat = new THREE.MeshLambertMaterial({ map, alphaTest: 0.5, side: THREE.DoubleSide, emissive: '#000' });
-      if (l.g) { const gc = document.createElement('canvas'); gc.width = Math.round(l.w * K * 0.5); gc.height = Math.round(l.h * K * 0.5); const x = gc.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, gc.width, gc.height); x.setTransform(K * 0.5, 0, 0, K * 0.5, gc.width / 2, gc.height); l.g(x); mat.emissiveMap = canvasTex(gc, gl); mat.emissive.set('#ffffff'); mat.emissiveIntensity = 0; }
+      if (ready?.[j].glow) { mat.emissiveMap = ready[j].glow; mat.emissive.set('#ffffff'); mat.emissiveIntensity = 0; } else if (l.g) { const gc = document.createElement('canvas'); gc.width = Math.round(l.w * K * 0.5); gc.height = Math.round(l.h * K * 0.5); const x = gc.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, gc.width, gc.height); x.setTransform(K * 0.5, 0, 0, K * 0.5, gc.width / 2, gc.height); l.g(x); mat.emissiveMap = canvasTex(gc, gl); mat.emissive.set('#ffffff'); mat.emissiveIntensity = 0; }
       const hw = (l.w * U) / 2, h = l.h * U, parts = [];
       for (const sd of [-1, 1]) {
         const g = new THREE.PlaneGeometry(hw, h); g.translate((sd * hw) / 2, h / 2, 0);
@@ -109,19 +124,19 @@ export function createBook(canvas, { small = false, still = false } = {}) {
   BITS.forEach(([map, w, h, n, size, cols], day) => {
     for (let i = 0; i < n; i++) {
       const fire = day === 4, mat = fire ? new THREE.MeshBasicMaterial({ map, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }) : new THREE.MeshLambertMaterial({ map, alphaTest: 0.5, side: THREE.DoubleSide, color: cols ? cols[i % 4] : '#fff' });
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(size * (w / h > 1 ? 1 : w / h), size * (w / h > 1 ? h / w : 1)), mat); m.castShadow = !fire; m.visible = false; scene.add(m);
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(size * (w / h > 1 ? 1 : w / h), size * (w / h > 1 ? h / w : 1)), mat); m.castShadow = !fire && !small; m.visible = false; scene.add(m);
       const a = (i / n) * 6.283 + q(), front = Math.sin(a) > 0.2; bits.push({ m, day, a, r: 2.3 + q() * 1.15, y: front ? 0.15 + q() * 0.6 : 0.6 + q() * 2.1, sp: 0.06 + q() * 0.09, ph: q() * 6.28, tilt: (q() - 0.5) * 1.2, fire });
     }
   });
 
   /* state */
-  const st = { T: 0, shown: -1, wob: 0, px: 0, py: 0, tx: 0, ty: 0, time: 0, w: 1, h: 1 };
+  const st = { T: 0, shown: -1, wob: 0, gust: 0, px: 0, py: 0, tx: 0, ty: 0, time: 0, w: 1, h: 1 };
   const X = new THREE.Vector3(), Yv = new THREE.Vector3(), N = new THREE.Vector3(), c1 = new THREE.Color(), c2 = new THREE.Color();
 
   function pose(T, dt) {
     const turning = Math.abs(T - st.shown) / Math.max(dt, 0.001); st.shown = T; st.wob = lerp(st.wob, clamp(turning * 1.2, 0, 1), 0.08);
     const ang = (i) => Math.PI * clamp(T - i);
-    root.position.x = -(W / 2) * (1 - clamp(T)); blockL.visible = backL.visible = T > 0.5; blockL.scale.y = clamp((T - 0.5) * 2, 0.02, 1);
+    const shut = clamp(T - 5); root.position.x = (W / 2) * (shut - 1 + clamp(T)); blockR.visible = backR.visible = T < 5.5; blockR.scale.y = clamp((5.5 - T) * 2, 0.02, 1); blockL.visible = backL.visible = T > 0.5; blockL.scale.y = clamp((T - 0.5) * 2, 0.02, 1);
     boards.forEach((b, i) => { const a = ang(i); b.rotation.z = a; b.position.y = Y0 - TH * 0.5 - TH * (clamp(i - T) + clamp(T - i - 1)) ; b.visible = i - T <= 1.02 && T - i - 1 <= 1.02; });
     spreads.forEach((s, i) => {
       const a0 = ang(i), a1 = ang(i + 1), h = (a0 - a1) / 2, on = s.ready && h > 0.02; s.group.visible = on; if (!on) return;
@@ -137,29 +152,32 @@ export function createBook(canvas, { small = false, still = false } = {}) {
     const d = clamp(T - 1, 0, 4), i = Math.min(3, Math.floor(d)), t = ease(d - i), a = DAY[ORDER[i]], b = DAY[ORDER[i + 1]];
     hemi.color.copy(c1.set(a.sky)).lerp(c2.set(b.sky), t); hemi.groundColor.copy(c1.set(a.gnd)).lerp(c2.set(b.gnd), t); hemi.intensity = lerp(a.fill, b.fill, t);
     key.color.copy(c1.set(a.sun)).lerp(c2.set(b.sun), t); key.intensity = lerp(a.key, b.key, t); key.position.set(...a.pos.map((v, j) => lerp(v, b.pos[j], t)));
-    const g = lerp(a.glow, b.glow, t); lampL.intensity = g * 5; spreads.forEach((s) => s.layers.forEach((l) => { if (l.mat.emissiveMap) l.mat.emissiveIntensity = g * (still ? 0.85 : 0.82 + 0.06 * Math.sin(st.time * 3.1)); })); return d;
+    const g = lerp(a.glow, b.glow, t); lampL.intensity = g * 5; spreads.forEach((s) => s.layers.forEach((l) => { if (l.mat.emissiveMap) l.mat.emissiveIntensity = g * (still ? 0.85 : 0.82 + 0.06 * Math.sin(st.time * 3.1)); })); const m = ease(clamp(T - 5)), z = DAY.dawn; if (m) { hemi.color.lerp(c1.set(z.sky), m); hemi.groundColor.lerp(c1.set(z.gnd), m); hemi.intensity = lerp(hemi.intensity, z.fill, m); key.color.lerp(c1.set(z.sun), m); key.intensity = lerp(key.intensity, z.key, m); } return d + clamp(T - 5);
   }
   function fly(d) {
     bits.forEach((b) => {
       const w = clamp(1.25 - Math.abs(d - b.day) * 2.2) * clamp((st.T - 0.55) * 2.6); b.m.visible = w > 0.02; if (!b.m.visible) return;
-      const a = b.a + st.time * b.sp + st.wob * 0.2, r = b.r * (0.35 + 0.65 * ease(w)), y = b.y + Math.sin(st.time * 0.9 + b.ph) * 0.1;
+      const a = b.a + st.time * b.sp + st.wob * 0.2 + st.gust * 0.5, r = b.r * (0.35 + 0.65 * ease(w)) * (1 + st.gust * 0.35), y = b.y + st.gust * (0.3 + 0.5 * Math.abs(Math.sin(b.ph * 5))) + Math.sin(st.time * 0.9 + b.ph) * 0.1;
       b.m.position.set(Math.cos(a) * r, y * (0.3 + 0.7 * w), Math.sin(a) * r * 0.62 - 0.15); b.m.scale.setScalar(b.fire ? w * (0.75 + 0.35 * Math.sin(st.time * 2.4 + b.ph * 3)) : w);
       if (b.fire) b.m.quaternion.copy(cam.quaternion); else if (b.day === 0) b.m.rotation.set(0.1, Math.sin(a) > 0 ? Math.PI : 0, Math.sin(st.time * 2 + b.ph) * 0.16); else if (b.day === 2) b.m.rotation.set(0, Math.sin(st.time * 0.8 + b.ph) * 0.5, Math.sin(st.time * 0.7 + b.ph) * 0.3 + b.tilt * 0.4); else b.m.rotation.set(st.time * 0.7 + b.ph, st.time * 0.5 + b.ph, b.tilt);
     });
   }
   function frame(T) {
-    const asp = st.w / st.h, open = ease(clamp(T)), tall = asp < 0.8; // frame the width of the open book
+    const asp = st.w / st.h, open = ease(clamp(T)) * (1 - ease(clamp(T - 5))), tall = asp < 0.8; // frame the width of the open book
     const half = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), need = tall ? 2.36 : 3.5;
     let dist = Math.max(need / (half * asp), tall ? 0 : 8.8); dist = lerp(dist * 0.94, dist, open);
     const el = lerp(1.12, tall ? 0.36 : 0.3, open) + st.py * 0.07, az = st.px * 0.16;
-    const look = tall ? 0.62 : 1.04; cam.position.set(Math.sin(az) * Math.cos(el) * dist, look * open + Math.sin(el) * dist, Math.cos(az) * Math.cos(el) * dist); cam.lookAt(0, look * open, 0);
+    const look = tall ? 0.62 : 1.04; cam.position.set(Math.sin(az) * Math.cos(el) * dist, look * open + Math.sin(el) * dist, Math.cos(az) * Math.cos(el) * dist); cam.lookAt(0, look * open, 0); if (T > 5) cam.setViewOffset(st.w, st.h, tall ? 0 : -st.w * 0.17 * ease(clamp(T - 5)), tall ? st.h * 0.16 * ease(clamp(T - 5)) : 0, st.w, st.h); else if (cam.view?.enabled) cam.clearViewOffset();
   }
   return {
     gl, st, spreads,
     /** Build the scenes a piece at a time so the page stays responsive. */
-    async build(onFirst) { for (let i = 0; i < 5; i++) { const job = buildSpread(i); while (!job.next().done) await new Promise((r) => (document.hidden ? setTimeout(r, 16) : requestAnimationFrame(r))); if (!i) onFirst?.(); } },
+    async build(onFirst) { for (let i = 0; i < 5; i++) { const job = buildSpread(i, await files(i)); while (!job.next().done) await new Promise((r) => (document.hidden ? setTimeout(r, 16) : requestAnimationFrame(r))); if (!i) onFirst?.(); } },
     resize(w, h) { st.w = w; st.h = h; gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); },
     point(x, y) { st.tx = x; st.ty = y; },
-    render(T, dt) { st.T = T; if (!still) st.time += dt; st.px = lerp(st.px, st.tx, still ? 1 : 1 - Math.exp(-dt * 4)); st.py = lerp(st.py, st.ty, still ? 1 : 1 - Math.exp(-dt * 4)); pose(T, dt); const d = light(T); fly(d); frame(T); gl.render(scene, cam); }
+    shake() { st.gust = 1; st.wob = 1.5; },
+    /** Where a point on the table lands on the screen, in pixels. */
+    spot(x, y, z) { const v = X.set(x, y, z).project(cam); return [((v.x + 1) / 2) * st.w, ((1 - v.y) / 2) * st.h]; },
+    render(T, dt) { st.T = T; st.gust *= Math.exp(-dt * 1.6); if (seen++ > 20) { slow += dt; if (++frames === 40) { if (slow / 40 > (small ? 0.045 : 0.024) && ratio > 0.9) { ratio = Math.max(0.9, ratio - 0.2); gl.setPixelRatio(ratio); } slow = frames = 0; } } if (small) gl.shadowMap.needsUpdate = seen % 3 === 1; if (!still) st.time += dt; st.px = lerp(st.px, st.tx, still ? 1 : 1 - Math.exp(-dt * 4)); st.py = lerp(st.py, st.ty, still ? 1 : 1 - Math.exp(-dt * 4)); pose(T, dt); const d = light(T); fly(d); frame(T); gl.render(scene, cam); }
   };
 }
