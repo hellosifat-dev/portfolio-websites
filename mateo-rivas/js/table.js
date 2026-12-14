@@ -21,7 +21,7 @@ export function table(el) {
       return s;
     });
     if (order.length !== S.length) order = S.map((_, i) => i).reverse(); if (!k) { L.x = W * (small() ? .62 : .38); L.y = small() ? H * .34 : H * .42; } else { L.x *= k; L.y *= kh; }
-    S.forEach(paint); if (!k) [L.x, L.y] = home(); dirty = true; kick();
+    S.forEach(s => later(s.i)); if (!k) [L.x, L.y] = home(); dirty = true; kick();
   }
   // Holes along both edges, so many per frame of film
   const holes = (g2, s, from, to, fn) => { const p = SH * .155, w = SH * .075, h = SH * .062; for (let x = Math.max(p * .5, Math.floor(from / p) * p + p * .5); x < Math.min(s.len, to); x += p) for (const y of [SH * .035, SH - SH * .035 - h]) { rr(g2, x - w / 2, y, w, h, 2); fn(); } };
@@ -46,7 +46,7 @@ export function table(el) {
 
   function draw() {
     g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H);
-    for (const i of order) { const s = S[i]; g.save(); g.translate(s.x, s.y); g.rotate(s.a); g.globalAlpha = .2; g.fillStyle = '#7a3b12'; g.fillRect(-s.len / 2 + 3, -SH / 2 + 4, s.len, SH); g.globalAlpha = .96; g.drawImage(s.bmp, -s.len / 2, -SH / 2, s.len, SH); g.restore(); }
+    for (const i of order) { const s = S[i]; g.save(); g.translate(s.x, s.y); g.rotate(s.a); g.globalAlpha = .2; g.fillStyle = '#7a3b12'; g.fillRect(-s.len / 2 + 3, -SH / 2 + 4, s.len, SH); g.globalAlpha = .96; if (s.bmp) g.drawImage(s.bmp, -s.len / 2, -SH / 2, s.len, SH); g.restore(); }
     // the loupe looks at the same table, closer, and gives the pictures back
     const q = lg; q.setTransform(D, 0, 0, D, 0, 0); q.fillStyle = '#fffaf2'; q.fillRect(0, 0, R * 2, R * 2); q.translate(R, R); q.scale(MAG, MAG); q.translate(-L.x, -L.y); const reach = R / MAG + 4;
     for (const i of order) {
@@ -77,7 +77,7 @@ export function table(el) {
   lp.addEventListener('keydown', e => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (d) { e.preventDefault(); const b = goal || [L.x, L.y]; goal = [clamp(b[0] + d[0] * 60, 0, W), clamp(b[1] + d[1] * 60, 20, floor())]; kick(); } else if (e.key === 'Enter') go.click(); });
   let nth = -1; $('.table-say button', el).addEventListener('click', () => { const now = under(L.x, L.y); nth = ((now ? now.i : nth) + 1) % S.length; const s = S[nth]; order = order.filter(i => i !== nth); order.push(nth); let k = 0, best = 1e9; for (let j = 0; j < s.n; j++) { const d = Math.abs(centre(s, j)[0] - W / 2); if (d < best) { best = d; k = j; } } const m = centre(s, k); if (m[0] < R * .6 || m[0] > W - R * .6) { s.vx = (W / 2 - m[0]) * 3; goal = null; nextUp = [s, k]; } else goal = m; dirty = true; kick(); });
   let nextUp = null, settle = false;
-  sizeUp(); new ResizeObserver(sizeUp).observe(el); document.fonts?.ready.then(() => { S.forEach(paint); dirty = true; kick(); });
+  sizeUp(); new ResizeObserver(sizeUp).observe(el); document.fonts?.ready.then(() => S.forEach(s => later(s.i)));
   onScreen(el, v => { if (v && !begun) { begun = true; load(); } }, '80% 0px');
   onScreen(el, v => { if (v && !seen && !el.dataset.in) { el.dataset.in = 1; if (!REDUCE) { S.forEach((s, i) => { const off = i % 2 ? W * .7 : -W * .7; s.x += off; s.vx = -off * 3; }); goal = null; settle = true; } } seen = v; dirty = true; kick(); }, '-10% 0px');
   onFrame(now => {

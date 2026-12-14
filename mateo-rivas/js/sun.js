@@ -19,11 +19,11 @@ const kelvinRGB = k => { k /= 100; const c = v => clamp(v, 0, 255) / 255; return
 
 export function initSun() {
   const box = $('.sun-stage'), canvas = $('canvas', box), hour = $('#hour'), month = $('#month');
-  let scene, cam, r, sun, sky, water, cur = null, visible = false;
+  const SMALL = innerWidth < 820; let scene, cam, r, sun, sky, water, cur = null, visible = false, built = false, building = null;
 
   try {
     r = new THREE.WebGLRenderer({ canvas, antialias: true });
-    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.shadowMap.autoUpdate = false; // the shadow is drawn again only when the sun has moved
     scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(30, 1, .1, 80);
     const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 1, ...o });
     const add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; scene.add(o); return o; };
@@ -39,7 +39,7 @@ export function initSun() {
     const w = add(new THREE.ExtrudeGeometry(s, { depth: .35, bevelEnabled: false }), mat('#ff5638'), -8.2, 0, 1.4); w.rotation.y = Math.PI / 2; w.position.z = 2;
     // water trough
     bx(5.6, .5, .18, '#fff0e6', -.6, .95); bx(5.6, .5, .18, '#fff0e6', -.6, -.75); bx(.18, .5, 1.88, '#fff0e6', -3.4, .1); bx(.18, .5, 1.88, '#fff0e6', 2.2, .1);
-    water = add(new THREE.PlaneGeometry(5.5, 1.7, 80, 24).rotateX(-Math.PI / 2), mat('#1f7fa8', { roughness: .08, metalness: .25 }), -.6, .4, .1); water.castShadow = false;
+    water = add(new THREE.PlaneGeometry(5.5, 1.7, SMALL ? 48 : 80, SMALL ? 14 : 24).rotateX(-Math.PI / 2), mat('#1f7fa8', { roughness: .08, metalness: .25 }), -.6, .4, .1); water.castShadow = false;
     bx(.22, .16, 1, '#1b0d1a', 3.2, .1, 1.5);
     // jacaranda
     add(new THREE.CylinderGeometry(.09, .17, 3, 10), mat('#5a3b46'), -5.2, 1.5, -2.3).rotation.z = .08;
@@ -57,11 +57,11 @@ export function initSun() {
     const body = mat('#1f3fd1'), skin = mat('#8d5a41');
     add(new THREE.CapsuleGeometry(.2, .75, 6, 16), body, 1.1, 1.02, -2.2); add(new THREE.CapsuleGeometry(.09, .62, 4, 10), mat('#1b0d1a'), 1.02, .36, -2.2); add(new THREE.CapsuleGeometry(.09, .62, 4, 10), mat('#1b0d1a'), 1.2, .36, -2.2);
     add(new THREE.SphereGeometry(.15, 20, 16), skin, 1.1, 1.78, -2.2); add(new THREE.CylinderGeometry(.33, .33, .03, 24), mat('#fff0e6'), 1.1, 1.88, -2.2); add(new THREE.CylinderGeometry(.15, .17, .15, 20), mat('#fff0e6'), 1.1, 1.96, -2.2);
-    sun = new THREE.DirectionalLight('#fff', 3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0005; sun.shadow.normalBias = .03;
+    sun = new THREE.DirectionalLight('#fff', 3); sun.castShadow = true; sun.shadow.mapSize.setScalar(SMALL ? 1024 : 2048); sun.shadow.bias = -.0005; sun.shadow.normalBias = .03;
     Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 12, bottom: -10, near: 1, far: 70 });
     sky = new THREE.HemisphereLight('#bcd8ff', '#f0b8a0', 1.2);
     scene.add(sun, sun.target, sky); scene.background = new THREE.Color('#9cc8f2');
-    const size = () => { const W = box.clientWidth, H = box.clientHeight; r.setPixelRatio(Math.min(devicePixelRatio, W < 800 ? 1.5 : 1.75)); r.setSize(W, H, false); cam.aspect = W / H; const n = W / H; cam.position.set(1.5, 3.1, n < 1 ? 21 : 17.5); cam.lookAt(n < 1 ? -1.6 : n > 1.5 ? 1.2 : -.6, n < 1 ? 3.1 : 2.2, -1); cam.updateProjectionMatrix(); cur = null; kick(); };
+    const size = () => { const W = box.clientWidth, H = box.clientHeight; r.setPixelRatio(Math.min(devicePixelRatio, W < 800 ? 1.35 : 1.75)); r.setSize(W, H, false); cam.aspect = W / H; const n = W / H; cam.position.set(1.5, 3.1, n < 1 ? 21 : 17.5); cam.lookAt(n < 1 ? -1.6 : n > 1.5 ? 1.2 : -.6, n < 1 ? 3.1 : 2.2, -1); cam.updateProjectionMatrix(); cur = null; kick(); };
     new ResizeObserver(size).observe(box); size();
   } catch { box.classList.add('no-gl'); r = null; }
 
@@ -74,9 +74,10 @@ export function initSun() {
     sun.color.setRGB(R, G, B, THREE.SRGBColorSpace); sun.intensity = 3.6 * up;
     sky.intensity = lerp(.55, 1.25, day); sky.color.set('#5a6fd0').lerp(new THREE.Color('#c4dcff'), day); sky.groundColor.set('#5b3a6a').lerp(new THREE.Color('#f0b8a0'), day);
     const low = new THREE.Color('#3b3f8f').lerp(new THREE.Color('#ffa37a'), smooth(-5, 3, alt)); scene.background.copy(low).lerp(new THREE.Color('#8fc3f2'), smooth(3, 24, alt));
-    const p = water.geometry.attributes.position;
-    for (let i = 0; i < p.count; i++) p.setY(i, Math.sin(p.getX(i) * 5 + now * 1.6) * .012 + Math.sin(p.getZ(i) * 7 - now * 1.2 + p.getX(i) * 2) * .01);
-    p.needsUpdate = true; water.geometry.computeVertexNormals();
+    const g = water.geometry.attributes, p = g.position.array, n = g.normal.array; // two waves and their slopes
+    for (let i = 0; i < p.length; i += 3) { const u = p[i] * 5 + now * 1.6, v = p[i + 2] * 7 - now * 1.2 + p[i] * 2, c = Math.cos(v); p[i + 1] = Math.sin(u) * .012 + Math.sin(v) * .01; n[i] = -(Math.cos(u) * .06 + c * .02); n[i + 1] = 1; n[i + 2] = -c * .07; }
+    g.position.needsUpdate = g.normal.needsUpdate = true;
+    const at = m * 100 + h; if (cur === null || Math.abs(at - cur) > .002) { cur = at; r.shadowMap.needsUpdate = true; }
     r.render(scene, cam);
   };
   const label = () => {
@@ -95,9 +96,12 @@ export function initSun() {
     document.documentElement.style.setProperty('--h', (h - 5.5) / 13.5);
   };
   let tw = { m: +month.value, h: 8.2 };
-  onScreen(box, v => { visible = v; if (v) kick(); });
+  // The shaders are built in the background while the page stands still, long before anybody gets here
+  const build = () => building ||= Promise.resolve(r.compileAsync(scene, cam)).catch(() => {}).then(() => { built = true; kick(); });
+  if (r) { let moved = 0; addEventListener('scroll', () => { moved = performance.now(); }, { passive: true }); const quiet = fn => { const t = () => performance.now() - moved > 400 && !document.hidden ? (window.requestIdleCallback || setTimeout)(fn, { timeout: 900 }) : setTimeout(t, 250); t(); }; setTimeout(() => quiet(() => build().then(() => quiet(() => { if (!visible) paint(tw.m, tw.h, 0); }))), 2400); }
+  onScreen(box, v => { visible = v; if (v && r) { build(); kick(); } });
   onFrame(now => {
-    if (!r || !visible) return false;
+    if (!r || !visible || !built) return false;
     const m = +month.value, h = +hour.value;
     tw.h += (h - tw.h) * (REDUCE ? 1 : .07); tw.m += (m - tw.m) * (REDUCE ? 1 : .1);
     paint(tw.m, tw.h, REDUCE ? 0 : now / 1000);
