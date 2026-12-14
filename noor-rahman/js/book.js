@@ -12,17 +12,24 @@ const lerp = (a, b, t) => a + (b - a) * t;
 
 /* light of the day: sky fill, ground fill, sun colour, strength, direction, lamp glow */
 const DAY = {
-  dawn: { sky: '#ffe9e6', gnd: '#ffb3a6', fill: 2.45, sun: '#ffd9b0', key: 1.9, pos: [-5, 4.2, 4.5], glow: 0 },
-  morning: { sky: '#ffffff', gnd: '#cfc4ff', fill: 2.4, sun: '#fff4d8', key: 2.0, pos: [-3.4, 6.5, 5], glow: 0 },
-  noon: { sky: '#ffffff', gnd: '#ffe9a0', fill: 2.3, sun: '#fffbe8', key: 2.2, pos: [0.8, 8, 5], glow: 0 },
-  dusk: { sky: '#ffd9df', gnd: '#a64a8c', fill: 2.3, sun: '#ffb27a', key: 2.0, pos: [4.6, 4.2, 4.6], glow: 0.1 },
-  night: { sky: '#aab4ff', gnd: '#3c3aa0', fill: 2.2, sun: '#b9c6ff', key: 0.9, pos: [3, 7, 3.6], glow: 1 }
+  dawn: { sky: '#ffe9e6', gnd: '#ffb3a6', fill: 1.72, sun: '#ffd9b0', key: 2.9, pos: [-5, 4.4, 5.4], glow: 0 },
+  morning: { sky: '#ffffff', gnd: '#cfc4ff', fill: 1.72, sun: '#fff0cf', key: 2.8, pos: [-3.8, 5.8, 6], glow: 0 },
+  noon: { sky: '#ffffff', gnd: '#ffe9a0', fill: 1.62, sun: '#fff6dc', key: 3.0, pos: [-1.8, 6.6, 6.4], glow: 0 },
+  dusk: { sky: '#ffd9df', gnd: '#a64a8c', fill: 1.7, sun: '#ffb886', key: 2.9, pos: [4.6, 4.2, 5.2], glow: 0.1 },
+  night: { sky: '#aab4ff', gnd: '#3c3aa0', fill: 1.85, sun: '#b9c6ff', key: 1.5, pos: [3, 6, 5], glow: 1 }
 };
 const ORDER = ['dawn', 'morning', 'noon', 'dusk', 'night'];
 
 function canvasTex(cv, gl) { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy()); return t; }
 function make(w, h, fn) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d'); fn(c, w, h); addGrain(c, w, h); return cv; }
 
+/* the side of a pile of sheets: none of them quite the same length or colour */
+function pileCanvas() { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 64; const c = cv.getContext('2d'), q = rng(5); for (let y = 0; y < 64; y += 3) { const l = 89 + q() * 8; c.fillStyle = `hsl(${34 + q() * 8} ${38 + q() * 20}% ${l}%)`; c.fillRect(0, y, 512, 3); c.fillStyle = `rgba(90,60,80,${0.16 + q() * 0.2})`; c.fillRect(0, y + 2, 512, 1); for (let i = 0; i < 3; i++) { c.fillStyle = `rgba(90,60,80,${q() * 0.1})`; c.fillRect(q() * 512, y, 60 + q() * 200, 3); } } return cv; }
+/* bookcloth: a fine weave, worn pale where hands and shelves touch it */
+function cloth(c, w, h) {
+  const t = document.createElement('canvas'); t.width = t.height = 64; const x = t.getContext('2d'), q = rng(3); for (let i = 0; i < 64; i += 2) for (let j = 0; j < 64; j += 2) { const up = (i + j) % 4 === 0; x.fillStyle = up ? `rgba(255,235,235,${0.05 + q() * 0.12})` : `rgba(70,0,30,${0.06 + q() * 0.14})`; x.fillRect(i, j, 2, 2); }
+  c.save(); c.fillStyle = c.createPattern(t, 'repeat'); c.fillRect(0, 0, w, h); c.filter = 'blur(5px)'; c.strokeStyle = 'rgba(255,225,220,.3)'; c.lineWidth = 9; c.strokeRect(0, 0, w, h); c.filter = 'none'; c.strokeStyle = 'rgba(255,235,230,.5)'; c.lineWidth = 2; c.strokeRect(1, 1, w - 2, h - 2); c.restore();
+}
 /* printed page: long paper waves in two tones; half 0 = left page, 1 = right page */
 function pageCanvas(id, side, k) {
   const s = SCENES[id], w = Math.round(760 * k), h = Math.round(1052 * k);
@@ -33,11 +40,13 @@ function pageCanvas(id, side, k) {
     for (let i = 1; i < 8; i++) { const y = i * 140; c.save(); c.translate(0, y); c.fillStyle = s.ground2; c.globalAlpha = i % 2 ? 0.55 : 0.3; c.fill(waves(1560, 54, 16, 12)); c.restore(); }
     const g = c.createLinearGradient(side ? 0 : -110, 0, side ? 110 : 0, 0); // shade into the gutter
     g.addColorStop(side ? 0 : 1, 'rgba(20,10,60,.38)'); g.addColorStop(side ? 1 : 0, 'rgba(20,10,60,0)'); c.fillStyle = g; c.fillRect(-760, 0, 1520, 1052);
+    c.filter = `blur(${9 * k}px)`; c.lineWidth = 20; c.strokeStyle = 'rgba(20,8,50,.5)'; // where a standing sheet meets the page it is always dark
+    for (const l of s.layers) { const a = (l.phi * Math.PI) / 180, y = (l.z / D + 0.5) * 1052, r = l.w / 2, e = 1052 / D / (1 / U); c.beginPath(); c.moveTo(0, y + 5); c.lineTo((side ? 1 : -1) * r * Math.sin(a) * e, y + 5 + r * Math.cos(a) * e ); c.stroke(); } c.filter = 'none';
   });
 }
 function coverCanvas(k) {
   return make(Math.round(760 * k), Math.round(1052 * k), (c) => {
-    c.scale(k, k); c.fillStyle = C.pink; c.fillRect(0, 0, 760, 1052); cut(c, rect(0, 0, 62, 1052), '#c91f58', 10);
+    c.scale(k, k); c.fillStyle = C.pink; c.fillRect(0, 0, 760, 1052); cut(c, rect(0, 0, 62, 1052), '#c91f58', 10); cloth(c, 760, 1052);
     cut(c, circle(410, 560, 290), C.marigold, 14); cut(c, circle(410, 560, 232), C.lemon, 9); cut(c, circle(410, 560, 172), C.white, 9);
     at(c, 410, 690, 1.35, (m) => boat(m, { sail: C.river, hood: C.pink })); at(c, 411, 850, 1, (m) => { cut(m, waves(696, 130, 9, 14), C.teal, 10); cut(m, waves(696, 70, 8, 12), C.aqua, 7); });
     c.textAlign = 'center'; c.fillStyle = C.white; c.shadowColor = 'rgba(90,0,50,.5)'; c.shadowBlur = 8 * k; c.shadowOffsetY = 5 * k;
@@ -47,7 +56,7 @@ function coverCanvas(k) {
 
 function backCanvas(k) { // the back cover, read when the book has been folded shut
   return make(Math.round(760 * k), Math.round(1052 * k), (c, w, h) => {
-    c.translate(w, h); c.rotate(Math.PI); c.scale(k, k); c.fillStyle = C.pink; c.fillRect(0, 0, 760, 1052); cut(c, rect(698, 0, 62, 1052), '#c91f58', 10);
+    c.translate(w, h); c.rotate(Math.PI); c.scale(k, k); c.fillStyle = C.pink; c.fillRect(0, 0, 760, 1052); cut(c, rect(698, 0, 62, 1052), '#c91f58', 10); cloth(c, 760, 1052);
     cut(c, circle(350, 380, 236), C.marigold, 12); cut(c, circle(350, 380, 186), C.lemon, 9); cut(c, circle(350, 380, 134), C.white, 8);
     c.textAlign = 'center'; c.fillStyle = C.white; c.font = '800 92px "Baloo Da 2"'; c.fillText('শেষ', 350, 760); c.font = '700 46px "Baloo Da 2"'; c.fillText('The end', 350, 826);
     cut(c, rect(70, 900, 210, 100, 4), C.white, 5); c.fillStyle = C.ink; for (let i = 0, x = 86; i < 24; i++) { const b = [3, 6, 2, 4][(i * 7) % 4]; c.fillRect(x, 914, b, 56); x += b + 3.6; } c.font = '600 18px "Hind Siliguri"'; c.fillText('2,752 pieces, 1 cat', 175, 990);
@@ -71,7 +80,7 @@ export function createBook(canvas, { small = false, still = false } = {}) {
   const table = new THREE.Mesh(new THREE.PlaneGeometry(16, 12), new THREE.ShadowMaterial({ opacity: 0.3, color: '#14083c' })); table.rotation.x = -Math.PI / 2; table.position.y = -0.2; table.receiveShadow = true; root.add(table);
 
   /* boards: 0 = front cover ... 5 = back cover */
-  const side = new THREE.MeshLambertMaterial({ color: '#fff4e4' }), coverM = new THREE.MeshLambertMaterial({ color: C.pink });
+  const side = new THREE.MeshLambertMaterial({ map: canvasTex(pileCanvas(), gl) }), coverM = new THREE.MeshLambertMaterial({ color: C.pink });
   const boardGeo = new THREE.BoxGeometry(W, TH, D); boardGeo.translate(W / 2, 0, 0);
   const faceMat = (cv) => new THREE.MeshLambertMaterial({ map: canvasTex(cv, gl) });
   const boards = [];
@@ -83,6 +92,10 @@ export function createBook(canvas, { small = false, still = false } = {}) {
   const blockR = block(1), blockL = block(-1);
   const backR = new THREE.Mesh(new THREE.BoxGeometry(W + 0.06, 0.03, D + 0.08).translate(W / 2, 0, 0), coverM); backR.position.y = -0.2; backR.castShadow = true; root.add(backR);
   const backL = backR.clone(); backL.scale.x = -1; root.add(backL);
+
+  /* the dark the book makes under itself */
+  const under = canvasTex(make(128, 128, (c) => { c.filter = 'blur(9px)'; c.fillStyle = '#000'; c.fillRect(24, 24, 80, 80); }), gl), dark = new THREE.MeshBasicMaterial({ map: under, color: '#1a0636', transparent: true, opacity: 0.5, depthWrite: false });
+  for (const [m, x] of [[backR, 1], [backL, 1]]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.56, D * 1.52), dark); p.rotation.x = -Math.PI / 2; p.position.set((x * W) / 2, -0.019, 0.05); p.renderOrder = -1; m.add(p); }
 
   /* spreads */
   const spreads = ORDER.map(() => ({ group: new THREE.Group(), layers: [], ready: false })); spreads.forEach((s) => { s.group.visible = false; root.add(s.group); });
@@ -97,13 +110,14 @@ export function createBook(canvas, { small = false, still = false } = {}) {
     boards[i + 1].material[2] = faceMat(pageCanvas(id, 1, K * 0.9)); yield;
     for (const [j, l] of s.layers.entries()) {
       const map = ready?.[j].map || canvasTex(layerCanvas(l.d, l.w, l.h, K), gl);
-      const mat = new THREE.MeshLambertMaterial({ map, alphaTest: 0.5, side: THREE.DoubleSide, emissive: '#000' });
+      const mat = new THREE.MeshLambertMaterial({ map, alphaTest: 0.74, alphaToCoverage: true, side: THREE.DoubleSide, emissive: '#000', vertexColors: true }), back = small ? null : new THREE.MeshLambertMaterial({ map, alphaTest: 0.74, alphaToCoverage: true, side: THREE.DoubleSide, color: '#b9aab6' });
       if (ready?.[j].glow) { mat.emissiveMap = ready[j].glow; mat.emissive.set('#ffffff'); mat.emissiveIntensity = 0; } else if (l.g) { const gc = document.createElement('canvas'); gc.width = Math.round(l.w * K * 0.5); gc.height = Math.round(l.h * K * 0.5); const x = gc.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, gc.width, gc.height); x.setTransform(K * 0.5, 0, 0, K * 0.5, gc.width / 2, gc.height); l.g(x); mat.emissiveMap = canvasTex(gc, gl); mat.emissive.set('#ffffff'); mat.emissiveIntensity = 0; }
       const hw = (l.w * U) / 2, h = l.h * U, parts = [];
       for (const sd of [-1, 1]) {
-        const g = new THREE.PlaneGeometry(hw, h); g.translate((sd * hw) / 2, h / 2, 0);
+        const g = new THREE.PlaneGeometry(hw, h, 1, 9); g.translate((sd * hw) / 2, h / 2, 0);
+        const py = g.attributes.position, dim = new Float32Array(py.count * 3); for (let j = 0; j < py.count; j++) dim.fill(py.getY(j) > h * 0.34 ? 1 : lerp(0.66, 1, ease(clamp(py.getY(j) / (h * 0.34)))), j * 3, j * 3 + 3); g.setAttribute('color', new THREE.BufferAttribute(dim, 3)); // less light gets down between the sheets
         const uv = g.attributes.uv; for (let j = 0; j < uv.count; j++) uv.setX(j, uv.getX(j) * 0.5 + (sd > 0 ? 0.5 : 0));
-        const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; spreads[i].group.add(m); parts.push(m);
+        const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; spreads[i].group.add(m); parts.push(m); if (back) { const t = new THREE.Mesh(g, back); t.matrixAutoUpdate = false; t.receiveShadow = true; spreads[i].group.add(t); m.userData.back = t; } // a second sheet just behind: the thickness you see from the side
       }
       spreads[i].layers.push({ parts, z: l.z, phi: l.phi, mat }); gl.initTexture(map); yield;
     }
@@ -123,7 +137,7 @@ export function createBook(canvas, { small = false, still = false } = {}) {
   ];
   BITS.forEach(([map, w, h, n, size, cols], day) => {
     for (let i = 0; i < n; i++) {
-      const fire = day === 4, mat = fire ? new THREE.MeshBasicMaterial({ map, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }) : new THREE.MeshLambertMaterial({ map, alphaTest: 0.5, side: THREE.DoubleSide, color: cols ? cols[i % 4] : '#fff' });
+      const fire = day === 4, mat = fire ? new THREE.MeshBasicMaterial({ map, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }) : new THREE.MeshLambertMaterial({ map, alphaTest: 0.74, alphaToCoverage: true, side: THREE.DoubleSide, color: cols ? cols[i % 4] : '#fff' });
       const m = new THREE.Mesh(new THREE.PlaneGeometry(size * (w / h > 1 ? 1 : w / h), size * (w / h > 1 ? h / w : 1)), mat); m.castShadow = !fire && !small; m.visible = false; scene.add(m);
       const a = (i / n) * 6.283 + q(), front = Math.sin(a) > 0.2; bits.push({ m, day, a, r: 2.3 + q() * 1.15, y: front ? 0.15 + q() * 0.6 : 0.6 + q() * 2.1, sp: 0.06 + q() * 0.09, ph: q() * 6.28, tilt: (q() - 0.5) * 1.2, fire });
     }
@@ -144,7 +158,7 @@ export function createBook(canvas, { small = false, still = false } = {}) {
       s.layers.forEach((l, j) => {
         const phi = THREE.MathUtils.degToRad(l.phi + (still ? 0 : st.wob * 5 * Math.sin(st.time * 9 + j * 1.3) + 0.5 * Math.sin(st.time * 0.9 + j))), sp = Math.sin(phi), cp = Math.cos(phi), sh = Math.sin(h), ch = Math.cos(h);
         let y = -cp, z = sp * ch; const n = Math.hypot(y, z); y /= n; z /= n; Yv.set(0, y, z);
-        l.parts.forEach((m, k) => { if (k) X.set(sp * sh, sp * ch, cp); else X.set(sp * sh, -sp * ch, -cp); N.crossVectors(X, Yv); m.matrix.makeBasis(X, Yv, N); m.matrix.setPosition(0, 0.004, l.z); });
+        l.parts.forEach((m, k) => { if (k) X.set(sp * sh, sp * ch, cp); else X.set(sp * sh, -sp * ch, -cp); N.crossVectors(X, Yv); m.matrix.makeBasis(X, Yv, N); m.matrix.setPosition(0, 0.004, l.z); const t = m.userData.back; if (t) { const s = N.z > 0 ? -0.012 : 0.012; t.matrix.copy(m.matrix).setPosition(N.x * s, 0.004 + N.y * s, l.z + N.z * s); } });
       });
     });
   }

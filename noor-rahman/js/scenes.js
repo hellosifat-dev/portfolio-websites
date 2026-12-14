@@ -2,7 +2,7 @@
 // the work pages slide them apart, and flat() glues them together into a normal picture.
 // Layer: w, h = size in art units, base = where its bottom edge sits in the flat picture (1600 x 1100),
 // z / phi = where it stands on the book page and how sharply it folds, d(c) draws it, g(c) draws what glows at night.
-import { C, at, cut, strip, rect, poly, circle, svg, ridge, waves, scallop, arch, sun, moon, cloud, star, palm, tree, banana, mangrove, reeds, lotus, pad, bird, egret, tiger, cat, fish, umbrella, person, boat, rickshaw, cng, train, house, palace, hut, kite, lamp, bunting, mango, books, puff, leafShape, rng, layerCanvas, addGrain } from './paper.js';
+import { lampLight, C, at, cut, strip, rect, poly, circle, svg, ridge, waves, scallop, arch, sun, moon, cloud, star, palm, tree, banana, mangrove, reeds, lotus, pad, bird, egret, tiger, cat, fish, umbrella, person, boat, rickshaw, cng, train, house, palace, hut, kite, lamp, bunting, mango, books, puff, leafShape, rng, layerCanvas, addGrain } from './paper.js';
 
 export const away = { minu: false }; // true while the live Minu stands in for the drawn one
 export const FW = 1600, FH = 1100;
@@ -147,7 +147,13 @@ export function groundPaint(c, s) { // the sheet everything stands on, seen from
 export function drawLayer(c, layer, glow) { c.save(); c.translate(FW / 2, layer.base); if (layer.w < FW) c.scale(1.055, 1.055); (glow ? layer.g : layer.d)(c); c.restore(); }
 export function flat(canvas, id) {
   const s = SCENES[id], c = canvas.getContext('2d'), k = canvas.width / FW;
-  c.setTransform(k, 0, 0, k, 0, 0); groundPaint(c, s); s.layers.forEach((l) => drawLayer(c, l)); addGrain(c, canvas.width, canvas.height);
+  const w = canvas.width, h = canvas.height;
+  c.setTransform(k, 0, 0, k, 0, 0); groundPaint(c, s); addGrain(c, w, h, 1);
+  s.layers.forEach((l, i) => { // each sheet stands on foam pads, so it throws a wide shadow on the one behind
+    const a = document.createElement('canvas'); a.width = w; a.height = h; const x = a.getContext('2d'); x.setTransform(k, 0, 0, k, 0, 0); drawLayer(x, l);
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.shadowColor = 'rgba(20,6,44,.5)'; c.shadowBlur = (34 + i * 3) * k; c.shadowOffsetX = 12 * k; c.shadowOffsetY = 18 * k; c.drawImage(a, 0, 0); c.shadowColor = 'transparent'; c.restore();
+  });
+  lampLight(c, w, h);
 }
 /** One canvas per layer, each the size of the whole picture, so they can be slid apart. */
 export function layerJobs(id, width) {

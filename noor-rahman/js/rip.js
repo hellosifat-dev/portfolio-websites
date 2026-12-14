@@ -17,7 +17,7 @@ export class Rip {
     while (x < w + 40) { y = clamp(y + (q() - 0.5) * 20, h * 0.4, h * 0.6); top.push([x, y]); a.push([x, y + 4 + q() * 8]); low.push([x, y + 4 + q() * 6]); b.push([x, y - 3 - q() * 5]); x += 7 + q() * 17; }
     this.mid = h * 0.5; const s = (l) => l.map(([i, j]) => `${i.toFixed(1)} ${j.toFixed(1)}`).join('L'), up = (l) => `M-20 0L${w * 0.3} 3L${w * 0.7} 0L${w + 40} 4L${s([...l].reverse())}Z`, dn = (l) => `M${s(l)}L${w + 40} ${h - 3}L${w * 0.62} ${h}L${w * 0.25} ${h - 4}L-20 ${h}Z`;
     const id = `rip${this.seed}`, size = Math.min(h * 0.82, (w * 1.72) / this.text.length), say = (c) => `<text clip-path="url(#${id}${c})" x="${w / 2}" y="${h * 0.5 + size * 0.33}" text-anchor="middle" font-size="${size.toFixed(1)}">${this.text}</text>`;
-    const piece = (c, white, col) => `<svg class="rip-${c}" xmlns="${NS}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><clipPath id="${id}${c}"><path d="${col}"/></clipPath><path fill="#fffdfa" d="${white}"/><path class="rp" d="${col}"/>${say(c)}</svg>`;
+    const piece = (c, white, col) => `<svg class="rip-${c}" xmlns="${NS}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><clipPath id="${id}${c}"><path d="${col}"/></clipPath><path fill="#fffdfa" d="${white}"/><path class="rp" d="${col}"/>${say(c)}<path class="rq" d="${col}"/></svg>`;
     this.el.innerHTML = piece('low', dn(b), dn(low)) + piece('top', up(a), up(top)); this.low = $('.rip-low', this.el); this.shown = -1; if (this.near) this.draw();
   }
   draw() {

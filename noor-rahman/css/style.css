@@ -5,7 +5,7 @@
   --disp: "Baloo Da 2", "Trebuchet MS", sans-serif; --body: "Hind Siliguri", "Segoe UI", sans-serif;
   --gut: clamp(20px, 4vw, 72px);
   --fast: 140ms; --mid: 260ms; --slow: 620ms; --fold: cubic-bezier(.2, .9, .25, 1.12); --out: cubic-bezier(.22, .8, .25, 1);
-  --sh1: drop-shadow(1px 2px 1px rgba(22, 10, 54, .25)) drop-shadow(3px 6px 7px rgba(22, 10, 54, .24)); --sh2: drop-shadow(2px 4px 2px rgba(22, 10, 54, .25)) drop-shadow(9px 18px 18px rgba(22, 10, 54, .3));
+  --sh1: drop-shadow(0 1.5px 0 rgba(52, 14, 50, .42)) drop-shadow(1px 2px 1.5px rgba(22, 10, 54, .34)) drop-shadow(4px 8px 9px rgba(22, 10, 54, .24)); --sh2: drop-shadow(0 1.5px 0 rgba(52, 14, 50, .38)) drop-shadow(2px 4px 3px rgba(22, 10, 54, .3)) drop-shadow(12px 22px 24px rgba(22, 10, 54, .32));
   --cut: polygon(.6% 3%, 34% 0, 71% 2.4%, 99.6% .6%, 100% 52%, 99% 98%, 62% 100%, 28% 97.8%, 0 100%, .9% 47%);
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -214,3 +214,24 @@ html:active-view-transition-type(back)::view-transition-old(root) { z-index: 1; 
   .open .ly { transform: translateZ(calc(var(--k) * 15px)); }
 }
 @media (prefers-reduced-motion: reduce) { .tear { display: none !important; } .built a, #nav a { transform: none !important; } .rip-low { transform: none !important; } .flap { transition: none; } }
+
+/* ---------- what it is all made of: one sheet of fibre, one lamp on the left ---------- */
+:root { --paper: url(../art/paper.webp); --lamp: linear-gradient(90deg, rgba(255, 250, 235, .15), rgba(255, 250, 235, 0) 46%, rgba(48, 14, 74, .12)); }
+body, section:not(.story), section.finale, .foot, .tr > div, .bag, .fin-stage, .result-in, .lt, .bar, .sign, .shake { background-image: var(--paper); background-size: 420px; }
+section:not(.story):not(.apart):not(.finale), .foot, .apart-in { background-image: var(--paper), var(--lamp); background-size: 420px, 100% 100%; }
+.stage::after { z-index: 1; background: var(--paper) 0 0 / 420px, radial-gradient(90% 80% at 18% 0, rgba(255, 252, 238, .3), transparent 62%), radial-gradient(110% 80% at 64% 112%, rgba(40, 10, 70, .34), transparent 62%); }
+.word .l { text-shadow: 0 -1px 0 rgba(255, 255, 255, .42), 0 1px 0 color-mix(in srgb, currentColor 66%, #1c0830), 1px 3px 0 color-mix(in srgb, currentColor 54%, #1c0830), 3px 6px 5px rgba(40, 5, 50, .34), 13px 24px 26px rgba(40, 5, 50, .3); }
+.btn::before { background-image: var(--paper), linear-gradient(170deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 55%); background-size: 420px, 100% 100%; } .chip { background-image: var(--paper); background-size: 420px; box-shadow: 0 1.5px 0 rgba(52, 14, 50, .34), 1px 3px 3px rgba(22, 10, 54, .24), 4px 9px 12px rgba(22, 10, 54, .16), inset 0 1px 0 rgba(255, 255, 255, .5); }
+#nav .nav-cta { background-image: var(--paper); background-size: 420px; }
+.note { background: none; clip-path: none; filter: var(--sh2); } .note::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper) 0 0 / 420px, linear-gradient(150deg, #fffefb 40%, #efe5dd); clip-path: var(--cut); }
+.desk-box > canvas, .mk-desk > canvas { border-color: transparent; background: var(--paper) 0 0 / 420px border-box, linear-gradient(150deg, #fffefb 30%, #f0e8e2) border-box; }
+.card .pic { background: var(--paper) 0 0 / 420px, linear-gradient(150deg, #fffefb 30%, #f0e8e2); box-shadow: 0 1.5px 0 rgba(52, 14, 50, .3), 1px 3px 3px rgba(22, 10, 54, .26), 7px 15px 22px rgba(22, 10, 54, .24); }
+.card .pic::after { content: ""; position: absolute; inset: clamp(7px, .8vw, 13px); pointer-events: none; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .95), 0 0 0 2.5px rgba(60, 30, 60, .13), inset 2px 3px 4px rgba(20, 6, 44, .46), inset 7px 11px 18px rgba(20, 6, 44, .28); } .card.open .pic::after { opacity: 0; }
+.edge { filter: drop-shadow(0 -1.3px 0 rgba(255, 255, 255, .62)) drop-shadow(0 -2px 2px rgba(22, 10, 54, .28)) drop-shadow(0 -9px 11px rgba(22, 10, 54, .22)); } .edge path + path { fill: url(#pulp); } .edge path + path + path { fill: url(#lamp); }
+.rip svg { filter: drop-shadow(0 1.5px 0 rgba(52, 14, 50, .3)) drop-shadow(1px 3px 2px rgba(22, 10, 54, .3)) drop-shadow(4px 12px 14px rgba(22, 10, 54, .3)); } .rip .rq { fill: url(#pulp); }
+.p-bar label, .big-quote, .notes figure, .papers button, .sw, .opt > span, .opt:has([type="checkbox"]), .card-form, .sent, .steps li, .paper-stack i, .letter .lt, .flap .bk, .home .head.strip { background-image: var(--paper); background-size: 420px; }
+.papers button, .opt > span, .opt:has([type="checkbox"]) { box-shadow: 0 1.5px 0 rgba(52, 14, 50, .28), 1px 3px 3px rgba(22, 10, 54, .24), 5px 10px 14px rgba(22, 10, 54, .16); } .opt:has([type="checkbox"]) > span { background: none; box-shadow: none; }
+.pg { background-image: var(--paper), linear-gradient(90deg, #0004, #0000 20%); box-shadow: inset 0 0 0 6px #fffdf8, inset 0 0 0 7.5px rgba(20, 10, 50, .2); } .pg.l { background-image: var(--paper), linear-gradient(270deg, #0004, #0000 20%); }
+.room::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--paper) 0 0 / 420px, radial-gradient(90% 100% at 20% 0, rgba(255, 250, 230, .2), rgba(40, 12, 66, .2)); } .hung.framed { box-shadow: inset 2px 3px 5px rgba(22, 10, 54, .4), 0 0 0 2px rgba(22, 10, 54, .3), 0 0 0 calc(1.9 * var(--cm)) var(--f), calc(-.35 * var(--cm)) calc(-.35 * var(--cm)) 0 calc(1.9 * var(--cm)) color-mix(in srgb, var(--f) 70%, #fff), calc(.4 * var(--cm)) calc(.5 * var(--cm)) 0 calc(1.9 * var(--cm)) color-mix(in srgb, var(--f) 60%, #1a0636), 8px 12px 10px calc(1.4 * var(--cm)) rgba(22, 10, 54, .3), 20px 38px 46px rgba(22, 10, 54, .4); }
+.me-in img { width: auto; max-width: 100%; justify-self: center; padding: clamp(8px, .9vw, 14px); background: var(--paper) 0 0 / 420px, linear-gradient(150deg, #fffefb 30%, #f0e8e2); filter: var(--sh2); transform: rotate(-1.2deg); }
+@media (max-width: 720px) { .word .l { text-shadow: 0 1.5px 0 color-mix(in srgb, currentColor 60%, #1c0830), 2px 5px 6px rgba(40, 5, 50, .4); } body, section:not(.story), .foot, .note::before, .btn::before, .stage::after { background-size: 300px, 100% 100%, 100% 100%; } .edge { filter: drop-shadow(0 -1.2px 0 rgba(255, 255, 255, .6)) drop-shadow(0 -4px 5px rgba(22, 10, 54, .26)); } .rip svg { filter: drop-shadow(1px 5px 6px rgba(22, 10, 54, .34)); } .note { filter: drop-shadow(3px 8px 9px rgba(22, 10, 54, .34)); } }

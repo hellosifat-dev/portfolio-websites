@@ -1,5 +1,5 @@
 // Cut-paper drawing kit. Every picture on this site is built from these pieces:
-// a path, a flat colour, a soft drop shadow, a light cut edge and a little paper grain.
+// a path, a flat colour, two shadows, a lit and a dark cut edge and its own run of paper fibres.
 // Each motif is drawn around (0,0) = bottom centre of the piece, with y pointing up as negative.
 
 export const C = {
@@ -19,34 +19,50 @@ export const svg = (d) => new Path2D(d);
 export function at(c, x, y, s, fn, rot = 0, flip = 1) { c.save(); c.translate(x, y); if (rot) c.rotate(rot); c.scale(s * flip, s); fn(c); c.restore(); }
 const kOf = (c) => { const m = c.getTransform(); return Math.hypot(m.a, m.b); };
 
-/** Draw one piece of paper. sh = how far it lifts off the sheet below. */
+/** Draw one piece of paper. sh = how far it lifts off the sheet below.
+    Every piece throws two shadows (a tight one where it nearly touches, a wide soft one), has its own
+    run of fibres, a lit edge towards the lamp and a dark one on the far side. */
+let piece = 1;
 export function cut(c, path, fill, sh = 7, rule = 'nonzero') {
   const k = kOf(c);
-  c.save();
-  if (sh) { c.shadowColor = 'rgba(22,10,54,.42)'; c.shadowBlur = sh * 1.5 * k; c.shadowOffsetY = sh * 0.62 * k; c.shadowOffsetX = sh * 0.4 * k; }
-  c.fillStyle = fill; c.fill(path, rule);
+  c.save(); c.fillStyle = fill;
+  if (sh) {
+    c.shadowColor = 'rgba(24,8,48,.34)'; c.shadowBlur = sh * 2.7 * k; c.shadowOffsetY = sh * 1.05 * k; c.shadowOffsetX = sh * 0.68 * k; c.fill(path, rule);
+    c.shadowColor = 'rgba(24,8,48,.46)'; c.shadowBlur = (1.2 + sh * 0.42) * k; c.shadowOffsetY = (0.6 + sh * 0.24) * k; c.shadowOffsetX = (0.4 + sh * 0.16) * k;
+  }
+  c.fill(path, rule); c.restore(); if (!sh) return;
+  c.save(); c.clip(path, rule); const m = c.getTransform();
+  const n = (piece = (piece * 16807) % 2147483647), R = c.canvas.width + c.canvas.height; c.setTransform(1, 0, 0, 1, 0, 0); c.translate(n % 997, n % 991); c.rotate((n % 628) / 100); c.fillStyle = c.createPattern(grain(), 'repeat'); c.fillRect(-R, -R, 2 * R, 2 * R); c.setTransform(m);
+  const flip = m.a * m.d - m.b * m.c < 0 ? -1 : 1, t = Math.min(1, sh / 6);
+  c.lineJoin = 'round'; c.lineWidth = 3 + t; c.strokeStyle = 'rgba(30,8,50,.26)'; c.translate(-1.1 * flip, -1.4); c.stroke(path); c.translate(2.2 * flip, 2.8); c.strokeStyle = 'rgba(255,255,255,.2)'; c.stroke(path); c.lineWidth = 1.5; c.strokeStyle = 'rgba(255,252,244,.5)'; c.translate(-0.8 * flip, -1); c.stroke(path);
   c.restore();
-  if (sh) { c.save(); c.clip(path, rule); c.strokeStyle = 'rgba(255,255,255,.34)'; c.lineWidth = 2.6; c.translate(0.7, 1); c.stroke(path); c.restore(); }
 }
 /** A thin paper strip along a line of points. */
 export function strip(c, pts, w, col, sh = 4) {
-  const k = kOf(c); c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = col; c.lineWidth = w;
-  if (sh) { c.shadowColor = 'rgba(22,10,54,.4)'; c.shadowBlur = sh * 1.4 * k; c.shadowOffsetY = sh * 0.6 * k; c.shadowOffsetX = sh * 0.3 * k; }
-  c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); c.restore();
+  const k = kOf(c), line = () => { c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); }; c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = col; c.lineWidth = w;
+  if (sh) { c.shadowColor = 'rgba(24,8,48,.3)'; c.shadowBlur = sh * 2.4 * k; c.shadowOffsetY = sh * 0.95 * k; c.shadowOffsetX = sh * 0.6 * k; line(); c.shadowColor = 'rgba(24,8,48,.42)'; c.shadowBlur = sh * 0.6 * k; c.shadowOffsetY = sh * 0.34 * k; c.shadowOffsetX = sh * 0.22 * k; }
+  line(); if (sh && w > 2.5) { c.shadowColor = 'transparent'; c.translate(-w * 0.2, -w * 0.24); c.lineWidth = w * 0.3; c.strokeStyle = 'rgba(255,255,255,.22)'; line(); } c.restore();
 }
 
+/* the sheet itself: cloudy pulp, then long fibres pressed into it, each lit on one side */
 let grainTile;
-function grain() {
-  if (grainTile) return grainTile;
-  const n = 220, t = document.createElement('canvas'); t.width = t.height = n;
-  const x = t.getContext('2d'), im = x.createImageData(n, n), r = rng(7);
-  for (let i = 0; i < n * n; i++) { const v = r(), d = v < 0.5 ? 0 : 255; im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = d; im.data[i * 4 + 3] = Math.abs(v - 0.5) * 34; }
-  x.putImageData(im, 0, 0);
-  x.globalAlpha = 0.07; x.lineWidth = 0.8;
-  for (let i = 0; i < 70; i++) { x.strokeStyle = r() < 0.5 ? '#fff' : '#201040'; const a = r() * n, b = r() * n, g = r() * 6.28; x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo(a + Math.cos(g) * 9, b + Math.sin(g) * 9, a + Math.cos(g + 0.6) * 17, b + Math.sin(g + 0.6) * 17); x.stroke(); }
-  return (grainTile = t);
+function grain(plain) {
+  if (grainTile && !plain) return grainTile;
+  const n = 420, t = document.createElement('canvas'); t.width = t.height = n; const x = t.getContext('2d'), r = rng(7);
+  const round = (fn) => { for (const i of [-n, 0, n]) for (const j of [-n, 0, n]) { x.save(); x.translate(i, j); fn(); x.restore(); } };
+  for (let i = 0; i < (plain ? 0 : 46); i++) { const a = r() * n, b = r() * n, q = 22 + r() * 62, v = r() < 0.5 ? '255,255,255' : '40,16,60', o = 0.025 + r() * 0.035; round(() => { if (a + q < 0 || a - q > n) return; const g = x.createRadialGradient(a, b, 0, a, b, q); g.addColorStop(0, `rgba(${v},${o})`); g.addColorStop(1, `rgba(${v},0)`); x.fillStyle = g; x.fillRect(a - q, b - q, 2 * q, 2 * q); }); }
+  const bits = document.createElement('canvas'); bits.width = bits.height = n; const bx = bits.getContext('2d'), im = bx.createImageData(n, n); for (let i = 0; i < n * n; i++) { const v = r(); im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = v < 0.5 ? 20 : 255; im.data[i * 4 + 3] = Math.abs(v - 0.5) * 30; } bx.putImageData(im, 0, 0); x.drawImage(bits, 0, 0);
+  x.lineCap = 'round'; for (let i = 0; i < 620; i++) { const a = r() * n, b = r() * n, g = r() * 6.28, l = 4 + r() * r() * 24, h = g + (r() - 0.5) * 2.4, f = new Path2D(), o = 0.04 + r() * r() * 0.12; f.moveTo(a, b); f.quadraticCurveTo(a + Math.cos(g) * l * 0.5, b + Math.sin(g) * l * 0.5, a + Math.cos(g) * l * 0.5 + Math.cos(h) * l * 0.5, b + Math.sin(g) * l * 0.5 + Math.sin(h) * l * 0.5); x.lineWidth = 0.7 + r() * 0.7; const on = () => { x.save(); x.translate(0.7, 0.8); x.strokeStyle = `rgba(34,12,56,${o})`; x.stroke(f); x.restore(); x.strokeStyle = `rgba(255,253,246,${o * 1.25})`; x.stroke(f); }; if (a > 40 && b > 40 && a < n - 40 && b < n - 40) on(); else round(on); }
+  return plain ? t : (grainTile = t);
 }
-export function addGrain(c, w, h) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-atop'; c.fillStyle = c.createPattern(grain(), 'repeat'); c.fillRect(0, 0, w, h); c.restore(); }
+/** The same sheet for anything that was not cut with cut(): s = how coarse it looks, o = how strong. */
+export function addGrain(c, w, h, o = 0.55, s = 1) { c.save(); c.setTransform(s, 0, 0, s, 0, 0); c.globalCompositeOperation = 'source-atop'; c.globalAlpha = o; c.fillStyle = c.createPattern(grain(), 'repeat'); c.fillRect(0, 0, w / s, h / s); c.restore(); }
+/** One lamp, up on the left: warm where it stands, less of it towards the far corner. */
+export function lampLight(c, w, h) {
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); let g = c.createRadialGradient(w * 0.24, h * 0.1, 0, w * 0.24, h * 0.1, w * 0.7); g.addColorStop(0, 'rgba(255,236,196,.3)'); g.addColorStop(1, 'rgba(255,236,196,0)'); c.globalCompositeOperation = 'soft-light'; c.fillStyle = g; c.fillRect(0, 0, w, h);
+  c.globalCompositeOperation = 'multiply'; g = c.createRadialGradient(w * 0.34, h * 0.26, w * 0.28, w * 0.34, h * 0.26, w * 0.95); g.addColorStop(0, 'rgba(120,96,150,0)'); g.addColorStop(1, 'rgba(120,96,150,.5)'); c.fillStyle = g; c.fillRect(0, 0, w, h); c.restore();
+}
+export const sheetTile = () => grain(true); // the one the pages use (art/paper.webp): no clouds, so you never see it repeat
 
 /** Render one layer to its own canvas: origin bottom centre, w by h art units, with a pale cut edge. */
 export function layerCanvas(draw, w, h, scale = 1, edge = true) {
@@ -56,6 +72,7 @@ export function layerCanvas(draw, w, h, scale = 1, edge = true) {
   if (!edge) return a;
   const b = document.createElement('canvas'); b.width = W; b.height = H; const y = b.getContext('2d');
   y.drawImage(a, -1.6 * scale, -2.4 * scale); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#fff6ea'; y.fillRect(0, 0, W, H);
+  y.globalCompositeOperation = 'destination-over'; y.globalAlpha = 0.9; y.filter = 'brightness(.62)'; y.drawImage(a, 0.9 * scale, 1.3 * scale); y.filter = 'none'; y.globalAlpha = 1; // the far edge, in its own colour but unlit
   y.globalCompositeOperation = 'source-over'; y.drawImage(a, 0, 0);
   return b;
 }

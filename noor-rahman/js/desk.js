@@ -60,10 +60,10 @@ export function bitmap(id, col) {
   const [, , draw, cols] = PIECES[id], big = document.createElement('canvas'); big.width = 720 * S; big.height = 760 * S;
   const c = big.getContext('2d', { willReadFrequently: true }); c.setTransform(S, 0, 0, S, 360 * S, 540 * S); draw(c, cols[col % cols.length]); P.addGrain(c, big.width, big.height);
   const d = c.getImageData(0, 0, big.width, big.height).data; let x0 = 1e4, y0 = 1e4, x1 = 0, y1 = 0;
-  for (let y = 0; y < big.height; y += 3) for (let x = 0; x < big.width; x += 3) if (d[(y * big.width + x) * 4 + 3] > 150) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-  x0 = Math.max(0, x0 - 18); y0 = Math.max(0, y0 - 18); x1 = Math.min(big.width, x1 + 22); y1 = Math.min(big.height, y1 + 24);
+  for (let y = 0; y < big.height; y += 3) for (let x = 0; x < big.width; x += 3) if (d[(y * big.width + x) * 4 + 3] > 170) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  x0 = Math.max(0, x0 - 18); y0 = Math.max(0, y0 - 18); x1 = Math.min(big.width, x1 + 30); y1 = Math.min(big.height, y1 + 34);
   const cv = document.createElement('canvas'); cv.width = x1 - x0; cv.height = y1 - y0; cv.getContext('2d').drawImage(big, -x0, -y0);
-  const solid = (px, py) => { const x = Math.round(px * S + cv.width / 2 + x0), y = Math.round(py * S + cv.height / 2 + y0); return x >= 0 && y >= 0 && x < big.width && y < big.height && alpha[y * big.width + x] > 90; };
+  const solid = (px, py) => { const x = Math.round(px * S + cv.width / 2 + x0), y = Math.round(py * S + cv.height / 2 + y0); return x >= 0 && y >= 0 && x < big.width && y < big.height && alpha[y * big.width + x] > 170; };
   const alpha = new Uint8Array(big.width * big.height); for (let i = 0; i < alpha.length; i++) alpha[i] = d[i * 4 + 3];
   const out = { cv, w: cv.width / S, h: cv.height / S, solid }; cache.set(key, out); return out;
 }
@@ -113,7 +113,7 @@ export class Desk {
     const m = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, -12], ArrowDown: [0, 12] }[e.key];
     if (m && this.sel >= 0) { e.preventDefault(); this.edit((i) => { i.x = clamp(i.x + m[0], 0, W); i.y = clamp(i.y + m[1], 0, H); }); } else if ((e.key === 'Delete' || e.key === 'Backspace') && this.sel >= 0) { e.preventDefault(); this.remove(); } else if (e.key === 'Escape') this.select(-1); else if ((e.key === '+' || e.key === '=') && this.sel >= 0) this.edit((i) => (i.s = clamp(i.s * 1.08, 0.35, 3))); else if (e.key === '-' && this.sel >= 0) this.edit((i) => (i.s = clamp(i.s / 1.08, 0.35, 3)));
   }
-  backdrop(w, h) { const b = document.createElement('canvas'); b.width = w; b.height = h; const c = b.getContext('2d'), k = w / W, s = SKIES[this.sky]; c.setTransform(k, 0, 0, k, 0, 0); c.fillStyle = s[1]; c.fillRect(0, 0, W, H); s[3](c); floor(c, s[4], s[2]); P.addGrain(c, w, h); return b; }
+  backdrop(w, h) { const b = document.createElement('canvas'); b.width = w; b.height = h; const c = b.getContext('2d'), k = w / W, s = SKIES[this.sky]; c.setTransform(k, 0, 0, k, 0, 0); c.fillStyle = s[1]; c.fillRect(0, 0, W, H); s[3](c); floor(c, s[4], s[2]); P.addGrain(c, w, h); P.lampLight(c, w, h); return b; }
   paint(c, w, h, plain) {
     const k = w / W; c.setTransform(1, 0, 0, 1, 0, 0); if (!plain) { if (!this.back) this.back = this.backdrop(w, h); c.drawImage(this.back, 0, 0); } else c.drawImage(this.backdrop(w, h), 0, 0);
     this.items.forEach((it, i) => { const b = bitmap(it.t, it.c), on = !plain && i === this.sel, l = on ? this.lift : 0, s = it.s * (1 + l * 0.05); c.save(); c.setTransform(k, 0, 0, k, 0, 0); c.translate(it.x, it.y - l * 10); c.rotate(it.r + (on ? this.swing || 0 : 0)); c.scale(s * it.f, s); c.shadowColor = 'rgba(20,10,60,.4)'; c.shadowBlur = (9 + l * 26) * k; c.shadowOffsetX = (3 + l * 10) * k; c.shadowOffsetY = (6 + l * 26) * k; c.imageSmoothingQuality = 'high'; c.drawImage(b.cv, -b.w / 2, -b.h / 2, b.w, b.h); c.restore(); });

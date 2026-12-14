@@ -41,7 +41,8 @@ export function edgePath(kind, w = 1600, h = 60) {
 }
 for (const n of ['pagereveal', 'pageswap']) addEventListener(n, (e) => { const v = e.viewTransition; if (!v) return; v.ready.catch(() => {}); v.finished.catch(() => {}); const a = n === 'pageswap' ? e.activation : window.navigation?.activation; if (a?.navigationType === 'traverse' && a.entry?.index < a.from?.index) v.types?.add('back'); });
 document.addEventListener('click', (e) => { const c = e.target.closest?.('a.card'); if (c) $('.pic', c).style.viewTransitionName = `art-${new URL(c.href).searchParams.get('id')}`; });
-$$('.edge').forEach((e) => { const k = e.dataset.edge; e.setAttribute('aria-hidden', 'true'); e.innerHTML = `<svg viewBox="0 0 1600 62" preserveAspectRatio="none"><path d="${edgePath(k)}"/></svg>`; });
+document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><pattern id="pulp" width="420" height="420" patternUnits="userSpaceOnUse"><image href="art/paper.webp" width="420" height="420"/></pattern><linearGradient id="lamp"><stop stop-color="#fffaeb" stop-opacity=".15"/><stop offset=".46" stop-color="#fffaeb" stop-opacity="0"/><stop offset=".461" stop-color="#300e4a" stop-opacity="0"/><stop offset="1" stop-color="#300e4a" stop-opacity=".12"/></linearGradient></svg>');
+$$('.edge').forEach((e) => { const k = e.dataset.edge; e.setAttribute('aria-hidden', 'true'); e.innerHTML = `<svg viewBox="0 0 1600 62" preserveAspectRatio="none">${`<path d="${edgePath(k)}"/>`.repeat(3)}</svg>`; });
 
 /* ---------- things unfold when they arrive ---------- */
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.18, rootMargin: '0px 0px -6% 0px' });
