@@ -6,6 +6,7 @@ Made by [Sifat Ahmed](https://sifat.codes). Browse every demo with previews at *
 
 | Site | What it is | Live |
 |---|---|---|
+| [Odalys Ferrand](odalys-ferrand) | Graphic and packaging designer: a table of packages you pick up, throw, stack and open, and a box you fold | [odalys-ferrand.sifat.codes](https://odalys-ferrand.sifat.codes/) |
 | [Sifat Ahmed](sifat-ahmed) | My own portfolio: a 3D studio with the products I have built, one slide each | [sifat-ahmed.sifat.codes](https://sifat-ahmed.sifat.codes/) |
 | [Nova Hale](nova-hale) | Creative developer: a field of light that takes a new form for every project | [nova-hale.sifat.codes](https://nova-hale.sifat.codes/) |
 | [Kenzo Arai](kenzo-arai) | Street photographer: a rainy Osaka night you scroll through, photos hung as lightboxes | [kenzo-arai.sifat.codes](https://kenzo-arai.sifat.codes/) |
