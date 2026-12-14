@@ -2,6 +2,7 @@
 // Scroll pulls the strip; the camera moves into the frame in the light until it fills the screen.
 import * as THREE from '../vendor/three.min.js';
 import { clamp, lerp, smooth, easeIO, REDUCE, FINE } from './core.js';
+import { room, gateMaps, enamel, wear, wash, screw } from './metal.js';
 
 const FW = 1.6, FH = 1.2, PITCH = 1.32, SW = 2.16;      // frame width, height, frame pitch, film width
 const HOP = 6;                                           // frames pulled between two films (one full loop of five, plus one)
@@ -34,7 +35,7 @@ function stripGeometry() {
 }
 
 const FILM_GLSL = `
-uniform sampler2D f0,f1,f2,f3,f4,edge; uniform float off,lamp,full,tm,focus; uniform vec2 ar;
+uniform sampler2D f0,f1,f2,f3,f4,edge,worn; float rub,dust; uniform float off,lamp,full,tm,focus; uniform vec2 ar;
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 vec3 pick(float i, vec2 u, vec2 dx, vec2 dy){
   if(i<.5) return textureGrad(f0,u,dx,dy).rgb; if(i<1.5) return textureGrad(f1,u,dx,dy).rgb;
@@ -60,9 +61,10 @@ export class Projector {
     this.sky = new THREE.HemisphereLight(0xffffff, 0xffc7b0, 1.35);
     this.scene.add(this.sun, this.sky);
 
+    const env = room(r);
     // Wall, painted lettering and a free-standing slab, like a courtyard in full sun
     const plaster = this.plaster();
-    this.wallMat = new THREE.MeshStandardMaterial({ color: 0xe0217e, roughness: 1, bumpMap: plaster, bumpScale: 1.1 });
+    this.wallMat = new THREE.MeshStandardMaterial({ color: 0xe0217e, roughness: 1, map: wash(), bumpMap: plaster, bumpScale: 1.35 });
     this.wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 24), this.wallMat);
     this.wall.position.z = -1.7; this.wall.receiveShadow = true; this.scene.add(this.wall);
     this.textCanvas = document.createElement('canvas'); this.textCanvas.width = 2048; this.textCanvas.height = 1280;
@@ -75,10 +77,10 @@ export class Projector {
     this.slab.position.set(4.6, 0, -.6); this.slab.castShadow = this.slab.receiveShadow = true; this.scene.add(this.slab);
 
     // Film strip
-    this.u = { off: { value: 0 }, lamp: { value: 1 }, full: { value: 0 }, tm: { value: 0 }, focus: { value: 0 }, edge: { value: this.edgeTexture() }, ar: { value: new THREE.Vector2(1, 1) } };
+    this.u = { off: { value: 0 }, lamp: { value: 1 }, full: { value: 0 }, tm: { value: 0 }, focus: { value: 0 }, edge: { value: this.edgeTexture() }, worn: { value: wear() }, ar: { value: new THREE.Vector2(1, 1) } };
     const blank = new THREE.DataTexture(new Uint8Array([60, 40, 50, 255]), 1, 1); blank.needsUpdate = true;
     for (let i = 0; i < 5; i++) this.u['f' + i] = { value: blank };
-    this.filmMat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .32, metalness: 0 });
+    this.filmMat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .24, metalness: 0, envMap: env, envMapIntensity: .8 });
     this.filmMat.defines = { USE_UV: '' };
     const inject = sh => { Object.assign(sh.uniforms, this.u); sh.fragmentShader = sh.fragmentShader.replace('void main() {', FILM_GLSL + 'void main() {'); };
     this.filmMat.onBeforeCompile = sh => {
@@ -102,9 +104,12 @@ export class Projector {
           float g=(hash(q*431.+fract(tm*13.))-.5)*.075*full;
           vec3 lit=mix(vec3(.012,.008,.012),img+g*(.35+img),fr);
           lit*=1.+.018*sin(tm*31.)*full;
+          vec4 wr=texture2D(worn,vec2(q.x/2.16+.5,fy*.5)); rub=wr.r; dust=wr.g;
+          film=mix(film,film*1.25+vec3(.12,.1,.09),rub*.6); film=mix(film,vec3(.86,.8,.76),dust*.5);
+          lit=mix(lit,vec3(1.,.97,.92)*max(.35,dot(lit,vec3(.4))*1.6),rub*.16*(1.-.6*full)); lit*=1.-dust*.5*(1.-.55*full);
           diffuseColor.rgb=film*(1.-gate);`)
         .replace('#include <emissivemap_fragment>', `totalEmissiveRadiance+=lit*gate+film*.04*(1.-gate);`)
-        .replace('#include <roughnessmap_fragment>', `float roughnessFactor=mix(roughness,1.,gate);`)
+        .replace('#include <roughnessmap_fragment>', `float roughnessFactor=mix(clamp(roughness+rub*.35+dust*.5,0.,1.),1.,gate);`)
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n reflectedLight.directSpecular*=1.-gate; reflectedLight.indirectSpecular*=1.-gate;`);
     };
     this.film = new THREE.Mesh(stripGeometry(), this.filmMat); this.film.castShadow = true; this.film.receiveShadow = false;
@@ -115,25 +120,28 @@ export class Projector {
     this.scene.add(this.film);
 
     // Gate plate and sprockets
-    this.metal = new THREE.MeshStandardMaterial({ color: 0x1b0d1a, roughness: .45, metalness: .1 });
+    this.metal = new THREE.MeshStandardMaterial({ color: 0xffffff, ...gateMaps(), roughness: .72, metalness: .82, envMap: env, envMapIntensity: 1.15 }); const steel = new THREE.MeshStandardMaterial({ color: 0xc9c6c2, roughness: .3, metalness: 1, envMap: env }), slot = new THREE.MeshStandardMaterial({ color: 0x0d090c, roughness: .9 });
     const plate = new THREE.Shape(); const pw = 1.32, ph = .98, R = .16;
     plate.moveTo(-pw + R, -ph); plate.lineTo(pw - R, -ph); plate.quadraticCurveTo(pw, -ph, pw, -ph + R); plate.lineTo(pw, ph - R); plate.quadraticCurveTo(pw, ph, pw - R, ph); plate.lineTo(-pw + R, ph); plate.quadraticCurveTo(-pw, ph, -pw, ph - R); plate.lineTo(-pw, -ph + R); plate.quadraticCurveTo(-pw, -ph, -pw + R, -ph);
     const win = new THREE.Path(); win.moveTo(-.84, -.64); win.lineTo(-.84, .64); win.lineTo(.84, .64); win.lineTo(.84, -.64); win.closePath(); plate.holes.push(win);
     this.plate = new THREE.Mesh(new THREE.ExtrudeGeometry(plate, { depth: .07, bevelEnabled: true, bevelSize: .015, bevelThickness: .015, bevelSegments: 2 }), this.metal);
-    this.plate.position.z = .03; this.plate.castShadow = true; this.scene.add(this.plate);
+    this.plate.position.z = .03; this.plate.castShadow = this.plate.receiveShadow = true; this.scene.add(this.plate);
+    // four screws, and a polished frame where the film rides
+    [[-1.17, .83, .5], [1.17, .83, 2.1], [-1.17, -.83, 1.2], [1.17, -.83, -.3]].forEach(([x, y, a]) => { const s = screw(steel, slot, a); s.position.set(x, y, .118); s.traverse(o => { o.castShadow = o.receiveShadow = true; }); this.scene.add(s); });
+    { const ring = new THREE.Shape(), b = (p, w, h) => { p.moveTo(-w, -h); p.lineTo(w, -h); p.lineTo(w, h); p.lineTo(-w, h); p.closePath(); return p; }; b(ring, .872, .672); ring.holes.push(b(new THREE.Path(), .828, .628)); const f = new THREE.Mesh(new THREE.ExtrudeGeometry(ring, { depth: .012, bevelSize: .006, bevelThickness: .007, bevelSegments: 2 }), steel); f.position.z = .112; f.castShadow = f.receiveShadow = true; this.scene.add(f); }
     this.rollers = [];
-    this.rollMat = new THREE.MeshStandardMaterial({ color: 0xfff3f6, roughness: .5 });
+    this.rollMat = enamel({ color: 0xfff3f6, roughness: .62, clearcoat: .35, clearcoatRoughness: .35, envMap: env, envMapIntensity: .7 }, 2, 1);
     for (const s of [1, -1]) {
       const g = new THREE.Group();
-      const drum = new THREE.CylinderGeometry(.36, .36, 2.5, 40); drum.rotateZ(Math.PI / 2);
-      const cap = new THREE.CylinderGeometry(.47, .47, .1, 40); cap.rotateZ(Math.PI / 2);
+      const drum = new THREE.CylinderGeometry(.36, .36, 2.5, 48); drum.rotateZ(Math.PI / 2);
+      const cap = new THREE.LatheGeometry([[.1, .035], [.3, .035], [.33, .05], [.44, .05], [.465, .035], [.47, .015], [.47, -.03], [.45, -.05], [.1, -.05]].reverse().map(p => new THREE.Vector2(...p)), 48); cap.rotateZ(Math.PI / 2); const axle = new THREE.CylinderGeometry(.12, .13, .16, 24); axle.rotateZ(Math.PI / 2);
       const bolt = new THREE.BoxGeometry(.04, .5, .09);
       g.add(new THREE.Mesh(drum, this.rollMat));
       for (const x of [-1.28, 1.28]) {
-        const c = new THREE.Mesh(cap, this.rollMat); c.position.x = x; g.add(c);
-        const b = new THREE.Mesh(bolt, this.metal); b.position.x = x + Math.sign(x) * .06; g.add(b);
+        const c = new THREE.Mesh(cap, this.rollMat); c.position.x = x; if (x > 0) c.rotation.y = Math.PI; c.rotation.y += Math.PI; g.add(c); const ax = new THREE.Mesh(axle, steel); ax.position.x = x; g.add(ax);
+        const b = new THREE.Mesh(bolt, slot); b.position.x = x + Math.sign(x) * .06; g.add(b);
       }
-      const teeth = new THREE.InstancedMesh(new THREE.BoxGeometry(.07, .1, .08), this.metal, 24), m = new THREE.Matrix4(), e = new THREE.Euler();
+      const teeth = new THREE.InstancedMesh(new THREE.CylinderGeometry(.018, .046, .12, 4, 1).rotateY(Math.PI / 4), steel, 24), m = new THREE.Matrix4(), e = new THREE.Euler();
       for (let k = 0; k < 24; k++) { const a = (k % 12) / 12 * Math.PI * 2; e.set(a, 0, 0); m.makeRotationFromEuler(e); m.setPosition(k < 12 ? -.955 : .955, Math.cos(a) * .39, Math.sin(a) * .39); teeth.setMatrixAt(k, m); }
       g.add(teeth);
       g.traverse(o => { o.castShadow = true; o.receiveShadow = true; });
