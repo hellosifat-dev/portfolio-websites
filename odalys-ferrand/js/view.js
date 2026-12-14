@@ -1,12 +1,13 @@
 // One object in the air: turn it by hand, open it, put a pencil next to it.
 import * as THREE from '../vendor/three.min.js';
 import { reduced, clamp } from './core.js';
+import { studio, light } from './surface.js';
 
 export class View {
   constructor(el, { yaw = -0.5, pitch = 0.24, fill = 0.78 } = {}) {
-    const r = (this.r = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' })); this.el = el; this.fill = fill; this.cv = r.domElement; this.cv.className = 'view3d'; el.prepend(this.cv); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
-    const s = (this.scene = new THREE.Scene()), sun = new THREE.DirectionalLight('#fff4e2', 2); s.add(new THREE.HemisphereLight('#ffffff', '#a893cf', 1.5)); sun.position.set(-4, 6, 9); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, far: 30 }); sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.02; s.add(sun);
-    const pm = new THREE.PMREMGenerator(r); this.env = pm.fromScene(new THREE.RoomEnvironment(), 0.03).texture; pm.dispose(); this.cam = new THREE.PerspectiveCamera(24, 1, 0.5, 200); this.tilt = new THREE.Group(); this.turn = new THREE.Group(); this.stand = new THREE.Group(); this.stand.rotation.x = Math.PI / 2; this.mid = new THREE.Group(); s.add(this.tilt); this.tilt.add(this.turn); this.turn.add(this.stand); this.stand.add(this.mid);
+    const r = (this.r = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' })); this.el = el; this.fill = fill; this.cv = r.domElement; this.cv.className = 'view3d'; el.prepend(this.cv); r.shadowMap.enabled = true;
+    const s = (this.scene = new THREE.Scene()), sun = new THREE.DirectionalLight('#fff1dc', 2.3); s.add(new THREE.HemisphereLight('#ffffff', '#b9a9d6', 1)); sun.position.set(-4, 6, 9); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, far: 30 }); sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.03; sun.shadow.radius = 0.45; s.add(sun);
+    this.env = studio(r); light(s, r, this.env); this.cam = new THREE.PerspectiveCamera(24, 1, 0.5, 200); this.tilt = new THREE.Group(); this.turn = new THREE.Group(); this.stand = new THREE.Group(); this.stand.rotation.x = Math.PI / 2; this.mid = new THREE.Group(); s.add(this.tilt); this.tilt.add(this.turn); this.turn.add(this.stand); this.stand.add(this.mid);
     Object.assign(this, { yaw, pitch, y0: yaw, p0: pitch, vy: 0, t: 0, to: 0, size: [2, 2], want: [2, 2], c: new THREE.Vector3(), cw: new THREE.Vector3(), down: null, ticks: new Set(), seen: true, raf: 0, last: 0, time: 0, ratio: Math.min(devicePixelRatio, innerWidth < 760 ? 1.5 : 1.75), slow: 0, frames: 0 }); this.frame = this.frame.bind(this);
     new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; this.wake(); }).observe(el); new ResizeObserver(() => this.fit()).observe(el); document.addEventListener('visibilitychange', () => this.wake());
     el.addEventListener('pointerdown', (e) => { if (e.target.closest('a,button,input,label')) return; this.down = { x: e.clientX, y: e.clientY, yaw: this.yaw, pitch: this.pitch, m: 0 }; el.setPointerCapture(e.pointerId); el.classList.add('turning'); });

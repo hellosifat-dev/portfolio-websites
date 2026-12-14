@@ -19,7 +19,7 @@ Portfolio of a fictional graphic and packaging designer in Marseille. The home p
 
 ## How it is made
 
-Plain HTML, CSS and JavaScript modules, no build step. The objects, their movement and all the artwork were drawn in code for this site. `js/table.js` is a small physics table on top of three.js, `js/things.js` holds the objects, `js/carton.js` folds a net and writes the cutting line.
+Plain HTML, CSS and JavaScript modules, no build step. The objects, their movement and all the artwork were drawn in code for this site. `js/table.js` is a small physics table on top of three.js, `js/things.js` holds the objects, `js/surface.js` makes the card, tin, foil, glass and wood they are made of and the light they stand in, `js/carton.js` folds a net and writes the cutting line.
 
 Open `index.html` through any static server, for example `npx serve`.
 
