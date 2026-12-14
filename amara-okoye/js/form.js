@@ -1,5 +1,5 @@
 // The dress form: a body made from measurements, a cut bodice, sleeves, and skirts that are real simulated cloth.
-import { THREE, Cloth, clothMaterial, freeMaterial, studio, makeRenderer, tex } from './cloth.js';
+import { THREE, Cloth, clothMaterial, freeMaterial, studio, makeRenderer, tex, SMALL, ticks, cost } from './cloth.js';
 import { fabric, paint, REPEAT } from './fabrics.js';
 import { BASE, LENGTHS } from './names.js';
 import { clamp, lerp, smooth, REDUCE } from './core.js';
@@ -57,7 +57,7 @@ export class Form {
     this.canvas = canvas; const r = this.r = makeRenderer(canvas, { preserve }); this.zoom = zoom;
     const s = this.scene = new THREE.Scene(); s.environment = studio(r); s.environmentIntensity = .62;
     this.cam = new THREE.PerspectiveCamera(22, 1, .1, 60);
-    const sun = this.sun = new THREE.DirectionalLight('#fff3e0', 2.45); sun.position.set(-2.9, 7.6, 5); sun.target.position.set(0, 1.9, 0); sun.castShadow = true; sun.shadow.mapSize.set(shadow, shadow); sun.shadow.bias = -.0005; sun.shadow.normalBias = .02; sun.shadow.radius = 5;
+    const sun = this.sun = new THREE.DirectionalLight('#fff3e0', 2.45); sun.position.set(-2.9, 7.6, 5); sun.target.position.set(0, 1.9, 0); sun.castShadow = true; sun.shadow.mapSize.setScalar(SMALL ? 1024 : shadow); sun.shadow.bias = -.0005; sun.shadow.normalBias = .02; sun.shadow.radius = 5;
     Object.assign(sun.shadow.camera, { left: -3.6, right: 3.6, top: 3.4, bottom: -3.2, near: 1, far: 20 }); s.add(sun, sun.target);
     const rim = new THREE.DirectionalLight('#dfe6ff', .9); rim.position.set(4, 4, -4); s.add(rim);
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: .26 })); floor.rotation.x = -PI / 2; floor.receiveShadow = true; s.add(floor);
@@ -96,6 +96,7 @@ export class Form {
   plain(id, c, tone = 3) { return new THREE.MeshStandardMaterial({ color: fabric(id).colours[c][tone], roughness: .8, side: THREE.DoubleSide }); }
 
   /** spec: { top, neck, sleeve, skirt, length, fabric, colour, second, secondColour, sash } */
+  settle(n) { const was = this.breeze; this.breeze = .15; for (let i = 0; i < n; i++) this.step(1 / 60); this.breeze = was; for (const c of this.cloths) c.cloth.sync(); }
   wear(g, m = this.measures, settle = 50) {
     this.spec = g; this.measures = m; this.clear(); const B = this.B = new Body(m), k = B.k;
     this.fix(this.surface(72 * k, 153 * k, 96, 90, 0), this.linen); this.cap.position.y = 154 * k * U; this.knob.position.y = 157 * k * U;
@@ -106,7 +107,7 @@ export class Form {
       this.skirt(g); if (g.sash !== undefined) this.sash(g);
       if (g.top === 'cape') this.cape(f2, c2, {});
     }
-    const was = this.breeze; this.breeze = .15; for (let i = 0; i < settle; i++) this.step(1 / 60); this.breeze = was; for (const c of this.cloths) c.cloth.sync();
+    this.settle(settle);
   }
   bodice(g) {
     const B = this.B, k = B.k, y0 = (g.skirt === 'full' || g.skirt === 'aline' ? 104 : 103) * k, y1 = 150 * k, geo = this.surface(y0, y1, 128, 110, .75), W = 1024, H = 512, cut = cutter(g, B);
@@ -140,14 +141,15 @@ export class Form {
     for (let i = 0; i < P.count; i++) { const v = (i / 97 | 0) / 14, s = 1 + .022 * Math.abs(Math.sin(v * PI * 3 + Math.sin((i % 97) / 96 * PI * 4) * .7)); P.setX(i, P.getX(i) * s * 1.01); P.setZ(i, P.getZ(i) * s); } geo.computeVertexNormals(); this.fix(geo, m);
   }
   addCloth(cloth, id, c, rep, lining) {
-    const d = PHYS[id]; cloth.drag = d[0]; cloth.bend = d[1]; cloth.lift = d[2] * .8; cloth.iter = 7;
+    const d = PHYS[id]; cloth.drag = d[0]; cloth.bend = d[1]; cloth.lift = d[2] * .8; cloth.iter = SMALL ? 5 : 6; cloth.memory = .008 + .022 * fabric(id).stiff;
     const mesh = new THREE.Mesh(cloth.geo, clothMaterial(id, c, { rep })); mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; this.scene.add(mesh);
     let inner = null; if (lining) { const m = this.plain(id, c, fabric(id).sheer ? 2 : 1); m.color.multiplyScalar(.82); m.polygonOffset = true; m.polygonOffsetFactor = 2; m.polygonOffsetUnits = 2; inner = new THREE.Mesh(cloth.geo, m); inner.frustumCulled = false; inner.receiveShadow = true; this.scene.add(inner); }
     const o = { cloth, mesh, inner, local: cloth.home.slice() };
-    { const cs = Math.cos(this.yaw), sn = Math.sin(this.yaw), p = cloth.p; for (let i = 0; i < p.length; i += 3) { const x = p[i], z = p[i + 2]; p[i] = x * cs + z * sn; p[i + 2] = -x * sn + z * cs; } cloth.q.set(p); cloth.normals(); } // start facing the way the form is turned this.cloths.push(o); cloth.wind = this.wind(); cloth.collide = this.collider(cloth.skin || 1, cloth.flare); return o;
+    { const cs = Math.cos(this.yaw), sn = Math.sin(this.yaw), p = cloth.p; for (let i = 0; i < p.length; i += 3) { const x = p[i], z = p[i + 2]; p[i] = x * cs + z * sn; p[i + 2] = -x * sn + z * cs; } cloth.q.set(p); cloth.normals(); } // start facing the way the form is turned
+    this.cloths.push(o); cloth.wind = this.wind(); cloth.collide = this.collider(cloth.skin || 1, cloth.flare); return o;
   }
   skirt(g) {
-    const B = this.B, k = B.k, m = this.measures, top = 104.5 * k, hem = LENGTHS[g.length][1] * k, len = top - hem, T = g.skirt, nu = 120, nv = g.length === 'knee' ? 34 : 46, st = fabric(g.fabric).stiff;
+    const B = this.B, k = B.k, m = this.measures, top = 104.5 * k, hem = LENGTHS[g.length][1] * k, len = top - hem, T = g.skirt, fine = this.fine || (SMALL ? .55 : .84), nu = Math.round(60 * fine) * 2, nv = Math.round((g.length === 'knee' ? 34 : 46) * fine), st = fabric(g.fabric).stiff;
     const hipV = (top - B.hipY) / len, hip = m.hip + 7, w0 = m.waist + 6, kneeV = (top - 52 * k) / len;
     const circ = v => T === 'full' ? lerp(w0 * 2.2, w0 * 2.4 + len * 2.1, v) : T === 'aline' ? (v < hipV ? lerp(w0, hip + 6, Math.sin(v / hipV * PI / 2)) : lerp(hip + 6, hip + len * 1.15, (v - hipV) / (1 - hipV))) : T === 'column' ? (v < hipV ? lerp(w0, hip, Math.sin(v / hipV * PI / 2)) : lerp(hip, hip * 1.06, (v - hipV) / (1 - hipV))) : v < hipV ? lerp(w0, hip, Math.sin(v / hipV * PI / 2)) : v < kneeV ? lerp(hip, hip * .84, smooth(hipV, kneeV, v)) : lerp(hip * .84, hip * 2.35, Math.pow((v - kneeV) / Math.max(.12, 1 - kneeV), 1.1));
     const o = [0, 0, 0], gathers = T === 'full' ? 20 : 0;
@@ -160,11 +162,11 @@ export class Form {
     const dv = len * U * 1.012 / (nv - 1); cloth.hang(i => i < nu ? -1 : i % nu, i => (i / nu | 0) * dv * 1.01);
     cloth.skin = fabric(g.fabric).stiff > .7 ? 1.3 : .9;
     const soft = .55 + st * .6; // net underskirts, cut to suit the fabric
-    cloth.flare = y => T === 'full' ? 25 * soft * Math.pow(clamp((top - y) / (102 * k)), .75) : T === 'aline' ? 13 * soft * clamp((86 * k - y) / (86 * k)) : T === 'trumpet' ? 17 * soft * Math.pow(clamp((50 * k - y) / (48 * k)), 1.2) : 0;
+    cloth.flare = y => T === 'full' ? 34 * soft * Math.pow(clamp((top - y) / (102 * k)), .75) : T === 'aline' ? 17 * soft * clamp((86 * k - y) / (86 * k)) : T === 'trumpet' ? 21 * soft * Math.pow(clamp((50 * k - y) / (48 * k)), 1.2) : 0;
     this.addCloth(cloth, g.fabric, g.colour, [Math.max(1, Math.round((circ(.4)) / REPEAT * 1)), len / REPEAT], fabric(g.fabric).holes || fabric(g.fabric).sheer);
   }
   cape(id, c, { boubou }) {
-    const B = this.B, k = B.k, nu = 132, nv = boubou ? 64 : 34, y0 = 141 * k, r0 = 9, len = boubou ? 142 * k : 58 * k, full = boubou ? .62 : .72, o = [0, 0, 0];
+    const B = this.B, k = B.k, fine = this.fine || (SMALL ? .55 : .84), nu = Math.round(66 * fine) * 2, nv = Math.round((boubou ? 64 : 34) * fine), y0 = 141 * k, r0 = 9, len = boubou ? 142 * k : 58 * k, full = boubou ? .62 : .72, o = [0, 0, 0];
     const cloth = new Cloth({ nu, nv, w: 1, h: len * U, loop: true, restU: j => 2 * PI * (r0 + j / (nv - 1) * len * full) * U / nu, place: (u, v, p) => {
       const th = -PI + u * 2 * PI, s = v * len, y = s < 14 ? y0 - s * .42 : y0 - 5.9 - (s - 14) * .985, [a, b] = B.ring(Math.max(y, 84 * k)); B.at(th, Math.max(y, 84 * k), 1.6 + s * .13, o);
       const fan = 1 + .1 * v * Math.cos(th * 8); p[0] = o[0] * fan * U * (s < 14 ? 1 : 1); p[1] = Math.max(y, .4) * U; p[2] = o[2] * fan * U;
@@ -174,7 +176,7 @@ export class Form {
     this.addCloth(cloth, id, c, [4, len / REPEAT], fabric(id).holes);
     const m = this.plain(id, c, 3), geo = this.surface(139.6 * k, 143 * k, 96, 8, 1.4); this.fix(geo, m);
   }
-  wind() { return (x, y, z, t, f) => { const g = this.breeze, a = Math.sin(x * 1.1 - t * 1.4 + y) + .5 * Math.sin(z * 1.9 + t * 2.1); f[0] = (.9 + a * .7) * g; f[1] = 0; f[2] = (a * .8 - .2) * g; }; }
+  wind() { return (x, y, z, t, f) => { const g = this.breeze, a = Math.sin(x * 1.1 - t * 1.4 + y) + .5 * Math.sin(z * 1.9 + t * 2.1); f[0] = (.9 + a * .7) * g + (this.push || 0); f[1] = 0; f[2] = (a * .8 - .2) * g; }; }
   collider(off, flare = () => 0) {
     const B = this.B, top = 141 * B.k, o = [0, 0, 0], n = 160, tab = new Float32Array(n * 2); for (let i = 0; i < n; i++) { const r = B.ring(i); const e = flare(i); tab[i * 2] = r[0] + e; tab[i * 2 + 1] = r[1] + e; }
     return (p, q, free, N) => {
@@ -195,10 +197,13 @@ export class Form {
   step(dt) {
     if (this.auto) this.aim += dt * .32; const v = clamp((this.aim - this.yaw) * 7, -7, 7); this.yaw += v * dt; this.spin = v;
     const cs = Math.cos(this.yaw), sn = Math.sin(this.yaw);
-    for (const { cloth, local } of this.cloths) { for (let i = 0; i < cloth.nu; i++) { const k = i * 3, x = local[k], z = local[k + 2]; cloth.p[k] = x * cs + z * sn; cloth.p[k + 2] = -x * sn + z * cs; } cloth.normals(); cloth.step(dt); }
+    for (const { cloth, local } of this.cloths) { for (let i = 0; i < cloth.nu; i++) { const k = i * 3, x = local[k], z = local[k + 2]; cloth.p[k] = x * cs + z * sn; cloth.p[k + 2] = -x * sn + z * cs; }
+      // the cut remembers its shape: gathers come back after a swing instead of collapsing into one fold
+      const m = cloth.memory || 0, p = cloth.p, n = cloth.n * 3; if (m) for (let k = cloth.nu * 3; k < n; k += 3) { const x = local[k], z = local[k + 2]; p[k] += (x * cs + z * sn - p[k]) * m; p[k + 1] += (local[k + 1] - p[k + 1]) * m * .5; p[k + 2] += (-x * sn + z * cs - p[k + 2]) * m; }
+      cloth.normals(); cloth.step(dt); }
   }
   render(dt) {
-    this.acc = Math.min((this.acc || 0) + dt, .05); let did = false; while (this.acc >= 1 / 60) { this.acc -= 1 / 60; this.step(1 / 60); did = true; }
+    let n = ticks(this, dt); const did = n > 0, k = n, t0 = performance.now(); while (n--) this.step(1 / 60); if (did) cost(this, (performance.now() - t0) / k);
     if (did) for (const c of this.cloths) c.cloth.sync();
     this.body.rotation.y = this.yaw; this.time += dt;
     for (const m of this.fixed) if (m.userData.sway) m.rotation.z = Math.sin(this.time * 1.1 + m.userData.sway) * .002 * this.breeze;

@@ -49,13 +49,13 @@
       <a href="fitting.html">Book a fitting</a>
   </nav></div>
 <main id="main">
-<section class="wrap lost-in"><h1 class="huge">This one is not on the rail.</h1><p class="lead">The page was moved, or it went home with somebody.</p><div class="row"><a class="btn" href="./">Back to the line</a><a class="btn btn-line" href="collections.html">See the collections</a></div></section>
+<canvas class="gl lost-gl" aria-hidden="true"></canvas><section class="wrap lost-in"><h1 class="huge">This one is not on the rail.</h1><p class="lead">The page was moved, or it went home with somebody.</p><div class="row"><a class="btn" href="./">Back to the line</a><a class="btn btn-line" href="collections.html">See the collections</a></div></section>
 </main>
 <footer class="foot">
-  <canvas class="foot-cloth" width="1600" height="150" data-strip="asooke" aria-hidden="true"></canvas>
+  <div class="end"><canvas class="gl end-gl" aria-hidden="true"></canvas>
+    <form class="end-name"><label for="cloth-name">Whose is this? Write a name and it goes on the cloth.</label><input id="cloth-name" name="name" maxlength="14" autocomplete="given-name" placeholder="Your name"><a class="btn" href="fitting.html">Book a fitting</a></form></div>
   <div class="foot-in">
     <p class="foot-say">Bring a photograph, a cloth from your grandmother, or only a date.</p>
-    <a class="btn btn-light" href="fitting.html">Book a fitting</a>
     <div class="foot-cols">
       <p>14 Raymond Njoku Street<br>Ikoyi, Lagos</p>
       <p>Tuesday to Saturday<br>10:00 to 18:00</p>
@@ -65,6 +65,6 @@
     <div class="foot-end"><p>© 2026 Amara Okoye</p><p>Website by <a href="https://sifat.codes/">Sifat Ahmed</a></p></div>
   </div>
 </footer>
-<script type="module" src="js/strip.js"></script>
+<script type="module" src="js/lost.js"></script>
 </body>
 </html>

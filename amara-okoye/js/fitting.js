@@ -1,7 +1,7 @@
 // Booking: place, day, time, then a ticket that fills in as you choose.
 import { $, $$, esc, store, wireForm, params } from './core.js';
 import { CITIES, describe, estimate, money } from './data.js';
-import './strip.js';
+import './end.js';
 
 const st = { city: CITIES.find(c => c.id === params.get('city')) || CITIES[0], day: null, slot: null }, design = store.get('design', null);
 let keep = !!design && params.has('design');
@@ -28,6 +28,7 @@ function ticket() {
   const d = keep && design ? `<div><dt>Your design</dt><dd>${esc(describe(design.g))}, about ${money(estimate(design.g, design.m).total)}<br><button type="button" class="link" id="drop">Leave it out</button></dd></div>` : '';
   $('#ticket').innerHTML = `<h2 class="mid">${st.day ? esc(long(st.day)) : 'Your fitting'}</h2><dl><div><dt>Where</dt><dd><b>${st.city.name}</b><br>${esc(st.city.place)}</dd></div><div><dt>Time</dt><dd>${st.slot || 'Not chosen yet'}</dd></div>${d}</dl>${!keep && design ? '<button type="button" class="link" id="add">Add the design I made</button>' : ''}`;
 }
+if ($('#name') && !$('#name').value) $('#name').value = store.get('name', '');
 const all = () => { cal(); slots(); ticket(); };
 
 $('#places').addEventListener('change', e => { st.city = CITIES.find(c => c.id === e.target.value); st.day = st.slot = null; month = first(); all(); });

@@ -2,6 +2,11 @@
 import * as THREE from '../vendor/three.min.js';
 import { fabric, paint } from './fabrics.js';
 
+// How many fixed steps to take now. A slow machine takes one per frame and moves a little slower, so it never falls behind.
+export function ticks(o, dt) { o.acc = Math.min((o.acc || 0) + dt, .05); let n = Math.floor(o.acc * 60 + 1e-6); o.acc -= n / 60; if ((o.ms || 0) > 5) n = Math.min(n, 1); return n; }
+export const cost = (o, ms) => { o.ms = (o.ms || ms) * .9 + ms * .1; };
+export const SMALL = matchMedia('(max-width: 820px), (pointer: coarse)').matches;
+
 export class Cloth {
   /** nu x nv points. place(u, v, out) gives each point's starting position; loop joins the sides into a tube. */
   constructor({ nu, nv, w, h, place, loop = false, restU, restV }) {
@@ -10,9 +15,9 @@ export class Cloth {
     this.home = new Float32Array(n * 3); this.tetherTo = new Int32Array(n).fill(-1); this.tether = new Float32Array(n);
     const o = [0, 0, 0], uv = new Float32Array((nu + (loop ? 1 : 0)) * nv * 2);
     for (let j = 0, k = 0; j < nv; j++) for (let i = 0; i < nu; i++, k += 3) { place(i / (loop ? nu : nu - 1), j / (nv - 1), o); this.p.set(o, k); this.q.set(o, k); this.home.set(o, k); }
-    const A = [], B = [], L = [], K = [], du = w / (loop ? nu : nu - 1), dv = h / (nv - 1), id = (i, j) => j * nu + (loop ? (i + nu) % nu : i);
+    const A = [], B = [], L = [], K = [], late = [], du = w / (loop ? nu : nu - 1), dv = h / (nv - 1), id = (i, j) => j * nu + (loop ? (i + nu) % nu : i);
     const ru = restU || (() => du), rv = restV || (() => dv);
-    const add = (a, b, l, k) => { A.push(a); B.push(b); L.push(l); K.push(k); };
+    const add = (a, b, l, k) => { if (k < 1) { late.push([a, b, l, k]); return; } A.push(a); B.push(b); L.push(l); K.push(k); };
     for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
       const R = loop || i < nu - 1, D = j < nv - 1, x = ru(j), y = rv(j);
       if (D) add(id(i, j), id(i, j + 1), y, 1);
@@ -21,6 +26,7 @@ export class Cloth {
       if (loop || i < nu - 2) add(id(i, j), id(i + 2, j), x * 2, -1);
       if (j < nv - 2) add(id(i, j), id(i, j + 2), y * 2, -1);
     }
+    this.threads = A.length; for (const [a, b, l, k] of late) { A.push(a); B.push(b); L.push(l); K.push(k); }
     this.A = Uint16Array.from(A); this.B = Uint16Array.from(B); this.L = Float32Array.from(L); this.K = Float32Array.from(K);
     // geometry; a tube repeats its first column so the pattern can close
     const gu = this.gu = nu + (loop ? 1 : 0), g = this.geo = new THREE.BufferGeometry(), ix = [];
@@ -50,8 +56,9 @@ export class Cloth {
       q[i] = p[i]; q[i + 1] = p[i + 1]; q[i + 2] = p[i + 2];
       p[i] += vx; p[i + 1] += vy + g; p[i + 2] += vz;
     }
-    const bend = this.bend, m = A.length;
+    const bend = this.bend;
     for (let it = 0; it < this.iter; it++) {
+      const m = it % 2 ? this.threads : A.length;
       for (let c = 0; c < m; c++) {
         const a = A[c], b = B[c], wa = free[a], wb = free[b], w = wa + wb; if (!w) continue;
         const i = a * 3, j = b * 3, x = p[j] - p[i], y = p[j + 1] - p[i + 1], z = p[j + 2] - p[i + 2], l = Math.sqrt(x * x + y * y + z * z) || 1e-6;
@@ -70,8 +77,9 @@ export class Cloth {
   }
   /** Advance by real time in fixed steps, whatever the screen's refresh rate. */
   run(dt, before) {
-    this.acc = Math.min(this.acc + dt, .05); let did = false;
-    while (this.acc >= 1 / 60) { this.acc -= 1 / 60; before && before(1 / 60); this.normals(); this.step(1 / 60); did = true; }
+    let n = ticks(this, dt); const did = n > 0, t0 = performance.now(), k = n;
+    while (n--) { before && before(1 / 60); this.normals(); this.step(1 / 60); }
+    if (did) cost(this, (performance.now() - t0) / k);
     if (did) this.sync();
   }
   normals() {
@@ -111,17 +119,40 @@ export function clothMaterial(id, c = 0, { src = paint(id, c), rep = [1, 1], bum
 }
 export function freeMaterial(m) { for (const k of ['map', 'bumpMap', 'alphaMap']) m[k] && m[k].dispose(); m.dispose(); }
 
+// One renderer draws every scene on the page, one after another, and each scene keeps its own flat canvas.
+// So a page with six scenes still has one WebGL context, and a canvas always scrolls exactly with the page.
+let R = null, RW = 0, RH = 0, env = null, lost = false, born = 0;
+function gl() {
+  if (R) return R;
+  R = new THREE.WebGLRenderer({ canvas: document.createElement('canvas'), alpha: true, antialias: true, powerPreference: 'high-performance' });
+  R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.NoToneMapping; R.outputColorSpace = THREE.SRGBColorSpace; R.setPixelRatio(1); R.setScissorTest(true);
+  // If the browser takes the graphics memory away, every scene keeps its last picture and goes on when it comes back
+  R.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; }); R.domElement.addEventListener('webglcontextrestored', () => { lost = false; env = null; born++; });
+  return R;
+}
 /** A quiet photo studio made of soft boxes, used for reflections. */
-export function studio(renderer) {
+export function studio() {
+  if (env || lost) return env;
   const s = new THREE.Scene(), box = (x, y, z, w, h, i, col = '#fff') => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(i), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
   s.background = new THREE.Color(.34, .33, .37);
   box(-6, 5, 5, 4, 7, 4.5, '#fff4e6'); box(7, 3, 3, 2, 8, 2.6, '#e8ecff'); box(0, 9, 0, 9, 4, 2.2); box(0, -6, 4, 12, 4, .35); box(3, 2, -8, 8, 5, 1.1);
-  const p = new THREE.PMREMGenerator(renderer), t = p.fromScene(s, .03).texture; p.dispose(); return t;
+  const r = gl(); r.setScissorTest(false); const p = new THREE.PMREMGenerator(r); env = p.fromScene(s, .03).texture; p.dispose(); r.setScissorTest(true); return env;
 }
-
-export function makeRenderer(canvas, { alpha = true, preserve = false } = {}) {
-  const r = new THREE.WebGLRenderer({ canvas, alpha, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: preserve });
-  r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.SRGBColorSpace;
-  return r;
+/** A view: looks like a renderer to a scene, draws with the shared one. Lowers its own sharpness when frames come late. */
+export function makeRenderer(canvas) {
+  const g = canvas.getContext('2d'), v = {
+    ratio: 1, q: 1, w: 0, h: 0, last: 0, slow: 0,
+    setPixelRatio(r) { this.ratio = Math.min(r, SMALL ? 1.5 : 1.75); }, setSize(w, h) { this.w = w; this.h = h; this.fit(); },
+    fit() { const k = this.ratio * this.q, w = Math.max(1, Math.round(this.w * k)), h = Math.max(1, Math.round(this.h * k)); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } },
+    prepare(scene, cam, textures = []) { const r = gl(); if (lost) return; for (const t of textures) t && r.initTexture(t); r.compile(scene, cam); },
+    /** The same in small steps with a pause between them, so nothing on the page stops. */
+    async warm(scene, cam, pause) { const r = gl(), maps = new Set(); scene.traverse(o => { if (o.material) for (const k of ['map', 'bumpMap', 'alphaMap']) o.material[k] && maps.add(o.material[k]); }); for (const t of maps) { if (lost) return; r.initTexture(t); await pause(); } if (!lost) await r.compileAsync(scene, cam); await pause(); },
+    render(scene, cam) {
+      if (lost) return; if (scene.environment && scene.userData.born !== born) { scene.userData.born = born; scene.environment = studio(); }
+      const now = performance.now(), dt = now - this.last; this.last = now; if (dt < 120) { this.slow += ((dt > 24 ? 1 : 0) - this.slow) * .04; if (this.slow > .6 && this.q > .6) { this.q = Math.max(.6, this.q - .15); this.slow = 0; this.fit(); } }
+      const r = gl(), w = canvas.width, h = canvas.height; if (w > RW || h > RH) { RW = Math.max(RW, w); RH = Math.max(RH, h); r.setSize(RW, RH, false); }
+      r.setViewport(0, 0, w, h); r.setScissor(0, 0, w, h); r.render(scene, cam); if (r.getContext().isContextLost()) return; g.clearRect(0, 0, w, h); g.drawImage(r.domElement, 0, RH - h, w, h, 0, 0, w, h);
+    },
+  }; gl(); return v;
 }
 export { THREE };

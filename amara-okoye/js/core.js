@@ -1,4 +1,4 @@
-// Shared behaviour for every page: helpers, menu, frame loop, reveals, forms and toasts.
+// Shared behaviour for every page: helpers, menu, page changes, frame loop, reveals, forms and toasts.
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -20,6 +20,9 @@ export const store = {
   get(k, d) { try { const v = localStorage.getItem(KEY + k); return v ? JSON.parse(v) : d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch { /* private mode */ } },
 };
+
+// True the first time in a visit, then never again
+export const once = k => { try { if (sessionStorage.getItem(KEY + k)) return false; sessionStorage.setItem(KEY + k, 1); return true; } catch { return false; } };
 
 // One frame loop for the whole page. A task returns true to ask for another frame.
 const tasks = new Set();
@@ -55,6 +58,12 @@ if (burger && menu) {
   $$('a', menu).forEach(a => a.addEventListener('click', () => set(false, false)));
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.contains('menu-open')) set(false); });
 }
+
+// Page changes start where you clicked: the next page reads this point before its first frame
+addEventListener('click', e => {
+  const a = e.target.closest?.('a[href]'); if (!a || a.origin !== location.origin || a.target || e.defaultPrevented || e.metaKey || e.ctrlKey) return; const r = a.getBoundingClientRect();
+  try { sessionStorage.setItem('from', [e.clientX || r.left + r.width / 2, e.clientY || r.top + r.height / 2].map(Math.round).join(' ')); } catch { /* private mode */ }
+});
 
 // Header: hides on the way down, returns on the way up.
 const hdr = $('.hdr');

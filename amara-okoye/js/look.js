@@ -2,7 +2,7 @@
 import { $, $$, esc, params, REDUCE, onFrame, onScreen, kick } from './core.js';
 import { LOOKS, look, collection, estimate, describe, money } from './data.js';
 import { fabric, swatch } from './fabrics.js';
-import './strip.js';
+import './end.js';
 
 const l = look(params.get('id')), c = collection(l.of), spec = { ...l.spec }, f = fabric(spec.fabric);
 document.title = `${l.name} | Amara Okoye`;

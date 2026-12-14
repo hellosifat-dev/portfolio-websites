@@ -1,6 +1,6 @@
 // Atelier: pull the thread through the seven weeks, meet the people.
 import { $, esc } from './core.js';
-import './strip.js';
+import './end.js';
 
 const WEEKS = [
   ['You talk, we draw', 'Forty-five minutes, two kinds of tea. You leave with a sketch, a price and a list of shoes to bring back.', 'Amara'],

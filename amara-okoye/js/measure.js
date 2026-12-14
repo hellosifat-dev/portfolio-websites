@@ -3,7 +3,7 @@ import { $, $$, esc, params, store, toast, REDUCE, onFrame, onScreen, kick } fro
 import { LOOKS, look, collection, estimate, describe, money } from './data.js';
 import { FABRICS, fabric, swatch } from './fabrics.js';
 import { NECKS, SLEEVES, SKIRTS, LENGTHS, TOPS, SIZES, BASE } from './names.js';
-import './strip.js';
+import './end.js';
 
 const saved = store.get('design', null), from = params.get('look') ? look(params.get('look')) : null;
 const g = from ? { ...from.spec } : saved ? { ...saved.g } : { ...look('abeokuta').spec }, m = { ...BASE, ...(saved ? saved.m : {}) };

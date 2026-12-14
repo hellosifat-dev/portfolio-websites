@@ -1,7 +1,7 @@
 // Collections: four full-width bands of looks, filtered by occasion.
-import { $, $$, esc, params, REDUCE } from './core.js';
+import { $, $$, esc, params, REDUCE, onScreen } from './core.js';
 import { COLLECTIONS, LOOKS, estimate, money } from './data.js';
-import './strip.js';
+import './end.js';
 
 const uses = ['All', ...new Set(LOOKS.map(l => l.for))];
 let use = uses.find(u => u.toLowerCase() === params.get('for')) || 'All';
@@ -14,7 +14,7 @@ function apply(anim) {
   $$('#f-for button').forEach(b => b.setAttribute('aria-pressed', b.textContent === use));
   const go = () => {
     let n = 0;
-    $$('.band').forEach(b => { let k = 0; $$('.lk', b).forEach(a => { const on = use === 'All' || a.dataset.for === use; a.hidden = !on; k += on; }); b.hidden = !k; b.classList.toggle('few', k < 3); n += k; });
+    $$('.band').forEach(b => { let k = 0; $$('.lk', b).forEach(a => { const on = use === 'All' || a.dataset.for === use; a.hidden = !on; k += on; }); b.hidden = !k; b.classList.toggle('few', k < 3); b.classList.toggle('whole', use === 'All'); n += k; });
     $('#found').textContent = `${n} looks${use === 'All' ? ', all made to order' : ' for ' + { Day: 'the day', Work: 'work', Party: 'parties', Evening: 'the evening', Ceremony: 'ceremonies' }[use]}`;
   };
   anim && document.startViewTransition && !REDUCE ? document.startViewTransition(go) : go();
@@ -22,4 +22,7 @@ function apply(anim) {
 $('#f-for').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { use = b.textContent; apply(true); } });
 apply();
 const at = COLLECTIONS.find(c => '#' + c.id === location.hash);
+// With every look on show, each collection stands on its own rail: push it, tap a look to turn it round
+let gl = false; try { gl = !!document.createElement('canvas').getContext('webgl2'); } catch { /* none */ }
+if (gl) $$('.band').forEach(b => { const box = document.createElement('div'); box.className = 'rail band-rail'; box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'Looks you can push along'); b.append(box); b.classList.add('has-rail'); onScreen(b, v => { if (v && !box.dataset.ok) { box.dataset.ok = 1; import('./rail.js').then(m => m.rail(box, LOOKS.filter(l => l.of === b.id), { title: false })).catch(() => { b.classList.remove('has-rail'); box.remove(); }); } }, '60% 0px'); });
 if (at) requestAnimationFrame(() => $('#' + at.id).scrollIntoView({ behavior: 'instant' }));

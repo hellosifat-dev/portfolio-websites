@@ -1,7 +1,7 @@
 // The cloth room: one cloth on the line, eight on the shelf, five in the box.
 import { $, $$, esc, REDUCE, store, toast, wireForm, done, onFrame, onScreen, kick } from './core.js';
 import { FABRICS, fabric, swatch } from './fabrics.js';
-import './strip.js';
+import './end.js';
 
 const root = document.documentElement, st = { id: location.hash.slice(1), c: 0 };
 if (!FABRICS.some(f => f.id === st.id)) st.id = 'asooke';
