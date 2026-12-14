@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Box maker | Odalys Ferrand</title>
+<meta name="description" content="Set the size, pick a pattern and inks, put a name on it, fold it, and save a cutting line you can really use.">
+<link rel="canonical" href="https://odalys-ferrand.sifat.codes/box.html">
+<meta name="theme-color" content="#ffb7d5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ff5a1f'/%3E%3Ccircle cx='32' cy='32' r='17' fill='%23e7cfa8'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%230b7a55'/%3E%3C/svg%3E">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Odalys Ferrand"><meta property="og:title" content="Box maker | Odalys Ferrand"><meta property="og:description" content="Set the size, pick a pattern and inks, put a name on it, fold it, and save a cutting line you can really use."><meta property="og:url" content="https://odalys-ferrand.sifat.codes/box.html"><meta property="og:image" content="https://odalys-ferrand.sifat.codes/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Box maker | Odalys Ferrand"><meta name="twitter:description" content="Set the size, pick a pattern and inks, put a name on it, fold it, and save a cutting line you can really use."><meta name="twitter:image" content="https://odalys-ferrand.sifat.codes/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400..900&family=Caprasimo&display=swap">
+<style>@view-transition { navigation: auto; }</style>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/pages.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="boxpage">
+<a class="skip" href="#main">Skip to content</a>
+<header class="head">
+  <a class="logo" href="index.html">Odalys Ferrand</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav"><span>Menu</span></button>
+  <nav id="nav" aria-label="Main"><i class="fl a"></i><i class="fl b"></i><i class="fl c"></i><i class="fl d"></i><a class="only-phone" href="index.html">The table</a><a href="work.html">Work</a><a href="box.html" aria-current="page">Box maker</a><a href="studio.html">Studio</a><a href="price.html">Get a price</a></nav>
+</header>
+<main id="main">
+<section class="maker"><div class="m-stage" id="stage"><canvas id="flat" hidden></canvas><div class="m-do"><button class="btn" type="button" id="b-fold">Lay it flat</button><button class="btn line" type="button" id="b-mix">Surprise me</button></div></div>
+<div class="m-panel"><h1>Box maker</h1><p>Real sizes, a real cutting line. Print it on card, cut the red, fold the blue.</p>
+<label for="b-name"><span>Name on the box</span></label><input id="b-name" maxlength="22" autocomplete="off" value="Odalys">
+<div class="sizes"><label for="r-L"><span>Width</span> <output id="o-L" for="r-L">70 mm</output></label><input type="range" id="r-L" min="30" max="160" value="70"><label for="r-W"><span>Depth</span> <output id="o-W" for="r-W">36 mm</output></label><input type="range" id="r-W" min="14" max="100" value="36"><label for="r-H"><span>Height</span> <output id="o-H" for="r-H">110 mm</output></label><input type="range" id="r-H" min="30" max="200" value="110"></div><p class="sum" id="sum" aria-live="polite"></p>
+<h2>Pattern</h2><div class="pat" id="pat" role="group" aria-label="Pattern"></div><h2>Inks</h2><div class="ink6" id="ink" role="group" aria-label="Inks"></div>
+<div class="m-save"><button class="btn" type="button" id="b-svg">Save the cutting line</button><button class="btn line" type="button" id="b-png">Save the artwork</button><a class="btn line" id="b-ask" href="price.html?with=box">Have it made</a></div><p id="b-say" role="status"></p></div></section>
+<footer class="foot">
+  <div><p class="f-name">Odalys Ferrand</p><p>Graphic and packaging designer<br>14 rue des Trois Mages, 13006 Marseille</p></div>
+  <p><a href="mailto:bonjour@odalysferrand.example">bonjour@odalysferrand.example</a><br><a href="tel:+33491550142">+33 4 91 55 01 42</a></p>
+  <ul><li><a href="work.html">Work</a></li><li><a href="box.html">Box maker</a></li><li><a href="studio.html">Studio</a></li><li><a href="price.html">Get a price</a></li></ul>
+  <p class="by">© 2026 Odalys Ferrand. Website by <a href="https://sifat.codes/">Sifat Ahmed</a></p>
+</footer>
+</main>
+<script type="module" src="js/box.js"></script>
+</body>
+</html>
