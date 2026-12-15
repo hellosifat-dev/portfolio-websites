@@ -5,7 +5,10 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const body = document.body, MODE = body.dataset.mode, REEL = new URLSearchParams(location.search).has('reel');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)'), N = HERO.length - 1, PAD = MODE === 'paint' ? .13 : 0;
 const track = $('.track'), pin = $('.pin'), scene = $('.scene'), intro = $('.intro'), toggle = $('.motion'), canvas = $('.live');
-const stage = createStage(canvas, HERO, { mode: MODE, pad: PAD }), still = $('img', scene), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const still = $('img', scene);
+// the painting itself comes first, the engine that moves it is built after it is on screen
+await still.decode().catch(() => {}); await new Promise((ok) => { const t = setTimeout(ok, 400); requestAnimationFrame(() => setTimeout(() => { clearTimeout(t); ok(); }, 30)); });
+const stage = createStage(canvas, HERO, { mode: MODE, pad: PAD }), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 let air = null;
 if (MODE === 'wind') { const { createWeather } = await import('./weather.js'); air = createWeather($('.air')); }
 

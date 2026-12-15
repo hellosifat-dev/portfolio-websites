@@ -92,7 +92,7 @@ void main(){
   float sh=box(p-vec2(-.012,.03),mid,mid-.02);c=vec4(.2,.07,.03,1.)*(.34*exp(-max(sh,0.)*26.));
   vec2 p3=p-vec2(-.026,.026),p2=p-vec2(-.013,.013);
   float a3=1.-smoothstep(0.,.0022,box(p3,mid,mid)),a2=1.-smoothstep(0.,.0022,box(p2,mid,mid));
-  c=mix(c,vec4(vec3(.70,.25,.11)*(.96+.06*n2(p*200.)),1.),a3);c=mix(c,vec4(vec3(.96,.81,.55)*(.96+.06*n2(p*200.)),1.),a2);
+  c=mix(c,vec4(vec3(.66,.06,.30)*(.96+.06*n2(p*200.)),1.),a3);c=mix(c,vec4(vec3(.96,.81,.55)*(.96+.06*n2(p*200.)),1.),a2);
   float in0=1.-smoothstep(0.,.0022,box(p,mid,mid));
   if(F<.0005){c=mix(c,vec4(sheet(A,p,iA,fA,1.,s),1.),in0);}
   else{

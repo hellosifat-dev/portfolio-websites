@@ -8,6 +8,7 @@ A studio wall of prints that all start as pencil, and a brush to finish them wit
 
 - Scroll and the top sheet peels away; the next print paints itself in.
 - The pointer is a bristle brush. Colour in the unfinished edges while the sheet tilts in 3D.
+- The prints hang on a real rope. Brush past one, pull it or scroll by, and it swings and tugs its neighbours.
 - At the table you can paint a whole drawing with five pots, three brushes and clean water, then save it as a PNG.
 
 Built with plain HTML, CSS and JavaScript modules. The pictures are drawn by one WebGL 2 file, `js/stage.js`, with no libraries. Without WebGL or with reduced motion the site shows still paintings and everything stays usable.

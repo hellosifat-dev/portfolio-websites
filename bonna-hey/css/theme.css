@@ -1,16 +1,18 @@
-/* Hey, inner pages: cream paper, brick red, bottle green */
-:root{--bg:#f8edd5;--paper:#fffaf0;--ink:#2a1811;--display:"Bricolage Grotesque",Arial,sans-serif;--serif:"Bricolage Grotesque",Arial,sans-serif;--sans:"Instrument Sans",system-ui,sans-serif}
-body{color:#2a1811}.inner h1 em,.inner h2 em,.telling h2 em,.desk h2 em{color:#b23415}h1,h2{font-weight:800!important;letter-spacing:-.05em}
-.logo,.nav{background:#fffaf0ee;color:#2a1811;box-shadow:0 2px 14px #38170322}.nav a{color:#2a1811}.nav a:hover{background:#f0d9ae}.nav a[aria-current]{background:#2a1811;color:#f8edd5}.burger{background:#2a1811;color:#f8edd5}
-.btn{background:#c73e1d;color:#fff}.telling .btn{background:#c73e1d;color:#fff}
-.menu a{border-color:#cdb48f}.menu a:hover,.menu a:focus-visible,.menu a[aria-current]{color:#2a1811}.menu a::before{opacity:.35}
-.order-intro,.brief-head p,.about-cols div p,.total span,.shown-list em,.desk-hint{color:#6b4a3a}
-.inner .chip span{border-color:#cdb48f}.chip input:checked+span,.chip input:checked~span{background:#2a1811!important;color:#f8edd5!important;border-color:#2a1811!important}
-input:not([type=radio]):not([type=range]),textarea{background:#fffdf7;border-color:#cdb48f;color:#2a1811}input:focus,textarea:focus{border-color:#b23415}.err{color:#a8231b}[aria-invalid=true]{border-color:#a8231b!important}
-.total{border-color:#cdb48f}.total strong,.ticket-price,.briefform .range output,.thanks,.shown-list span{color:#b23415}.shown-list li{border-color:#cdb48f}.shown-list li:hover{background:linear-gradient(90deg,#f0d9ae,transparent 70%)}
-.pick:has(input:checked){outline-color:#b23415}.pick:has(input:focus-visible){outline-color:#2a1811}:focus-visible{outline-color:#b23415}.pick span{color:#fff;font:600 15px var(--sans);text-transform:none;line-height:1.05}
-.pick i{filter:saturate(.85) brightness(.82)}.ticket{box-shadow:0 26px 46px -24px #38170399}.new-art{background:#f8edd5}.plate{background:#2a1811;color:#fff}.plate .plate-text h1 em{color:#ffe0a0}.plate .chip span{border-color:#ffffff90;color:#fff}
-.menu b,.foot-strips b,.foot-strips span,.mega{font-family:"Bricolage Grotesque",Arial,sans-serif}.foot{color:#2a1811}
-em{font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:400}.logo{font-weight:800;letter-spacing:-.04em;border-radius:6px}.nav,.nav a,.btn,.inner .chip span{border-radius:6px}.logo-star{width:26px;height:26px;background:#c73e1d;clip-path:polygon(50% 0,61% 32%,93% 18%,74% 46%,100% 68%,67% 67%,64% 100%,46% 72%,16% 92%,28% 60%,0 46%,33% 38%,26% 6%)}
-.story,.about-lead,.desk-say,.thanks,.ticket-job,.plate-line{font-family:var(--sans);letter-spacing:0}.story,.about-lead{font-size:clamp(19px,1.6vw,25px);line-height:1.5}.shown-list b{font-weight:600;letter-spacing:-.03em}.new-art img{width:min(1180px,90vw);margin:auto;border:16px solid #fffdf6;box-shadow:0 26px 50px -22px #38170399;transform:rotate(-.8deg)}.new-art figcaption{font-style:normal;text-align:center;font-family:var(--sans)}
-.pencil-head p{color:inherit;opacity:.85}.plate:not(.lost) .mega{display:none}.plate .chip input:checked+span,.plate .chip input:checked~span{background:#fff!important;color:#1d1512!important;border-color:#fff!important}.plate .cap-bn{color:#ffe0a0}
+/* Hey, inner pages: the painted wall, bangle pink, bottle green */
+:root{--bg:#b4d8ca;--paper:#fffaf0;--ink:#10332f;--display:"Bricolage Grotesque",Arial,sans-serif;--serif:"Bricolage Grotesque",Arial,sans-serif;--sans:"Instrument Sans",system-ui,sans-serif}
+body{color:#10332f}.inner h1 em,.inner h2 em,.telling h2 em,.desk h2 em{color:#930b40}h1,h2{font-weight:800!important;letter-spacing:-.05em}
+.logo,.nav{background:#fffaf0ee;color:#10332f;box-shadow:0 2px 14px #0b2b2622}.nav a{color:#10332f}.nav a:hover{background:#93c5b4}.nav a[aria-current]{background:#10332f;color:#b4d8ca}.burger{background:#10332f;color:#b4d8ca}
+.btn{background:#a80f4c;color:#fff}.telling .btn{background:#a80f4c;color:#fff}
+.menu a{border-color:#76a697}.menu a:hover,.menu a:focus-visible,.menu a[aria-current]{color:#10332f}.menu a::before{opacity:.35}
+.order-intro,.brief-head p,.about-cols div p,.total span,.shown-list em,.desk-hint{color:#2c554d}
+.inner .chip span{border-color:#76a697}.chip input:checked+span,.chip input:checked~span{background:#10332f!important;color:#b4d8ca!important;border-color:#10332f!important}
+input:not([type=radio]):not([type=range]),textarea{background:#fffdf7;border-color:#76a697;color:#10332f}input:focus,textarea:focus{border-color:#930b40}.err{color:#a8231b}[aria-invalid=true]{border-color:#a8231b!important}
+.total{border-color:#76a697}.total strong,.ticket-price,.briefform .range output,.thanks,.shown-list span{color:#930b40}.shown-list li{border-color:#76a697}.shown-list li:hover{background:linear-gradient(90deg,#93c5b4,transparent 70%)}
+.pick:has(input:checked){outline-color:#930b40}.pick:has(input:focus-visible){outline-color:#10332f}:focus-visible{outline-color:#930b40}.pick span{color:#fff;font:600 15px var(--sans);text-transform:none;line-height:1.05}
+.pick i{filter:saturate(.85) brightness(.82)}.ticket{box-shadow:0 26px 46px -24px #0b2b2699}.new-art{background:#b4d8ca}.plate{background:#10332f;color:#fff}.plate .plate-text h1 em{color:#ffd86b}.plate .chip span{border-color:#ffffff90;color:#fff}
+.menu b,.foot-strips b,.foot-strips span,.mega{font-family:"Bricolage Grotesque",Arial,sans-serif}.foot{color:#10332f}
+em{font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:400}.logo{font-weight:800;letter-spacing:-.04em;border-radius:6px}.nav,.nav a,.btn,.inner .chip span{border-radius:6px}.logo-star{width:26px;height:26px;background:#a80f4c;clip-path:polygon(50% 0,61% 32%,93% 18%,74% 46%,100% 68%,67% 67%,64% 100%,46% 72%,16% 92%,28% 60%,0 46%,33% 38%,26% 6%)}
+.story,.about-lead,.desk-say,.thanks,.ticket-job,.plate-line{font-family:var(--sans);letter-spacing:0}.story,.about-lead{font-size:clamp(19px,1.6vw,25px);line-height:1.5}.shown-list b{font-weight:600;letter-spacing:-.03em}.new-art img{width:min(1180px,90vw);margin:auto;border:16px solid #fffdf6;box-shadow:0 26px 50px -22px #0b2b2699;transform:rotate(-.8deg)}.new-art figcaption{font-style:normal;text-align:center;font-family:var(--sans)}
+.pencil-head p{color:inherit;opacity:.85}.plate:not(.lost) .mega{display:none}.plate .chip input:checked+span,.plate .chip input:checked~span{background:#fff!important;color:#1d1512!important;border-color:#fff!important}.plate .cap-bn{color:#ffd86b}
+
+.inner h1 em,.inner h2 em,.telling h2 em,.desk h2 em,.plate .plate-text h1 em{font:inherit;color:inherit;letter-spacing:inherit}
