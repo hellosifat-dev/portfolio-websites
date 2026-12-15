@@ -22,16 +22,20 @@ export function createWeather(canvas) {
   const fit = () => { const d = Math.min(devicePixelRatio || 1, 1.5); W = canvas.clientWidth; H = canvas.clientHeight; canvas.width = W * d; canvas.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); };
   new ResizeObserver(fit).observe(canvas); fit();
   const spawn = (K, anywhere) => { const p = K.make(r); p.K = K; p.x = r() * W; p.y = anywhere ? r() * H : -40; p.ph = r() * 6; p.life = 1; return p; };
-  function step() { raf = 0; if (!vis || document.hidden) return;
-    g.clearRect(0, 0, W, H); gust *= .96;
+  let before = 0; const drops = [];
+  function step(now) { raf = 0; if (!vis || document.hidden) { before = 0; return; } const f = before ? Math.min(3, (now - before) / 16.67) : 1; before = now;
+    g.clearRect(0, 0, W, H); gust *= Math.pow(.96, f);
     const all = out.concat(ps);
-    for (const p of all) { p.ph += .02 * p.wob;
+    for (const p of all) { p.ph += .02 * p.wob * f;
       let ax = 0, ay = 0; const dx = p.x - px, dy = p.y - py, d2 = dx * dx + dy * dy;
-      if (d2 < 22000 && p.K !== KINDS.fog) { const f = (1 - d2 / 22000) * 2.2; ax = dx / Math.sqrt(d2 + 1) * f; ay = dy / Math.sqrt(d2 + 1) * f; }
-      p.x += p.vx + Math.sin(p.ph) * p.wob * .35 + gust * (p.K === KINDS.rain ? .3 : 1) + ax; p.y += p.vy + Math.cos(p.ph * .7) * p.wob * .2 + ay;
-      if (p.dying) p.life -= .03;
+      if (p.K === KINDS.rain) { if (d2 < 8800 && dy < 12 && !p.dying) { // the hand keeps a dry circle: each drop that meets it breaks
+          for (let i = 0; i < 3 && drops.length < 160; i++) { const a = Math.atan2(dy, dx) + (r() - .5) * 1.5, v = 1.4 + r() * 2.6; drops.push({ x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, l: 1 }); } p.y = -40 - r() * 60; p.x = r() * (W + 120); } }
+      else if (d2 < 26000 && p.K !== KINDS.fog) { const q = (1 - d2 / 26000) * 2.8; ax = dx / Math.sqrt(d2 + 1) * q; ay = dy / Math.sqrt(d2 + 1) * q; }
+      p.x += (p.vx + Math.sin(p.ph) * p.wob * .35 + gust * (p.K === KINDS.rain ? .3 : 1) + ax) * f; p.y += (p.vy + Math.cos(p.ph * .7) * p.wob * .2 + ay) * f;
+      if (p.dying) p.life -= .03 * f;
       if (p.y > H + 60 || p.x > W + p.s + 60 || p.x < -p.s - 60 || p.y < -80) { if (p.dying) p.life = 0; else { Object.assign(p, spawn(p.K, false)); if (p.vy <= .2) { p.x = p.vx > 0 ? -p.s : W + p.s; p.y = r() * H; } } }
       g.globalAlpha = Math.max(0, p.a * p.life); g.fillStyle = p.col; p.K.draw(g, p); }
+    g.fillStyle = '#e9f6ff'; for (let i = drops.length - 1; i >= 0; i--) { const d = drops[i]; d.vy += .16 * f; d.x += d.vx * f; d.y += d.vy * f; d.l -= .028 * f; if (d.l <= 0) { drops.splice(i, 1); continue; } g.globalAlpha = d.l * .85; g.beginPath(); g.arc(d.x, d.y, 1 + d.l * 1.3, 0, 7); g.fill(); }
     out = out.filter((p) => p.life > 0); g.globalAlpha = 1;
     if (!reduce) raf = requestAnimationFrame(step); }
   const kick = () => { if (!raf) raf = requestAnimationFrame(step); };

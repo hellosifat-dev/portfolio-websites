@@ -1,0 +1,4 @@
+/* Hello, inner pages: the same night green and gold as the gallery */
+:root{--bg:#0d211d;--paper:#fff4da;--display:"Big Shoulders Display",Impact,sans-serif;--serif:"Gloock",Georgia,serif;--sans:"Figtree",system-ui,sans-serif;--bn:"Tiro Bangla","Noto Serif Bengali",serif}
+h2 em,h1 em{font-style:normal}.story,.about-lead,.desk-say,.thanks,.plate-line,.menu span,.turn{font-family:var(--sans)}.story,.about-lead{font-size:clamp(19px,1.6vw,25px);line-height:1.5}
+input:not([type=radio]):not([type=range]),textarea{background:#14302a;border-color:#3d5c52}.total{border-color:#3d5c52}.new-art{background:#0d211d}
