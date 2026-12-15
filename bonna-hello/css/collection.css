@@ -100,3 +100,58 @@ main,footer{padding-block:55px}p{font-size:18px}.tools{gap:6px}.tools button{fon
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(max-width:760px){.hey h1{font-size:11.5vw}.hey .intro{width:100%}.hello .scene img{object-position:clamp(0%,calc(var(--x) * 1.28 - 14%),100%) center}.hello .scene img{object-position:var(--x) center}.hello .scene img[src*="borsha"]{object-position:17% center}}
+.motion{border:1px solid currentColor;border-radius:50%;min-width:40px;min-height:40px;font-weight:bold}
+.scene canvas,.scene .out{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.scene .out{z-index:1}
+.scene canvas{z-index:2}
+.hello .scene:after{z-index:3;pointer-events:none}
+.hello .intro,.pager,.stamp{z-index:4}
+.hello .intro{transition:opacity .4s}
+.hello .scene img:not(.out){animation:pan 10s ease-out both}
+.hello .scene .out{animation:none}
+.hello .scene canvas{opacity:.86}
+.hello .pager{background:#081c1c8a;border-radius:36px;padding:8px 15px;backdrop-filter:blur(10px)}
+.pager:after{content:"";position:absolute;bottom:0;left:9%;width:82%;height:2px;background:var(--accent);transform-origin:left;transform:scaleX(var(--progress,0))}
+.season{font:italic 22px Georgia;min-width:97px;text-align:center}
+
+@media(min-width:761px){.hello.centered .intro{width:37%;padding-left:3vw}.hello.centered h1{font-size:9vw}.hello.centered .scene:after{background:linear-gradient(270deg,#160f07ad,transparent 56%)}}
+.hey .hero{perspective:1200px}
+.hey .scene{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) rotate(2deg);transition:transform .45s ease-out;box-shadow:0 3px 15px #38170340,-7px 7px #f6d18d,-13px 13px #b7421c}
+.hey .scene img:not(.out){animation:printIn 1s ease-out}
+@keyframes printIn{from{transform:scale(.96);filter:brightness(.7)}}
+.hey .intro{position:relative}
+.ink{position:absolute;width:85%;left:0;bottom:66px;color:#dc4e22;pointer-events:none}
+.ink path{stroke-dasharray:740;animation:draw 4.5s cubic-bezier(.65,0,.35,1) both}
+.ink path+path{animation-delay:1s}
+@keyframes draw{from{stroke-dashoffset:740}}
+.hey .pager{bottom:7vh;right:3vw;gap:10px;background:var(--bg);padding:5px 10px;border-radius:40px}
+.hey .pager button{border-color:#29191444}
+.hey .pager button:hover{background:#efc789}
+.hi .scene{clip-path:ellipse(80% 100% at 50% 100%);animation:open 1.2s ease-out}
+.hi .scene img{clip-path:none;animation:none}
+.hi .scene canvas{pointer-events:auto}
+.hi .brand svg path{stroke-dasharray:740;animation:draw 3s ease-out}
+.paused *{animation-play-state:paused!important}
+
+.paused canvas:not(.hi canvas){opacity:0}
+@media(max-width:760px){
+header nav{gap:12px}.motion{min-width:34px;min-height:34px}
+.hello .pager{gap:12px}.season{font-size:18px;min-width:82px}
+.hello .intro{padding-bottom:105px}
+.hey .scene{transform:none;box-shadow:-4px 4px #f6d18d,-8px 8px #b7421c}
+.hey .pager{right:3vw;bottom:auto;top:calc(42svh - 40px);gap:2px;padding:2px 6px}
+.hey .pager button{border:0}
+.hey .ink{width:53%;left:35%;bottom:50px}
+.hey .stamp{right:auto;left:0;top:36svh}
+.hey .brand{font-size:clamp(17px,5.6vw,25px)}
+}
+@media(prefers-reduced-motion:reduce){.hey .scene{transition:none;transform:none}}
+.hi .scene{clip-path:none;border-radius:50% 50% 0 0 / 24% 24% 0 0;animation:shore 1.2s ease-out}
+@keyframes shore{from{clip-path:inset(0 0 100%)}to{clip-path:inset(0)}}
+.hello header{z-index:6}
+.hello .intro{pointer-events:none}.hello .go{pointer-events:auto}
+.hello .scene img:not(.out){animation:pan 10s ease-out both}
+
+.hey .ink{bottom:54px}
+@media(max-width:760px){.hey .ink{bottom:49px}.hi .scene{border-radius:50% 50% 0 0 / 16% 16% 0 0}}
+
