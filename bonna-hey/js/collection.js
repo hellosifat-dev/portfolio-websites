@@ -46,7 +46,6 @@ const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
  if(e.isIntersecting)e.target.classList.add('seen')
 }),{rootMargin:'80px'})
 cards.forEach(c=>observer.observe(c))
-if($('.hi'))window.addEventListener('scroll',()=>$('.tide').style.transform='scaleX('+(scrollY/(document.documentElement.scrollHeight-innerHeight||1))+')',{passive:true})
 
 const reduceMotion=()=>matchMedia('(prefers-reduced-motion:reduce)').matches||document.body.classList.contains('paused')
 for(const button of document.querySelectorAll('.filters button')){

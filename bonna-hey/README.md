@@ -1,24 +1,24 @@
-# Bonna
+# Bonna Studio
 
-Six paintings follow one woman through the seasons of Bengal.
+A studio wall of prints that all start as pencil, and a brush to finish them with.
 
-![Bonna website preview](preview.jpg)
+**Live:** https://hey.bonna.cloud
 
-## About
+![Bonna Studio](preview.jpg)
 
-- Scroll through the six paintings or use the season wheel to select one.
-- Open a season to compare pencil and colour, read the field notes and copy palette colours.
-- Try a paper and frame combination or estimate the cost of a commission.
-- The gallery supports keyboard navigation, touch, reduced motion and still images when WebGL is unavailable.
+- Scroll and the top sheet peels away; the next print paints itself in.
+- The pointer is a bristle brush. Colour in the unfinished edges while the sheet tilts in 3D.
+- At the table you can paint a whole drawing with five pots, three brushes and clean water, then save it as a PNG.
+
+Built with plain HTML, CSS and JavaScript modules. The pictures are drawn by one WebGL 2 file, `js/stage.js`, with no libraries. Without WebGL or with reduced motion the site shows still paintings and everything stays usable.
 
 ## Run locally
 
-Run `npx serve .` from this folder and open the local address it prints. No build is required.
-For a single painting, open `/season.html?s=borsha`. The image paths, face positions and eye positions are in `js/data.js`. The artwork uses 3:2 JPEGs.
+Run `npx serve .` in this folder and open the address it prints. There is no build step. Pictures and their focus points are in `js/shots.js` and `js/data.js`.
 
-This is a fictional portfolio. The forms validate locally and display sample confirmations. They do not submit orders or send email.
+This is a fictional artist. The forms check themselves in the page and send nothing.
 
-The code is available under the [MIT license](LICENSE).
+Code under the [MIT license](LICENSE).
 
 [All demos](https://sifat.codes/#websites) · [Instagram](https://www.instagram.com/sifat.ahmed_/) · hello@sifat.email
 
