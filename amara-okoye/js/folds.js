@@ -18,16 +18,24 @@ export function field(kind, o, { share = true, part = kind } = {}) {
 export const letGo = f => { if (f.share) return; f.dead = true; if (f.t !== flat) setTimeout(() => { if (!Object.values(last).includes(f.t)) f.t.dispose(); }, 3000); };
 
 /** Teaches a material to read a fold field and the shade of the folds kept in the corners of the net. */
+// A photographed linen weave, used as fine relief on every sewn cloth: slubs, thick and thin threads
+let weave = null; export const loaded = [];
+function weaveMap() {
+  if (weave) return weave; const c = document.createElement('canvas'); c.width = c.height = 2; const g = c.getContext('2d'); g.fillStyle = 'rgb(128,128,255)'; g.fillRect(0, 0, 2, 2);
+  weave = new THREE.CanvasTexture(c); weave.wrapS = weave.wrapT = THREE.RepeatWrapping; weave.anisotropy = 4; const i = new Image(); loaded.push(new Promise(r => { i.onerror = r; i.onload = () => { weave.image = i; weave.needsUpdate = true; r(); }; })); i.src = 'media/tex/linen-n.webp'; return weave;
+}
 export function sewn(m, f) {
+  const W = { value: weaveMap() }, K = { value: m.userData.weave ?? .4 }, Rp = { value: m.userData.weaveRep ?? 4 };
   const u = { value: f.t }; f.users.add(u); f.ready.then(() => { u.value = f.t; }); m.userData.fold = f;
   m.onBeforeCompile = s => {
-    s.uniforms.uFold = u;
+    s.uniforms.uFold = u; s.uniforms.uWeave = W; s.uniforms.uWeaveK = K; s.uniforms.uWeaveRep = Rp;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aF; attribute float aDark; varying vec2 vF; varying float vDark;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvF = aF; vDark = aDark;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-uniform sampler2D uFold; varying vec2 vF; varying float vDark; float shade;
+uniform sampler2D uFold, uWeave; uniform float uWeaveK, uWeaveRep; varying vec2 vF; varying float vDark; float shade;
+vec3 weave(vec3 N, vec3 p, vec2 uv) { vec3 t = texture2D(uWeave, uv).xyz * 2. - 1.; vec3 a = dFdx(p), b = dFdy(p); vec2 c = dFdx(uv), d = dFdy(uv); vec3 bp = cross(b, N), ap = cross(N, a), T = bp * c.x + ap * d.x, B = bp * c.y + ap * d.y; float s = inversesqrt(max(max(dot(T, T), dot(B, B)), 1e-12)); return normalize(N + uWeaveK * (t.x * T + t.y * B) * s); }
 vec3 crease(vec3 N, vec3 p) { vec2 a = dFdx(vF), b = dFdy(vF); if (abs(a.x) > .5) a.x -= sign(a.x); if (abs(b.x) > .5) b.x -= sign(b.x); float h = texture2D(uFold, vF).r; vec2 d = vec2(texture2D(uFold, vF + a).r - h, texture2D(uFold, vF + b).r - h) * .026; vec3 X = dFdx(p), Y = dFdy(p), r1 = cross(Y, N), r2 = cross(N, X); float k = dot(X, r1); return normalize(abs(k) * N - sign(k) * (d.x * r1 + d.y * r2)); }`)
       .replace('#include <map_fragment>', '#include <map_fragment>\nshade = clamp(texture2D(uFold, vF).g, 0., 1.); shade = 1. - (1. - shade * .8) * (1. - vDark); diffuseColor.rgb *= mix(vec3(1.), pow(clamp(diffuseColor.rgb, .02, 1.), vec3(.45)) * .42, shade);')
-      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = crease(normal, -vViewPosition);')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = crease(normal, -vViewPosition);\n#ifdef USE_MAP\nnormal = weave(normal, -vViewPosition, vMapUv * uWeaveRep);\n#endif')
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= 1. - .45 * shade; reflectedLight.indirectSpecular *= 1. - .75 * shade;');
   };
   m.customProgramCacheKey = () => 'sewn'; return m;

@@ -13,9 +13,9 @@ copy.innerHTML = STAGES.map((s, i) => i
   ? `<div class="say" data-i="${i}"><p>${esc(s.line)}</p><a class="btn" href="collections.html#${s.id}">See ${esc(s.name)}</a></div>`
   : `<div class="say on" data-i="0"><h1><span class="sr">Amara Okoye. </span>Clothes cut from hand-dyed, hand-woven Nigerian cloth, made to your measurements in Lagos.</h1><div class="row"><a class="btn" href="measure.html">Design yours</a><a class="btn btn-line" href="collections.html">See the collections</a></div></div>`).join('');
 
-// Heavy work waits until the page has stood still for a moment, but never longer than three seconds
+// Heavy work waits until the page has stood still for a moment, but never longer than six seconds
 let moved = 0; addEventListener('scroll', () => { moved = performance.now(); }, { passive: true });
-const still = async () => { const t0 = performance.now(); while (performance.now() - moved < 170 && performance.now() - t0 < 3000) await new Promise(r => setTimeout(r, 90)); };
+const still = async () => { const t0 = performance.now(); while (performance.now() - moved < 170 && performance.now() - t0 < 6000) await new Promise(r => setTimeout(r, 90)); };
 const PHONE = innerWidth < 820;
 let line = null, at = -1, top0 = null; const hdr = $('.hdr');
 function show(i, now) {
@@ -35,11 +35,11 @@ function flat() { // no WebGL: the same cloths, hung flat, one under another
 
 (async () => {
   await Promise.race([Promise.all([document.fonts.load('600 100px Kalnia'), document.fonts.load('600 100px Kalnia', 'Okoye')]), new Promise(r => setTimeout(r, 2500))]);
-  let ok = false; try { ok = !!document.createElement('canvas').getContext('webgl2'); } catch { /* none */ }
-  if (!ok) { flat(); return; }
-  try { const { Line } = await import('./line.js'); line = new Line($('.gl', stage)); } catch { flat(); return; }
-  root.classList.add('lit');
+  try { const [{ Line }, { studioReady, hasGL }] = await Promise.all([import('./line.js'), import('./cloth.js')]); /* the real context is the test: a second one only to ask would cost half a second */ if (!hasGL()) { flat(); return; } await Promise.race([studioReady, new Promise(r => setTimeout(r, 1500))]); line = new Line($('.gl', stage)); } catch { flat(); return; }
   let seen = true, last = 0, past = false, odd = false; show(0, REDUCE || (!REEL && (scrollY > innerHeight || !once('open'))));
+  // the shaders are built off the main thread before the first frame, so the page never stops for them
+  await Promise.race([line.r.warm(line.scene, line.cam, () => new Promise(r => setTimeout(r, 0))), new Promise(r => setTimeout(r, 4000))]);
+  root.classList.add('lit');
   // dye the other cloths while nothing else happens, so a change of cloth never stops the page
   { const idle = window.requestIdleCallback || (f => setTimeout(f, 200)); let i = 1; const next = async () => { await still(); if (i < STAGES.length) { line.ready(sheet(STAGES[i++])); setTimeout(() => idle(next, { timeout: 1500 }), 120); } }; setTimeout(() => idle(next), 1500); }
   if (REDUCE) line.breeze = .12;
@@ -48,7 +48,7 @@ function flat() { // no WebGL: the same cloths, hung flat, one under another
     const b = sec.getBoundingClientRect(); if (line && top0 !== null) line.gust = Math.max(line.gust, Math.min(2.4, line.gust + Math.abs(b.top - top0) * .004)); top0 = b.top; const p = clamp(-b.top / (b.height - innerHeight)), i = Math.min(STAGES.length - 1, Math.floor(p * STAGES.length * .999));
     show(i);
     if (past !== b.bottom < 90) root.classList.toggle('past-line', past = b.bottom < 90);
-    if (!seen) { last = t; return false; } if (PHONE && b.bottom < innerHeight * .96 && (odd = !odd)) return true; // half the frames while it leaves
+    if (!seen) { last = t; return false; } if (PHONE && (odd = !odd)) return true; // a phone draws the cloth every other frame: it moves the same, the page scrolls at full speed
     const dt = Math.min(.05, (t - last) / 1000); last = t;
     line.render(dt);
     if (REDUCE) return line.sheets.some(s => s.t < 4 || s.gone);
@@ -100,11 +100,11 @@ const sew = () => sewing ||= (async () => {
   try {
     const { Form } = await import('./form.js'); await pause(); const f = new Form(tryC, { shadow: 1024 }); await pause(); const worn = JSON.stringify(spec); await f.sew({ ...spec }, pause); await pause();
     for (let i = 0; i < 4; i++) { f.settle(4); await pause(); } await f.r.warm(f.scene, f.cam, pause); await f.ready; f.render(.016); form = f; if (JSON.stringify(spec) !== worn) dress(); form.onmove = form.onresize = kick;
-    onFrame(t => { const dt = Math.min(.05, (t - tl) / 1000); tl = t; if (!tSeen) return false; form.render(dt); return !REDUCE || Math.abs(form.aim - form.yaw) > .002; }); kick();
+    let half = false; onFrame(t => { if (!tSeen) return false; if (PHONE && (half = !half)) return true; const dt = Math.min(.05, (t - tl) / 1000); tl = t; form.render(dt); return !REDUCE || Math.abs(form.aim - form.yaw) > .002; }); kick();
   } catch { tryC.parentElement.classList.add('no-form'); }
 })();
 onScreen(tryC, v => v && sew(), '30% 0px'); onScreen(tryC, v => { tSeen = v; kick(); }, '-14% 0px');
-setTimeout(() => root.classList.contains('lit') && pause().then(sew).then(pause).then(cover), 3200);
+{ let n = 0; const ahead = () => root.classList.contains('lit') ? pause().then(sew).then(pause).then(cover) : ++n < 30 && setTimeout(ahead, 500); setTimeout(ahead, 3200); } // once the line is up, whenever that is
 
 // Bolts you pull down. Without WebGL they are eight strips of cloth
 const rack = $('#bolts'), strips = () => { rack.classList.add('bolts'); rack.innerHTML = FABRICS.map(f => `<a class="bolt" href="fabrics.html#${f.id}"><canvas width="300" height="900" aria-hidden="true"></canvas><span><b>${f.name}</b>${f.from}</span></a>`).join(''); $$('canvas', rack).forEach((c, i) => swatch(c, FABRICS[i].id, 0, 24)); $('#bolt-say').hidden = true; };
@@ -115,9 +115,9 @@ const veilBox = $('.veil-box');
 const cover = async () => {
   if (veilBox.ok) return; veilBox.ok = 1; if (REDUCE || !root.classList.contains('lit')) return;
   const b = $('button', veilBox), c = $('canvas', veilBox); let last = 0, off = 0; const { Line } = await import('./line.js'), L = new Line(c, { pegs: 4, nu: 40, nv: 44 }), bare = () => { if (off) return; off = 1; veilBox.classList.add('bare'); b.hidden = true; };
-  L.tear = 1.1; L.ontear = bare; L.hang({ fabric: 'eleko', colour: 0, gather: 1.12, cover: .93 }, true); b.hidden = false; b.addEventListener('click', e => { L.sheets.forEach(s => L.release(s)); bare(); L.side = 4; if (e.isTrusted) { $('#wd').tabIndex = -1; $('#wd').focus({ preventScroll: true }); } kick(); });
+  L.tear = 1.1; L.ontear = bare; await L.settle(L.hang({ fabric: 'eleko', colour: 0, gather: 1.12, cover: .93 }, 'later'), () => new Promise(r => setTimeout(r, 16))); b.hidden = false; b.addEventListener('click', e => { L.sheets.forEach(s => L.release(s)); bare(); L.side = 4; if (e.isTrusted) { $('#wd').tabIndex = -1; $('#wd').focus({ preventScroll: true }); } kick(); });
   let tap = null; c.addEventListener('pointerdown', e => { tap = [e.clientX, e.clientY]; }); c.addEventListener('click', e => { if (tap && e.pointerType !== 'mouse' && Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) < 8) b.click(); });
-  onFrame(t => { const dt = clamp((t - last) / 1000, 0, .05); last = t; if (!veilBox.seen || (off && !L.sheets.length)) return false; if (!off && veilBox.getBoundingClientRect().bottom < innerHeight * .5) b.click(); L.render(dt); return true; });
+  let half = false; onFrame(t => { if (!veilBox.seen || (off && !L.sheets.length)) return false; if (PHONE && (half = !half)) return true; const dt = clamp((t - last) / 1000, 0, .05); last = t; if (!off && veilBox.getBoundingClientRect().bottom < innerHeight * .5) b.click(); L.render(dt); return true; });
   await pause(); await L.r.warm(L.scene, L.cam, pause); if (veilBox.seen) kick();
 };
 onScreen(veilBox, v => v && cover(), '20% 0px'); onScreen(veilBox, v => { veilBox.seen = v; kick(); }, '0px');

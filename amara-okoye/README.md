@@ -24,7 +24,7 @@ The idea: you can see how the cloth behaves before you order it. The home page h
 
 Plain HTML, CSS and JavaScript with [three.js](https://threejs.org/) (MIT, in `vendor/`). No build step: serve the folder with any static server.
 
-Portrait photos are from [Unsplash](https://unsplash.com/license). The people in them are not connected to this project. Everything else is drawn by the code.
+Portrait photos are from [Unsplash](https://unsplash.com/license). The people in them are not connected to this project. The linen and walnut of the dress form, the weave on the cloth and the studio light come from [Poly Haven](https://polyhaven.com) (CC0), in `media/tex/`. Everything else is drawn by the code.
 
 ## License
 

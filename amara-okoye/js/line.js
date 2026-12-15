@@ -12,7 +12,7 @@ const leg = () => { const s = new THREE.Shape(), p = [[-.019, .085], [.019, .085
 
 const H = 4.6;                                   // world height of the view at the cloth
 export class Line {
-  constructor(canvas, { cover = .8, pegs = 7, nu = 88, nv = 48 } = {}) {
+  constructor(canvas, { cover = .8, pegs = 7, nu = 76, nv = 42 } = {}) {
     Object.assign(this, { canvas, cover, pegs, nu, nv });
     const r = this.r = makeRenderer(canvas);
     const s = this.scene = new THREE.Scene(); s.environment = studio(r); s.environmentIntensity = .62;
@@ -47,7 +47,7 @@ export class Line {
     const start = at ? 0 : H * 1.05;
     const cloth = new Cloth({ nu, nv, w: cw, h, place: (u, v, p) => { p[0] = (u - .5) * w; p[1] = this.top - v * h + start; p[2] = Math.sin(u * Math.PI * pegs * 2) * .05 + .02; } });
     const D = { silk: [.994, .02, 5, 1.5], lace: [.986, .07, 6, 1], organza: [.975, .08, 5, 2.6], asooke: [.982, .16, 8, .62], akwete: [.982, .14, 8, .7], eleko: [.986, .06, 6, 1], oniko: [.986, .06, 6, 1], brocade: [.982, .14, 7, .95] }[o.fabric];
-    cloth.drag = D[0]; cloth.bend = D[1]; cloth.iter = SMALL ? Math.max(3, D[2] - 2) : D[2]; cloth.lift = D[3];
+    cloth.drag = D[0]; cloth.bend = D[1]; cloth.iter = SMALL ? 3 : Math.min(6, D[2]); cloth.lift = D[3];
     const pins = []; for (let i = 0; i < pegs; i++) pins.push(Math.round(i * (nu - 1) / (pegs - 1)));
     pins.forEach(k => cloth.pin(k));
     const near = i => pins.reduce((a, b) => Math.abs(b - i) < Math.abs(a - i) ? b : a), du = cw / (nu - 1), dv = h / (nv - 1);
@@ -56,10 +56,12 @@ export class Line {
     const peg = pins.map(k => { const m = new THREE.Mesh(this.pegGeo, this.pegMat); m.castShadow = true; m.userData.k = k; m.rotation.set(0, Math.sin(k * 7) * .25, Math.sin(k * 3.7) * .07); for (const y of [.006, .016]) { const w = new THREE.Mesh(this.coil, this.wire); w.rotation.y = Math.PI / 2; w.scale.set(3, 1, 1); w.position.set(0, y, 0); m.add(w); } return m; });
     this.scene.add(mesh, ...peg);
     const s = { cloth, mesh, pegs: peg, pins, t: 0, start, gone: 0, w, h, key: o.key && [o.fabric, o.colour || 0, o.key, Math.round(cmW), Math.round(cmH)].join(), cm: [cmW, cmH, tall] }; this.sheets.push(s);
-    if (at) { for (let i = 0; i < (SMALL ? 50 : 70); i++) { cloth.wind = this.windFn(); cloth.normals(); cloth.step(1 / 60); } cloth.sync(); s.t = 9; }
+    if (at === 'later') s.t = 9; else if (at) { for (let i = 0; i < (SMALL ? 50 : 70); i++) { cloth.wind = this.windFn(); cloth.normals(); cloth.step(1 / 60); } cloth.sync(); s.t = 9; }
     this.place(s);
     return s;
   }
+  /** Lets a cloth hung with at = 'later' fall into place a few steps at a time, with pauses between. */
+  async settle(s, pause) { const c = s.cloth; for (let k = 0; k < (SMALL ? 50 : 70); k += 7) { for (let i = 0; i < 7; i++) { c.wind = this.windFn(); c.normals(); c.step(1 / 60); } await pause(); } c.sync(); this.place(s); }
   /** The dyed material. ready() makes one ahead of time, so a change of cloth does not stop the page. */
   dye(o, cmW, cmH, tall) {
     const key = [o.fabric, o.colour || 0, o.key || '', Math.round(cmW), Math.round(cmH)].join(), kept = this.vat?.get(key); if (kept) { this.vat.delete(key); return kept; }

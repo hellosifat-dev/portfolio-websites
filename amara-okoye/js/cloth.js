@@ -108,14 +108,14 @@ export const tex = (c, srgb, aniso = 8) => { const t = new THREE.CanvasTexture(c
 /** Material for a fabric. src lets the caller pass lettered canvases; rep = [x, y] pattern repeats. */
 export function clothMaterial(id, c = 0, { src = paint(id, c), rep = [1, 1], bump = 1 } = {}) {
   const f = fabric(id), m = new THREE.MeshPhysicalMaterial({
-    side: THREE.DoubleSide, roughness: f.rough, metalness: id === 'silk' ? .38 : 0, map: tex(src.map, true), bumpMap: tex(src.height), bumpScale: bump * (id === 'silk' ? 0 : id === 'lace' ? 2.4 : id === 'asooke' || id === 'akwete' ? 1.6 : .9),
-    sheen: f.sheen * .35, sheenRoughness: .45, sheenColor: new THREE.Color(f.colours[c][2]).lerp(new THREE.Color('#fff'), .3), envMapIntensity: id === 'silk' ? 1.15 : .75,
+    side: THREE.DoubleSide, roughness: id === 'silk' ? .46 : id === 'brocade' ? .5 : f.rough, metalness: id === 'silk' ? .1 : 0, map: tex(src.map, true), bumpMap: tex(src.height), bumpScale: bump * (id === 'silk' ? 0 : id === 'lace' ? 2.4 : id === 'asooke' || id === 'akwete' ? 1.6 : .9),
+    sheen: id === 'silk' ? .9 : f.sheen * .45, sheenRoughness: id === 'silk' ? .32 : .5, sheenColor: new THREE.Color(f.colours[c][2]).lerp(new THREE.Color('#fff'), .3), envMapIntensity: id === 'silk' ? .9 : .7,
   });
   if (src.holes) { m.alphaMap = tex(src.holes); m.alphaTest = .42; }
   if (f.sheer) { m.transparent = true; m.opacity = f.sheer; m.depthWrite = false; }
-  if (id === 'brocade') { m.roughnessMap = null; m.clearcoat = .25; m.clearcoatRoughness = .5; }
+  if (id === 'brocade') { m.roughnessMap = null; m.clearcoat = .1; m.clearcoatRoughness = .55; }
   for (const t of [m.map, m.bumpMap, m.alphaMap]) if (t) t.repeat.set(...rep);
-  m.shadowSide = THREE.DoubleSide;
+  m.shadowSide = THREE.DoubleSide; m.userData.weave = { silk: .06, organza: .14, lace: .22, brocade: .2, eleko: .42, oniko: .42, asooke: .6, akwete: .55 }[id] ?? .4;
   return m;
 }
 export function freeMaterial(m) { for (const k of ['map', 'bumpMap', 'alphaMap']) m[k] && m[k].dispose(); m.userData.fold && letGo(m.userData.fold); m.dispose(); }
@@ -125,36 +125,53 @@ export function freeMaterial(m) { for (const k of ['map', 'bumpMap', 'alphaMap']
 let R = null, RW = 0, RH = 0, env = null, lost = false, born = 0;
 function gl() {
   if (R) return R;
-  R = new THREE.WebGLRenderer({ canvas: document.createElement('canvas'), alpha: true, antialias: true, powerPreference: 'high-performance' });
+  const cv = document.createElement('canvas'), cx = cv.getContext('webgl2', { alpha: true, antialias: true, depth: true, stencil: false, premultipliedAlpha: true, powerPreference: 'high-performance' }); if (!cx) throw new Error('no WebGL'); // asked once, quietly
+  R = new THREE.WebGLRenderer({ canvas: cv, context: cx, alpha: true, antialias: true, powerPreference: 'high-performance' });
   R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.NoToneMapping; R.outputColorSpace = THREE.SRGBColorSpace; R.setPixelRatio(1); R.setScissorTest(true);
   // If the browser takes the graphics memory away, every scene keeps its last picture and goes on when it comes back
   R.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; }); R.domElement.addEventListener('webglcontextrestored', () => { lost = false; env = null; born++; });
   return R;
 }
-/** A quiet photo studio made of soft boxes, used for reflections. */
+// studio_small_09 from Poly Haven (CC0), stored as an 8-bit picture: light = 439 * (value / 255)^4
+let photo = null; const room = new Promise(res => { const i = new Image(); i.onload = () => { photo = i; res(i); }; i.onerror = () => res(null); i.src = 'media/tex/studio.png'; }); export const studioReady = room;
+function fromPhoto(r) {
+  const w = 256, h = w / 2, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(photo, 0, 0, w, h); const px = g.getImageData(0, 0, w, h).data, d = new Uint16Array(w * h * 4), one = THREE.DataUtils.toHalfFloat(1), T = new Uint16Array(256);
+  for (let i = 0; i < 256; i++) T[i] = THREE.DataUtils.toHalfFloat(Math.min(6e4, 439 * Math.pow(i / 255, 4)));
+  for (let i = 0; i < w * h; i++) { d[i * 4] = T[px[i * 4]]; d[i * 4 + 1] = T[px[i * 4 + 1]]; d[i * 4 + 2] = T[px[i * 4 + 2]]; d[i * 4 + 3] = one; }
+  const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat, THREE.HalfFloatType); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.LinearSRGBColorSpace; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
+  r.setScissorTest(false); const p = new THREE.PMREMGenerator(r), e = p.fromEquirectangular(t).texture; p.dispose(); t.dispose(); r.setScissorTest(true); return e;
+}
+/** True when the page can draw in 3D. The context it opens is the one every scene then uses. */
+export const hasGL = () => { try { return !!gl(); } catch { return false; } };
+/** A photo studio for reflections: the real one when its picture is here, soft boxes for the first moments. */
 export function studio() {
   if (env || lost) return env;
+  if (photo) { env = fromPhoto(gl()); return env; }
+  room.then(i => { if (!i || lost) return; const was = env; env = null; studio(); if (env) { born++; if (was) setTimeout(() => was.dispose(), 2000); } });
   const s = new THREE.Scene(), box = (x, y, z, w, h, i, col = '#fff') => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(i), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
   s.background = new THREE.Color(.34, .33, .37);
   box(-6, 5, 5, 4, 7, 4.5, '#fff4e6'); box(7, 3, 3, 2, 8, 2.6, '#e8ecff'); box(0, 9, 0, 9, 4, 2.2); box(0, -6, 4, 12, 4, .35); box(3, 2, -8, 8, 5, 1.1);
   const r = gl(); r.setScissorTest(false); const p = new THREE.PMREMGenerator(r); env = p.fromScene(s, SMALL ? 0 : .03, .1, 100, { size: SMALL ? 64 : 128 }).texture; p.dispose(); r.setScissorTest(true); return env;
 }
+const tone = (r, s) => { const t = s.userData.tone ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping; if (r.toneMapping !== t) r.toneMapping = t; r.toneMappingExposure = s.userData.exposure || 1; };
 /** A view: looks like a renderer to a scene, draws with the shared one. Lowers its own sharpness when frames come late. */
 export function makeRenderer(canvas) {
   const g = canvas.getContext('2d'), v = {
     ratio: 1, q: 1, w: 0, h: 0, last: 0, slow: 0,
     setPixelRatio(r) { this.ratio = Math.min(r, SMALL ? 1.35 : 1.75); }, setSize(w, h) { this.w = w; this.h = h; this.fit(); },
     fit() { const k = this.ratio * this.q, w = Math.max(1, Math.round(this.w * k)), h = Math.max(1, Math.round(this.h * k)); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } },
-    prepare(scene, cam, textures = []) { const r = gl(); if (lost) return; for (const t of textures) t && r.initTexture(t); r.compile(scene, cam); },
+    prepare(scene, cam, textures = []) { const r = gl(); if (lost) return; tone(r, scene); for (const t of textures) t && r.initTexture(t); r.compile(scene, cam); },
     /** Builds the program for a material that is not hanging yet. */
-    early(scene, cam, m) { const o = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); o.visible = false; o.castShadow = o.receiveShadow = true; scene.add(o); if (!lost) return gl().compileAsync(scene, cam).catch(() => 0).then(() => { scene.remove(o); o.geometry.dispose(); }); },
+    early(scene, cam, m) { const o = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); o.visible = false; o.castShadow = o.receiveShadow = true; scene.add(o); tone(gl(), scene); if (!lost) return gl().compileAsync(scene, cam).catch(() => 0).then(() => { scene.remove(o); o.geometry.dispose(); }); },
     /** The same in small steps with a pause between them, so nothing on the page stops. */
-    async warm(scene, cam, pause) { const r = gl(), maps = new Set(); scene.traverse(o => { if (o.material) for (const k of ['map', 'bumpMap', 'alphaMap']) o.material[k] && maps.add(o.material[k]); }); for (const t of maps) { if (lost) return; r.initTexture(t); await pause(); } if (!lost) await r.compileAsync(scene, cam); await pause(); },
+    async warm(scene, cam, pause) { const r = gl(), maps = new Set(); scene.traverse(o => { if (o.material) for (const k of ['map', 'bumpMap', 'alphaMap']) o.material[k] && maps.add(o.material[k]); }); for (const t of maps) { if (lost) return; r.initTexture(t); await pause(); } tone(r, scene); if (!lost) await r.compileAsync(scene, cam); await pause();
+      // one picture the size of a pin builds what compiling cannot: the programs that draw the shadows
+      if (!lost && r.shadowMap.enabled) { let cast = false; scene.traverse(o => { cast ||= !!(o.isLight && o.castShadow); }); if (cast) { r.setViewport(0, 0, 1, 1); r.setScissor(0, 0, 1, 1); tone(r, scene); r.render(scene, cam); await pause(); } } },
     render(scene, cam) {
       if (lost) return; if (scene.environment && scene.userData.born !== born) { scene.userData.born = born; scene.environment = studio(); }
       const now = performance.now(), dt = now - this.last; this.last = now; if (dt < 120) { this.slow += ((dt > 24 ? 1 : 0) - this.slow) * .04; if (this.slow > .6 && this.q > .6) { this.q = Math.max(.6, this.q - .15); this.slow = 0; this.fit(); } }
       const r = gl(), w = canvas.width, h = canvas.height; if (w > RW || h > RH) { RW = Math.max(RW, w); RH = Math.max(RH, h); r.setSize(RW, RH, false); }
-      r.setViewport(0, 0, w, h); r.setScissor(0, 0, w, h); r.render(scene, cam); if (r.getContext().isContextLost()) return; g.clearRect(0, 0, w, h); g.drawImage(r.domElement, 0, RH - h, w, h, 0, 0, w, h);
+      r.setViewport(0, 0, w, h); r.setScissor(0, 0, w, h); tone(r, scene); r.render(scene, cam); if (r.getContext().isContextLost()) return; g.clearRect(0, 0, w, h); g.drawImage(r.domElement, 0, RH - h, w, h, 0, 0, w, h);
     },
   }; gl(); return v;
 }

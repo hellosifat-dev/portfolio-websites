@@ -36,6 +36,9 @@ export function bolts(el, say) {
   const size = () => { const w = el.clientWidth, h = el.clientHeight; if (!w || (w === W && h === H)) return; W = w; H = h; cw = W < 820 ? W * .46 : W / n; top = W < 820 ? 64 : 78; D = H - top - 34; max = D + 520; v.setPixelRatio(devicePixelRatio); v.setSize(W, H); cam.right = W; cam.bottom = -H; cam.updateProjectionMatrix(); kick(); };
   size(); new ResizeObserver(size).observe(el);
   function dye() { dyed = true; let i = 0; const one = () => { const b = B[i], p = paint(b.f.id, 0); b.u.uMap.value = tex(p.map); if (p.holes) { b.u.uHoles.value = tex(p.holes); b.u.uLace.value = 1; const k = new THREE.Color(b.f.colours[0][3]).convertLinearToSRGB(); b.u.uBack.value.set(k.r * .62, k.g * .5, k.b * .62); } b.dyed = true; b.to = D * (.34 + .2 * Math.abs(Math.sin(i * 2.4))); kick(); if (++i < n) setTimeout(one, REDUCE ? 0 : 90); }; one(); }
+  // the cloths are woven in quiet moments before the rack comes into view, so arriving costs nothing
+  { const idle = window.requestIdleCallback || (f => setTimeout(f, 120)); let k = 0; const next = () => { if (k < n) { paint(B[k++].f.id, 0); idle(next, { timeout: 900 }); } }; idle(next, { timeout: 900 }); }
+  v.warm(scene, cam, () => new Promise(r => setTimeout(r, 30))); // and the shader is built off the main thread
   onScreen(el, s => { seen = s; if (s && !dyed) dye(); kick(); }, '4% 0px');
   const metres = b => b.L / 200, tell = b => { store.set('cloth', b.f.id); dispatchEvent(new CustomEvent('cloth', { detail: b.f.id })); const m = metres(b); say.innerHTML = `<span>${b.f.name} from ${b.f.from}. ${m.toFixed(1)} metres, $${Math.round(m * b.f.price)}.</span> <a class="btn" href="fabrics.html#${b.f.id}">Feel this cloth</a>`; };
   const pull = (b, L) => { b.to = L; b.v = 0; lit = b.i; tags.forEach((t, i) => t.setAttribute('aria-pressed', i === b.i && L > 60)); kick(); };

@@ -71,7 +71,7 @@ if (hdr) {
   let last = scrollY;
   onFrame(() => {
     const y = scrollY, d = y - last;
-    hdr.classList.toggle('stuck', y > 40);
+    if ((y > 40) !== hdr.stuck) hdr.classList.toggle('stuck', hdr.stuck = y > 40);
     if (Math.abs(d) > 6) { hdr.classList.toggle('away', d > 0 && y > innerHeight * .6 && !root.classList.contains('menu-open')); last = y; }
     return false;
   });

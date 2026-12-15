@@ -1,7 +1,7 @@
 // The dress form: a body made from measurements, a cut bodice, sleeves, and skirts that are real simulated cloth.
-import { THREE, Cloth, clothMaterial, freeMaterial, studio, makeRenderer, tex, SMALL, ticks, cost } from './cloth.js';
+import { THREE, Cloth, clothMaterial, freeMaterial, studio, studioReady, makeRenderer, tex, SMALL, ticks, cost } from './cloth.js';
 import { fabric, paint, REPEAT } from './fabrics.js';
-import { pleats, noise, field, sewn, wearable } from './folds.js';
+import { pleats, noise, field, sewn, wearable, loaded } from './folds.js';
 import { BASE, LENGTHS } from './names.js';
 import { clamp, lerp, smooth, REDUCE } from './core.js';
 
@@ -64,8 +64,13 @@ const draw = (w, h, f) => { const c = document.createElement('canvas'); c.width 
 const scratch = (g, n, w, h, col, a, dx, dy) => { g.strokeStyle = col; for (let i = 0; i < n; i++) { g.globalAlpha = Math.random() * a; g.lineWidth = .4 + Math.random() * 1.4; const x = Math.random() * w, y = Math.random() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (Math.random() - .5) * dx, y + (Math.random() - .5) * dy); g.stroke(); } g.globalAlpha = 1; };
 const grain = () => draw(512, 256, (g, w, h) => { g.fillStyle = '#57301c'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 1.5) { g.strokeStyle = noise(y * .11, 3) > 0 ? '#2c130a' : '#8a5230'; g.globalAlpha = .12 + Math.random() * .3; g.lineWidth = .6 + Math.random() * 1.4; g.beginPath(); for (let x = 0; x <= w; x += 32) g.lineTo(x, y + noise(x / w * 4, y * .03, 4) * 9); g.stroke(); } g.globalAlpha = 1; scratch(g, 60, w, h, '#c08d62', .3, 40, 5); });
 const worn = () => draw(256, 256, (g, w, h) => { g.fillStyle = '#b0b0b0'; g.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { const x = Math.random() * w, y = Math.random() * h, r = 6 + Math.random() * 26, a = g.createRadialGradient(x, y, 0, x, y, r); a.addColorStop(0, i % 2 ? 'rgba(255,255,255,.22)' : 'rgba(90,90,90,.16)'); a.addColorStop(1, 'rgba(128,128,128,0)'); g.fillStyle = a; g.fillRect(x - r, y - r, r * 2, r * 2); } scratch(g, 160, w, h, '#fff', .6, 60, 6); });
-/** Unbleached linen: slubs in both directions, taped seams, a little yellow where hands take hold. */
-function linen() {
+// Photographs of real linen and walnut (Poly Haven, CC0), shared by every form on the page. The drawn ones stand in until they arrive.
+const shots = {}, waits = []; export const photos = () => Promise.all([...waits, ...loaded, studioReady]);
+const photo = (src, stand, rep = 1) => { if (shots[src]) return shots[src]; const t = shots[src] = tex(stand(), true); t.repeat.set(rep, rep); const i = new Image(); waits.push(new Promise(r => { i.onerror = r; i.onload = () => { t.image = i; t.needsUpdate = true; r(); }; })); i.src = src; return t; };
+/** Unbleached linen, photographed: slubs in both directions, over taped seams. */
+function linen() { const m = new THREE.MeshStandardMaterial({ map: photo('media/tex/linen.webp', () => draw(4, 4, g => { g.fillStyle = '#d8c7a8'; g.fillRect(0, 0, 4, 4); }), 4), roughness: .94 }); m.userData.weave = .9; m.userData.weaveRep = 1; m.userData.keep = true; return sewn(m, field('torso', {})); }
+/** The old drawn linen, kept for reference. */
+function drawnLinen() {
   const W = 1024, H = 512, map = draw(W, H, g => { g.fillStyle = '#d8c7a8'; g.fillRect(0, 0, W, H); for (let i = 0; i < 5200; i++) { const v = i & 1, x = Math.random() * W, y = Math.random() * H, l = 10 + Math.random() * 60; g.globalAlpha = .05 + Math.random() * .16; g.fillStyle = Math.random() > .5 ? '#f2e6cf' : '#9c8663'; v ? g.fillRect(x, y, 1, l) : g.fillRect(x, y, l, 1); } g.globalAlpha = 1; for (let i = 0; i < 26; i++) { const x = Math.random() * W, y = Math.random() * H, r = 40 + Math.random() * 90, a = g.createRadialGradient(x, y, 0, x, y, r); a.addColorStop(0, 'rgba(150,116,66,.09)'); a.addColorStop(1, 'rgba(150,116,66,0)'); g.fillStyle = a; g.fillRect(x - r, y - r, r * 2, r * 2); } });
   const t = tex(map, true), b = tex(draw(512, 512, (g, w, h) => { g.fillStyle = '#777'; g.fillRect(0, 0, w, h); for (let i = 0; i < w; i += 4) { g.globalAlpha = .25 + Math.random() * .3; g.fillStyle = '#000'; g.fillRect(i, 0, 1.6, h); g.fillRect(0, i, w, 1.6); } g.fillStyle = '#fff'; for (let i = 0; i < 260; i++) { g.globalAlpha = .4; const l = 20 + Math.random() * 60; i & 1 ? g.fillRect(Math.random() * w, Math.random() * h, 2.2, l) : g.fillRect(Math.random() * w, Math.random() * h, l, 2.2); } }));
   t.repeat.set(1, 1); b.repeat.set(2, 2); return sewn(new THREE.MeshStandardMaterial({ map: t, roughness: .96, bumpMap: b, bumpScale: .8 }), field('torso', {}));
@@ -76,9 +81,9 @@ function plate() { const g = new THREE.LatheGeometry([[0, 1.5], [3.6, 1.35], [4.
 export class Form {
   constructor(canvas, { turn = true, zoom = 1, shadow = 2048, preserve = false } = {}) {
     this.canvas = canvas; const r = this.r = makeRenderer(canvas, { preserve }); this.zoom = zoom;
-    const s = this.scene = new THREE.Scene(); s.environment = studio(r); s.environmentIntensity = .52;
+    const s = this.scene = new THREE.Scene(); s.environment = studio(r); s.environmentIntensity = .5; s.userData.tone = true; s.userData.exposure = 1.1;
     this.cam = new THREE.PerspectiveCamera(22, 1, .1, 60);
-    const sun = this.sun = new THREE.DirectionalLight('#fff0da', 2.75); sun.position.set(-4.3, 7.2, 4.2); sun.target.position.set(0, 1.9, 0); sun.castShadow = true; sun.shadow.mapSize.setScalar(SMALL ? 640 : shadow); sun.shadow.bias = -.0005; sun.shadow.normalBias = .02; sun.shadow.radius = 5;
+    const sun = this.sun = new THREE.DirectionalLight('#fff0da', 2.75); sun.position.set(-4.4, 6.9, 4); sun.target.position.set(0, 1.9, 0); sun.castShadow = true; sun.shadow.mapSize.setScalar(SMALL ? 640 : shadow); sun.shadow.bias = -.0005; sun.shadow.normalBias = .02; sun.shadow.radius = 5;
     Object.assign(sun.shadow.camera, { left: -3.6, right: 3.6, top: 3.4, bottom: -3.2, near: 1, far: 20 }); s.add(sun, sun.target);
     const rim = new THREE.DirectionalLight('#dfe6ff', .9); rim.position.set(4, 4, -4); s.add(rim);
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: .26 })); floor.rotation.x = -PI / 2; floor.receiveShadow = true; s.add(floor);
@@ -101,7 +106,7 @@ export class Form {
     const up = () => { x = null; c.classList.remove('held'); }; c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
   }
   makeStand() {
-    const brass = new THREE.MeshStandardMaterial({ color: '#c79a52', roughness: .27, metalness: 1, roughnessMap: tex(worn()) }), wood = new THREE.MeshPhysicalMaterial({ color: '#fff', map: tex(grain(), true), roughness: .5, clearcoat: .35, clearcoatRoughness: .3 }), turned = p => new THREE.LatheGeometry(new THREE.SplineCurve(p.map(([a, b]) => new THREE.Vector2(a * U, b * U))).getPoints(p.length * 5), 56), add = (g, m, y, p = this.stand) => { const o = new THREE.Mesh(g, m); o.position.y = y * U; o.castShadow = true; p.add(o); return o; };
+    const brass = new THREE.MeshStandardMaterial({ color: '#c79a52', roughness: .27, metalness: 1, roughnessMap: tex(worn()) }), wood = new THREE.MeshPhysicalMaterial({ color: '#fff', map: photo('media/tex/wood.webp', grain), roughness: .55, clearcoat: .5, clearcoatRoughness: .22 }), turned = p => new THREE.LatheGeometry(new THREE.SplineCurve(p.map(([a, b]) => new THREE.Vector2(a * U, b * U))).getPoints(p.length * 5), 56), add = (g, m, y, p = this.stand) => { const o = new THREE.Mesh(g, m); o.position.y = y * U; o.castShadow = true; p.add(o); return o; };
     add(new THREE.CylinderGeometry(1.1 * U, 1.1 * U, 90 * U, 24), brass, 45); add(turned([[16.6, 0], [17.4, .5], [17.2, 1.5], [15.6, 2.2], [15, 2.5], [14.6, 2.3], [10, 3.1], [6.2, 4.4], [5.6, 4.9], [5.8, 5.5], [4.6, 6.1], [3.2, 8], [2.6, 10.4], [1.6, 10.8]]), wood, 0);
     add(turned([[1.1, 0], [2.1, .1], [2.2, .7], [1.7, 1.1], [1.7, 2.2], [2, 2.6], [1.9, 3], [1.1, 3.1]]), brass, 10.6); { const s = add(new THREE.CylinderGeometry(.45 * U, .45 * U, 3.4 * U, 12), brass, 60); s.rotation.x = PI / 2; s.position.z = 1.8 * U; const k = add(new THREE.SphereGeometry(1.1 * U, 16, 12), brass, 60); k.position.z = 3.8 * U; k.scale.z = .6; add(turned([[1.1, -2], [1.8, -1.8], [1.8, 1.8], [1.1, 2]]), brass, 60); }
     { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), a = g.createRadialGradient(64, 64, 20, 64, 64, 64); a.addColorStop(0, 'rgba(36,16,40,.62)'); a.addColorStop(.45, 'rgba(36,16,40,.4)'); a.addColorStop(1, 'rgba(36,16,40,0)'); g.fillStyle = a; g.fillRect(0, 0, 128, 128); const f = this.under = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex(c, true), transparent: true, depthWrite: false })); f.rotation.x = -PI / 2; f.position.y = .004; f.scale.setScalar(52 * U); this.stand.add(f); }
@@ -195,12 +200,12 @@ export class Form {
     const hipV = (top - B.hipY) / len, hipR = (m.hip + 6) / (2 * PI), w0 = (m.waist + 5) / (2 * PI), kneeV = (top - 52 * k) / len, seed = g.fabric.length + T.length + g.length.length;
     // how far the middle of the folds stands from the body, and how deep the folds are, in cm
     const wide = v => T === 'full' ? lerp(w0, w0 + (15 + 19 * st) * Math.pow(Math.min(len, 95) / 70, .6), Math.pow(smooth(-.5, 1, v) * 1.18 - .18, .82)) : T === 'aline' ? (v < hipV ? lerp(w0, hipR, Math.sin(v / hipV * PI / 2)) : hipR + (v - hipV) * len * (.12 + .1 * st)) : T === 'column' ? (v < hipV ? lerp(w0, hipR, Math.sin(v / hipV * PI / 2)) : hipR * (1 - .1 * smooth(hipV, kneeV, v) + .05 * smooth(kneeV, 1, v))) : v < hipV ? lerp(w0, hipR, Math.sin(v / hipV * PI / 2)) : v < kneeV ? lerp(hipR, hipR * .88, smooth(hipV, kneeV, v)) : lerp(hipR * .88, hipR * 1.95, Math.pow((v - kneeV) / Math.max(.12, 1 - kneeV), 1.25));
-    const many = pleats(T === 'full' ? 24 : 15, seed, .5), few = pleats(T === 'full' ? 15 : T === 'trumpet' ? 11 : T === 'aline' ? 10 : 6, seed + 4, .75);
-    const deep = v => T === 'full' ? 1.5 + (8 - 2.6 * st) * v : T === 'aline' ? Math.max(0, v - hipV * .6) * (8.2 - st * 3.6) * Math.min(1.2, len / 80) : T === 'trumpet' ? smooth(kneeV - .08, 1, v) * (5 - st * 1.6) : .4 + 2.5 * Math.max(0, v - hipV * .5) * (1.25 - st);
-    const at = (th, v) => { const lean = .05 * Math.sin(th * 3 + seed) * v, a = many(th + lean), b = few(th + lean + noise(th * 1.5, v * 1.3 + seed) * .03); return lerp(a, b, smooth(.12, .6, v)) * smooth(0, .07, v); };
+    const many = pleats(T === 'full' ? 24 : 15, seed, .75), few = pleats(T === 'full' ? 14 : T === 'trumpet' ? 11 : T === 'aline' ? 10 : 6, seed + 4, .9);
+    const deep = v => T === 'full' ? 1.5 + (8 - 2.6 * st) * v : T === 'aline' ? .5 * smooth(hipV * .5, hipV, v) + Math.max(0, v - hipV * .6) * (8.2 - st * 3.6) * Math.min(1.2, len / 80) : T === 'trumpet' ? 1.1 * smooth(hipV * .6, kneeV, v) * (1.2 - st * .5) + smooth(kneeV - .08, 1, v) * (6 - st * 1.6) : .5 + 2.9 * Math.max(0, v - hipV * .5) * (1.25 - st);
+    const at = (th, v) => { const lean = (.06 * Math.sin(th * 3 + seed) + .05 * noise(th * .8 + seed, v * 2)) * v, a = many(th + lean), b = few(th + lean + noise(th * 1.5, v * 1.3 + seed) * .03); return lerp(a, b, smooth(.12, .6, v)) * smooth(0, .07, v); };
     const o = [0, 0, 0], cloth = new Cloth({ nu, nv, w: 1, h: len * U, loop: true, place: (u, v, p) => {
       const th = -PI + u * 2 * PI, y = top - v * len, [a, b] = B.ring(Math.max(y, 80 * k)), mid = (a + b) / 2, R = wide(v), d = deep(v), f = at(th, v), over = Math.max(.95, R - mid) + Math.max(0, d * .55) + d * f;
-      B.at(th, Math.max(y, 80 * k), v === 0 ? .9 : Math.max(.8, over), o); const hemDrop = T === 'column' ? 0 : f * d * .12 * v; p[0] = o[0] * U; p[1] = (y + hemDrop) * U; p[2] = o[2] * U;
+      B.at(th, Math.max(y, 80 * k), v === 0 ? .9 : Math.max(.8, over), o); const hemDrop = (T === 'column' ? f * d * .06 : f * d * (T === 'full' ? .3 : .22)) * v + noise(u * 5, seed * .37 + 11, 5) * Math.min(len, 100) * .024 * v * v * (1 - st * .4); p[0] = o[0] * U; p[1] = (y + hemDrop) * U; p[2] = o[2] * U;
     } });
     for (let i = 0; i < nu; i++) { cloth.pin(i); cloth.pin(i + nu, false); }
     this.settleInto(cloth); cloth.skin = .75; let round = 0; { const H = cloth.home, j = (nv - 1) * nu; for (let i = 0; i < nu; i++) { const a = (j + i) * 3, b = (j + (i + 1) % nu) * 3; round += Math.hypot(H[a] - H[b], H[a + 1] - H[b + 1], H[a + 2] - H[b + 2]) / U; } }
