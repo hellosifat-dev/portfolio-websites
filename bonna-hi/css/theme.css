@@ -1,0 +1,17 @@
+/* Hi, inner pages: river light, deep teal, one sail of orange */
+:root{--bg:#f3f5ee;--paper:#e3ecdf;--ink:#0f3f47;--display:"Newsreader",Georgia,serif;--serif:"Newsreader",Georgia,serif;--sans:"Hanken Grotesk",system-ui,sans-serif}
+body{color:#0f3f47}.inner h1 em,.inner h2 em,.telling h2 em,.desk h2 em{color:#1d7180}h1,h2{font-weight:300!important;letter-spacing:-.035em}
+.logo,.nav{background:#ffffffe8;color:#0f3f47;box-shadow:0 2px 14px #0f3f4722}.nav a{color:#0f3f47}.nav a:hover{background:#d3e4dd}.nav a[aria-current]{background:#0f3f47;color:#f3f5ee}.burger{background:#0f3f47;color:#f3f5ee}
+.btn{background:#b94423;color:#fff}.telling .btn{background:#b94423;color:#fff}
+.menu a{border-color:#a9c3bf}.menu a:hover,.menu a:focus-visible,.menu a[aria-current]{color:#0f3f47}.menu a::before{opacity:.35}
+.order-intro,.brief-head p,.about-cols div p,.total span,.shown-list em,.desk-hint{color:#3d6067}
+.inner .chip span{border-color:#a9c3bf}.chip input:checked+span,.chip input:checked~span{background:#0f3f47!important;color:#f3f5ee!important;border-color:#0f3f47!important}
+input:not([type=radio]):not([type=range]),textarea{background:#fffdf7;border-color:#a9c3bf;color:#0f3f47}input:focus,textarea:focus{border-color:#1d7180}.err{color:#a8231b}[aria-invalid=true]{border-color:#a8231b!important}
+.total{border-color:#a9c3bf}.total strong,.ticket-price,.briefform .range output,.thanks,.shown-list span{color:#1d7180}.shown-list li{border-color:#a9c3bf}.shown-list li:hover{background:linear-gradient(90deg,#d3e4dd,transparent 70%)}
+.pick:has(input:checked){outline-color:#1d7180}.pick:has(input:focus-visible){outline-color:#0f3f47}:focus-visible{outline-color:#1d7180}.pick span{color:#fff;font:400 17px var(--serif);text-transform:none;line-height:1.05}
+.pick i{filter:saturate(.85) brightness(.82)}.ticket{box-shadow:0 26px 46px -24px #0f3f4799}.new-art{background:#f3f5ee}.plate{background:#0f3f47;color:#fff}.plate .plate-text h1 em{color:#ffe0a0}.plate .chip span{border-color:#ffffff90;color:#fff}
+.menu b,.foot-strips b,.foot-strips span,.mega{font-family:"Newsreader",Georgia,serif}.foot{color:#0f3f47}
+.logo{font-style:italic;font-weight:400;font-size:25px}.menu b,.mega{text-transform:none;font-weight:300;letter-spacing:-.04em}.desk-top{background:repeating-linear-gradient(2deg,#8fb3a8 0 34px,#86aa9f 34px 36px,#93b7ac 36px 70px);box-shadow:inset 0 0 0 10px #4f7d78,inset 0 30px 60px rgba(0,0,0,.14)}.total strong,.ticket-price{font-weight:300}.shown-list span{font-weight:400}
+.new-art img{border-radius:0 0 50% 50%/0 0 12% 12%}.foot{background:#0f3f47;color:#eef6ef}
+.pencil-head p{color:inherit;opacity:.85}.plate:not(.lost) .mega{display:none}.plate .chip input:checked+span,.plate .chip input:checked~span{background:#fff!important;color:#1d1512!important;border-color:#fff!important}.plate .cap-bn{color:#ffe0a0}
+.wall{background:linear-gradient(180deg,var(--sw4) 0 74%,#5d7f7a 74% 75%,#7fa39b 75%)}

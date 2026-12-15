@@ -1,24 +1,24 @@
-# Bonna
+# By the water
 
-Six paintings follow one woman through the seasons of Bengal.
+A river journal from the haor to the Bay of Bengal, painted on real moving water.
 
-![Bonna website preview](preview.jpg)
+**Live:** https://hi.bonna.cloud
 
-## About
+![By the water](preview.jpg)
 
-- Scroll through the six paintings or use the season wheel to select one.
-- Open a season to compare pencil and colour, read the field notes and copy palette colours.
-- Try a paper and frame combination or estimate the cost of a commission.
-- The gallery supports keyboard navigation, touch, reduced motion and still images when WebGL is unavailable.
+- Touch the water in any painting: it is a small height field, so rings spread, reflect and catch the sun.
+- Scroll and the tide comes up, foam first, with the next page underneath.
+- Pull a boat down the chart past seven landings, or let the current take it.
+
+Built with plain HTML, CSS and JavaScript modules. The pictures are drawn by one WebGL 2 file, `js/stage.js`, with no libraries. Without WebGL or with reduced motion the site shows still paintings and everything stays usable.
 
 ## Run locally
 
-Run `npx serve .` from this folder and open the local address it prints. No build is required.
-For a single painting, open `/season.html?s=borsha`. The image paths, face positions and eye positions are in `js/data.js`. The artwork uses 3:2 JPEGs.
+Run `npx serve .` in this folder and open the address it prints. There is no build step. Pictures and their focus points are in `js/shots.js` and `js/data.js`.
 
-This is a fictional portfolio. The forms validate locally and display sample confirmations. They do not submit orders or send email.
+This is a fictional artist. The forms check themselves in the page and send nothing.
 
-The code is available under the [MIT license](LICENSE).
+Code under the [MIT license](LICENSE).
 
 [All demos](https://sifat.codes/#websites) · [Instagram](https://www.instagram.com/sifat.ahmed_/) · hello@sifat.email
 
