@@ -1,7 +1,7 @@
 // The table: one WebGL canvas that looks straight down on the page. 100 pixels of page are one unit of table, so things
 // stay exactly where the layout puts them. Objects have weight: they fall, slide, bump, stack, lean and can be thrown.
 import * as THREE from '../vendor/three.min.js';
-import { studio, light, touch, caustic, pack } from './surface.js';
+import { studio, light, photo, touch, caustic, pack } from './surface.js';
 
 const UP = new THREE.Vector3(0, 1, 0), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), va = new THREE.Vector3();
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), small = () => innerWidth < 760;
@@ -33,7 +33,7 @@ export class Table {
     const r = (this.renderer = new THREE.WebGLRenderer({ canvas: c, alpha: true, antialias: true, powerPreference: 'high-performance' }));
     r.outputColorSpace = THREE.SRGBColorSpace; r.shadowMap.enabled = true; r.shadowMap.autoUpdate = false; r.setClearColor(0, 0);
     const s = (this.scene = new THREE.Scene()); this.cam = new THREE.PerspectiveCamera(40, 1, 0.5, 60); this.cam.up.set(0, 0, -1);
-    this.env = studio(r); light(s, r, this.env);
+    this.env = studio(r); light(s, r, this.env); photo(r, s, () => this.wake?.());
     s.add(new THREE.HemisphereLight(0xffffff, 0xcfc6e8, 0.55));
     const l = (this.sun = new THREE.DirectionalLight(0xfff1dc, 2.0)); l.castShadow = true; l.shadow.mapSize.setScalar(small() ? 1024 : 2048); l.shadow.bias = -0.0009; l.shadow.normalBias = 0.03; s.add(l, l.target);
     const g = (this.ground = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ opacity: 0.4, color: 0x0c0818 }))); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; s.add(g);

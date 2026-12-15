@@ -32,6 +32,12 @@ export function studio(renderer) {
   add(1.6, 0.1, 17, [3.4, 3.1, 2.7], 9, 17.6, 1); add(13, 0.1, 1.1, [2.4, 2.4, 2.6], 1, 17.6, 12);
   const pm = new THREE.PMREMGenerator(renderer), t = pm.fromScene(s, 0.012).texture; pm.dispose(); s.traverse((m) => { m.geometry?.dispose(); m.material?.dispose(); }); return t;
 }
+/** A photographed studio (Poly Haven, CC0), stored as RGBE bytes. It replaces the built one when it has arrived. */
+let PHOTO = null;
+export function photo(renderer, scene, wake) {
+  PHOTO ||= fetch(new URL('../img/light/studio.rgbe', import.meta.url)).then((r) => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then((buf) => { const v = new DataView(buf), w = v.getUint16(4, true), h = v.getUint16(6, true), b = new Uint8Array(buf, 8), f = new Float32Array(w * h * 4); for (let i = 0; i < w * h; i++) { const e = b[i * 4 + 3], k = e ? Math.pow(2, e - 136) : 0; f[i * 4] = b[i * 4] * k; f[i * 4 + 1] = b[i * 4 + 1] * k; f[i * 4 + 2] = b[i * 4 + 2] * k; f[i * 4 + 3] = 1; } return { w, h, f }; });
+  PHOTO.then(({ w, h, f }) => { const t = new THREE.DataTexture(f, w, h, THREE.RGBAFormat, THREE.FloatType); t.mapping = THREE.EquirectangularReflectionMapping; t.flipY = true; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; const pm = new THREE.PMREMGenerator(renderer), e = pm.fromEquirectangular(t).texture; pm.dispose(); t.dispose(); scene.environment = e; scene.environmentRotation.y = 2.2; wake?.(); }).catch(() => {});
+}
 /** The same light on the table and in the air. */
 export function light(scene, renderer, env) { scene.environment = env; scene.environmentIntensity = 0.8; renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 0.84; renderer.shadowMap.type = THREE.BasicShadowMap; }
 

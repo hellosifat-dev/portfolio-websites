@@ -27,5 +27,6 @@ Open `index.html` through any static server, for example `npx serve`.
 
 - [three.js](https://threejs.org/) r187, MIT, in `vendor/`
 - Fonts: Caprasimo and Albert Sans, SIL Open Font License, from Google Fonts
+- Studio lighting: "Studio Small 09" HDRI from [Poly Haven](https://polyhaven.com), CC0, in `img/light/`
 
 People, brands, addresses and numbers are invented. MIT licence. Website by [Sifat Ahmed](https://sifat.codes/).
