@@ -1,154 +1,32 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bonna by the river · Six seasons of Bengal</title>
-<meta name="description" content="The portfolio of illustrator Bonna. One girl painted through the six seasons of Bengal, with prints, process and commissions.">
-<link rel="canonical" href="https://hi.bonna.cloud/">
-<meta name="theme-color" content="#120e0c">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23120e0c'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%23ffd23f' stroke-width='6' stroke-dasharray='13 4.8'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23d8362b'/%3E%3C/svg%3E">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Bonna">
-<meta property="og:title" content="Bonna: one girl, six seasons of Bengal">
-<meta property="og:description" content="An illustrated portfolio that changes with the weather. Six paintings, prints and commissions.">
-<meta property="og:url" content="https://hi.bonna.cloud/">
-<meta property="og:image" content="https://hi.bonna.cloud/og.jpg">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,500&family=Hind+Siliguri:wght@500;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Bonna","jobTitle":"Illustrator","url":"https://hi.bonna.cloud/","address":{"@type":"PostalAddress","addressLocality":"Dhaka","addressCountry":"BD"}}</script>
-</head>
-<body class="home hi">
-<a class="skip" href="#main">Skip to content</a>
-<header class="top">
-  <a class="logo" href="index.html" aria-label="Bonna, home"><span class="logo-ring" aria-hidden="true"></span>Bonna</a>
-  <nav class="nav" aria-label="Main">
-    <a href="index.html" aria-current="page">Seasons</a>
-    <a href="prints.html">Prints</a>
-    <a href="commission.html">Commission</a>
-    <a href="about.html">About</a>
-  </nav>
-  <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><span class="sr">Menu</span><i></i><i></i></button>
-</header>
-<div class="menu" id="menu" hidden>
-  <nav aria-label="Menu">
-    <a href="index.html" aria-current="page"><b>Seasons</b><span>the six paintings</span></a>
-    <a href="prints.html"><b>Prints</b><span>numbered, on cotton rag</span></a>
-    <a href="commission.html"><b>Commission</b><span>ask for a painting</span></a>
-    <a href="about.html"><b>About</b><span>the studio in Old Dhaka</span></a>
-    <a href="mailto:studio@bonna.example"><b>Write</b><span>studio@bonna.example</span></a>
-  </nav>
-</div>
-
-<main id="main">
-  <section class="year" id="year" aria-label="The six seasons">
-    <div class="pin">
-      <canvas class="stage" id="stage" aria-hidden="true"></canvas>
-      <canvas class="air" id="air" aria-hidden="true"></canvas>
-      <div class="cover"><img fetchpriority="high" src="img/river.jpg" alt="Bonna by the river"><div class="opening"><span lang="bn">বন্যা &nbsp; ✳ &nbsp; ছয় ঋতু</span><h2>Bonna by the river</h2><p>A year along the water</p><a class="begin" href="#gallery">Explore the paintings &nbsp; ↓</a></div></div>
-      <div class="shade" aria-hidden="true"></div>
-      <h1 class="sr">Bonna, illustrator. One girl, six seasons of Bengal.</h1>
-      <div class="mega" id="mega" aria-hidden="true"></div>
-      
-      <article class="cap" id="cap" aria-live="polite">
-        <p class="cap-bn" lang="bn"></p>
-        <h2 class="cap-en"></h2>
-        <p class="cap-line"></p>
-        <a class="btn" href="season.html?s=grishmo">Open this painting</a>
-      </article>
-      <ol class="rail" id="rail" aria-label="Jump to a season"></ol>
-      <p class="hint" aria-hidden="true"><span></span>scroll</p>
-    </div>
-  </section>
-
-  <section class="gallery" id="gallery"><h2>Six seasons <em lang="bn">ছয় ঋতু</em></h2><div id="gallery-list"></div></section><figure class="new-art"><img loading="lazy" src="img/studio.jpg" alt="Bonna painting at the window"><figcaption>Morning in the studio · Gouache on paper</figcaption></figure><section class="wheel" id="wheel">
-    <div class="wheel-text">
-      <h2>The year is a wheel.<br><em>Turn it.</em></h2>
-      <p class="wheel-intro">The Bengali calendar has six seasons of two months each. Drag the wheel, or use the arrows, and the page takes that season's colours and air.</p>
-      <div class="wheel-card" id="wcard" aria-live="polite">
-        <p class="wc-bn" lang="bn"></p>
-        <h3 class="wc-name"></h3>
-        <p class="wc-months"></p>
-        <p class="wc-line"></p>
-        <ul class="swatches" id="swatches" aria-label="Palette, press a colour to copy it"></ul>
-        <p class="copied" id="copied" role="status"></p>
-        <div class="wheel-ctl">
-          <button type="button" class="round" id="wprev" aria-label="Previous season">&#8592;</button>
-          <button type="button" class="round" id="wnext" aria-label="Next season">&#8594;</button>
-          <a class="btn" id="wopen" href="season.html?s=grishmo">Open the painting</a>
-        </div>
-      </div>
-    </div>
-    <div class="wheel-wrap">
-      <div class="dial" id="dial" role="img" aria-label="A wheel of the six paintings"></div>
-      <span class="needle" aria-hidden="true"></span>
-    </div>
-  </section>
-
-  <section class="pencil" id="pencil">
-    <div class="pencil-head">
-      <h2>Every painting starts <em>grey</em>.</h2>
-      <p>Pull the brush across to see the drawing under the colour. Three weeks of work sit between the two sides.</p>
-    </div>
-    <div class="easel" id="easel">
-      <canvas id="sketch" aria-hidden="true"></canvas>
-      <div class="brush" id="brush" role="slider" tabindex="0" aria-label="How much of the pencil drawing shows" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span></span></div>
-      <span class="tag tag-l">pencil, day 1</span><span class="tag tag-r">gouache, day 21</span>
-    </div>
-    <ol class="steps">
-      <li><b>Walk</b><span>I go and stand in the weather first. Notes, not photographs.</span></li>
-      <li><b>Draw</b><span>One pencil drawing, full size, on stretched cotton paper.</span></li>
-      <li><b>Ground</b><span>A single flat colour over everything. It decides the season.</span></li>
-      <li><b>Paint</b><span>Light over dark, face last, and no white from the tube.</span></li>
-    </ol>
-  </section>
-
-  <section class="line" id="line">
-    <div class="line-head">
-      <h2>Hung out <em>to dry</em>.</h2>
-      <p>Numbered prints of all six, pegged on the studio line. Push them, they swing.</p>
-      <a class="btn btn-dark" href="prints.html">See sizes and frames</a>
-    </div>
-    <div class="rope" id="rope" tabindex="0" aria-label="Prints on a line, drag sideways">
-      <svg class="string" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 Q500 50 1000 8" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
-      <div class="pegs" id="pegs"></div>
-    </div>
-  </section>
-
-  <section class="ask" id="ask">
-    <h2>Have a face, a place or a season <em>in mind?</em></h2>
-    <form class="quick" data-form="quick" novalidate>
-      <fieldset>
-        <legend>What should I paint?</legend>
-        <div class="chips" id="jobs"></div>
-      </fieldset>
-      <label class="range">How soon do you need it?
-        <input type="range" id="rush" min="0" max="2" step="1" value="0" aria-describedby="rushout">
-        <output id="rushout">No hurry</output>
-      </label>
-      <p class="estimate">About <strong id="est">৳45,000</strong> and <strong id="estd">18 working days</strong>.</p>
-      <a class="btn btn-big" id="askgo" href="commission.html?job=cover">Start the brief</a>
-    </form>
-  </section>
-</main>
-
-<footer class="foot">
-  <div class="foot-strips" id="fstrips" aria-hidden="true"></div>
-  <div class="foot-grid">
-    <p class="foot-word" aria-hidden="true">বন্যা</p>
-    <ul>
-      <li><a href="prints.html">Prints</a></li>
-      <li><a href="commission.html">Commission a painting</a></li>
-      <li><a href="about.html">About the studio</a></li>
-      <li><a href="mailto:studio@bonna.example">studio@bonna.example</a></li>
-    </ul>
-    <p class="fine">© 2026 Bonna. Studio at 14 Shankhari Bazar Lane, Old Dhaka, by appointment.<br><a href="https://sifat.codes/">Website by Sifat Ahmed</a></p>
-  </div>
-</footer>
-<div class="curtain" id="curtain" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-<script type="module" src="js/home.js"></script>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>By the water · A travel journal by Bonna</title><meta name="description" content="A journey through Bangladesh by train, ferry and foot, from the lotus ponds of the delta to the Bay of Bengal.">
+<link rel="canonical" href="https://hi.bonna.cloud/"><meta property="og:image" content="https://hi.bonna.cloud/og.jpg">
+<link rel="stylesheet" href="css/collection.css"><script defer src="js/collection.js"></script></head>
+<body class="hi" id="top"><a class="skip" href="#main">Skip to collection</a>
+<header><a class="brand" href="#top"><svg viewBox="0 0 90 48" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M27 23a16 16 0 0 1 32 0M2 25q10 -6 21 0t21 0t21 0t21 0M2 35q10 -6 21 0t21 0t21 0t21 0"/></svg>Bonna</a><nav><a href="#main">Journal</a><a href="#about">About</a></nav></header>
+<section class="hero"><div class="scene"><img style="--x:30%" fetchpriority="high" src="img/river.jpg" alt="Bonna · Last ferry"></div>
+<div class="intro"><small>A travel journal by Bonna</small><h1>By the<br><i>water</i></h1>
+<a class="go" href="#main">Read the journal <span>↓</span></a></div>
+<div class="tide"></div></section>
+<main id="main"><div class="line"><h2>Field notes</h2><small id="total">15 works</small></div>
+<div class="filters"><button aria-pressed="true" value="All">All</button><button aria-pressed="false" value="River">River</button><button aria-pressed="false" value="Wetlands">Wetlands</button><button aria-pressed="false" value="Coast">Coast</button></div>
+<div class="grid"><article data-x="30" data-group="River"><button aria-label="Enlarge Last ferry"><img style="--x:30%" loading="lazy" src="img/river.jpg" alt="Bonna · Last ferry"><span>↗</span></button><div class="caption"><small>01 &nbsp; / &nbsp; River</small><h3>Last ferry</h3><p>The boat turns towards the village just as the sun slips behind a thin strip of cloud.</p></div></article>
+<article data-x="30" data-group="River"><button aria-label="Enlarge First crossing"><img style="--x:30%" loading="lazy" src="img/portrait-9.jpg" alt="Bonna · First crossing"><span>↗</span></button><div class="caption"><small>02 &nbsp; / &nbsp; River</small><h3>First crossing</h3><p>A kingfisher skims the water hyacinths. The ferry leaves its first long ripple of the morning.</p></div></article>
+<article data-x="80" data-group="Wetlands"><button aria-label="Enlarge Lotus season"><img style="--x:80%" loading="lazy" src="img/portrait-10.jpg" alt="Bonna · Lotus season"><span>↗</span></button><div class="caption"><small>03 &nbsp; / &nbsp; Wetlands</small><h3>Lotus season</h3><p>The stems are still wet. In the pond behind her, the last unopened buds stand above the pads.</p></div></article>
+<article data-x="71" data-group="Coast"><button aria-label="Enlarge Where the tide turns"><img style="--x:71%" loading="lazy" src="img/portrait-15.jpg" alt="Bonna · Where the tide turns"><span>↗</span></button><div class="caption"><small>04 &nbsp; / &nbsp; Coast</small><h3>Where the tide turns</h3><p>Fishing boats rest on the sand. The first wash of foam reaches the hem of her green sari.</p></div></article>
+<article data-x="27" data-group="River"><button aria-label="Enlarge Window seat"><img style="--x:27%" loading="lazy" src="img/portrait-19.jpg" alt="Bonna · Window seat"><span>↗</span></button><div class="caption"><small>05 &nbsp; / &nbsp; River</small><h3>Window seat</h3><p>On the way to the ferry, a cup of tea and the blur of rice fields beyond the train window.</p></div></article>
+<article data-x="50" data-group="River"><button aria-label="Enlarge Bamboo crossing"><img style="--x:50%" loading="lazy" src="img/44.png" alt="Bonna · Bamboo crossing"><span>↗</span></button><div class="caption"><small>06 &nbsp; / &nbsp; River</small><h3>Bamboo crossing</h3><p>Two bamboo rails mark the path over the water. Each step sets the slats tapping.</p></div></article>
+<article data-x="50" data-group="River"><button aria-label="Enlarge Floating market"><img style="--x:50%" loading="lazy" src="img/36.png" alt="Bonna · Floating market"><span>↗</span></button><div class="caption"><small>07 &nbsp; / &nbsp; River</small><h3>Floating market</h3><p>Boats nudge one another by the landing. The air smells of lotus stems and crushed leaves.</p></div></article>
+<article data-x="50" data-group="Wetlands"><button aria-label="Enlarge Along the canal"><img style="--x:50%" loading="lazy" src="img/38.png" alt="Bonna · Along the canal"><span>↗</span></button><div class="caption"><small>08 &nbsp; / &nbsp; Wetlands</small><h3>Along the canal</h3><p>A pair of ducks draws two lines through the reflection of a bridge.</p></div></article>
+<article data-x="50" data-group="Wetlands"><button aria-label="Enlarge At low tide"><img style="--x:50%" loading="lazy" src="img/46.png" alt="Bonna · At low tide"><span>↗</span></button><div class="caption"><small>09 &nbsp; / &nbsp; Wetlands</small><h3>At low tide</h3><p>The water has drawn back from the mangroves. Roots break the surface like rows of little pencils.</p></div></article>
+<article data-x="50" data-group="Coast"><button aria-label="Enlarge Shell basket"><img style="--x:50%" loading="lazy" src="img/47.png" alt="Bonna · Shell basket"><span>↗</span></button><div class="caption"><small>10 &nbsp; / &nbsp; Coast</small><h3>Shell basket</h3><p>A tide line of shells lies under the palms. The smallest ones are striped like folded fans.</p></div></article>
+<article data-x="50" data-group="Coast"><button aria-label="Enlarge Before the squall"><img style="--x:50%" loading="lazy" src="img/39.png" alt="Bonna · Before the squall"><span>↗</span></button><div class="caption"><small>11 &nbsp; / &nbsp; Coast</small><h3>Before the squall</h3><p>The sea turns the colour of slate. White water rises over the rocks and falls back in sheets.</p></div></article>
+<article data-x="50" data-group="Coast"><button aria-label="Enlarge Beacon"><img style="--x:50%" loading="lazy" src="img/45.png" alt="Bonna · Beacon"><span>↗</span></button><div class="caption"><small>12 &nbsp; / &nbsp; Coast</small><h3>Beacon</h3><p>A red tower stands against the violet sky. The lantern comes on before the last orange light fades.</p></div></article>
+<article data-x="50" data-group="River"><button aria-label="Enlarge The evening sail"><img style="--x:50%" loading="lazy" src="img/37.png" alt="Bonna · The evening sail"><span>↗</span></button><div class="caption"><small>13 &nbsp; / &nbsp; River</small><h3>The evening sail</h3><p>The sail holds the last of the pink sky. A rope loops twice around the wooden post.</p></div></article>
+<article data-x="32" data-group="River"><button aria-label="Enlarge Lamps at the ghat"><img style="--x:32%" loading="lazy" src="img/portrait-12.jpg" alt="Bonna · Lamps at the ghat"><span>↗</span></button><div class="caption"><small>14 &nbsp; / &nbsp; River</small><h3>Lamps at the ghat</h3><p>One small flame joins a line of lights on the water. Each wake breaks the line into gold flecks.</p></div></article>
+<article data-x="74" data-group="Wetlands"><button aria-label="Enlarge A night raga"><img style="--x:74%" loading="lazy" src="img/portrait-14.jpg" alt="Bonna · A night raga"><span>↗</span></button><div class="caption"><small>15 &nbsp; / &nbsp; Wetlands</small><h3>A night raga</h3><p>One string hums against the next. Across the pond the last lit window goes dark.</p></div></article></div></main>
+<footer id="about"><svg viewBox="0 0 90 48" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M27 23a16 16 0 0 1 32 0M2 25q10 -6 21 0t21 0t21 0t21 0M2 35q10 -6 21 0t21 0t21 0t21 0"/></svg><h2>About the collection</h2><p>A journey through Bangladesh by train, ferry and foot, from the lotus ponds of the delta to the Bay of Bengal.</p>
+<nav><a href="prints.html">Prints</a><a href="commission.html">Commission</a><a href="#top">Back to top ↑</a></nav></footer>
+<dialog aria-label="Artwork viewer"><div class="tools"><button id="prev" aria-label="Previous painting">←</button><span id="number"></span><button id="next" aria-label="Next painting">→</button><button id="zoom">Zoom in</button><button id="close">Close ×</button></div><div class="frame"><img alt=""></div><div id="caption" aria-live="polite"></div></dialog>
+</body></html>

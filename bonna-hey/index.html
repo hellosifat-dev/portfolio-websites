@@ -1,154 +1,32 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bonna’s studio · Six seasons of Bengal</title>
-<meta name="description" content="The portfolio of illustrator Bonna. One girl painted through the six seasons of Bengal, with prints, process and commissions.">
-<link rel="canonical" href="https://hey.bonna.cloud/">
-<meta name="theme-color" content="#120e0c">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23120e0c'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%23ffd23f' stroke-width='6' stroke-dasharray='13 4.8'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23d8362b'/%3E%3C/svg%3E">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Bonna">
-<meta property="og:title" content="Bonna: one girl, six seasons of Bengal">
-<meta property="og:description" content="An illustrated portfolio that changes with the weather. Six paintings, prints and commissions.">
-<meta property="og:url" content="https://hey.bonna.cloud/">
-<meta property="og:image" content="https://hey.bonna.cloud/og.jpg">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,500&family=Hind+Siliguri:wght@500;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Bonna","jobTitle":"Illustrator","url":"https://hey.bonna.cloud/","address":{"@type":"PostalAddress","addressLocality":"Dhaka","addressCountry":"BD"}}</script>
-</head>
-<body class="home hey">
-<a class="skip" href="#main">Skip to content</a>
-<header class="top">
-  <a class="logo" href="index.html" aria-label="Bonna, home"><span class="logo-ring" aria-hidden="true"></span>Bonna</a>
-  <nav class="nav" aria-label="Main">
-    <a href="index.html" aria-current="page">Seasons</a>
-    <a href="prints.html">Prints</a>
-    <a href="commission.html">Commission</a>
-    <a href="about.html">About</a>
-  </nav>
-  <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><span class="sr">Menu</span><i></i><i></i></button>
-</header>
-<div class="menu" id="menu" hidden>
-  <nav aria-label="Menu">
-    <a href="index.html" aria-current="page"><b>Seasons</b><span>the six paintings</span></a>
-    <a href="prints.html"><b>Prints</b><span>numbered, on cotton rag</span></a>
-    <a href="commission.html"><b>Commission</b><span>ask for a painting</span></a>
-    <a href="about.html"><b>About</b><span>the studio in Old Dhaka</span></a>
-    <a href="mailto:studio@bonna.example"><b>Write</b><span>studio@bonna.example</span></a>
-  </nav>
-</div>
-
-<main id="main">
-  <section class="year" id="year" aria-label="The six seasons">
-    <div class="pin">
-      <canvas class="stage" id="stage" aria-hidden="true"></canvas>
-      <canvas class="air" id="air" aria-hidden="true"></canvas>
-      <div class="cover"><img fetchpriority="high" src="img/studio.jpg" alt="Bonna’s studio"><div class="opening"><span lang="bn">বন্যা &nbsp; ✳ &nbsp; ছয় ঋতু</span><h2>Bonna’s studio</h2><p>Gouache on paper, Old Dhaka</p><a class="begin" href="#gallery">Explore the paintings &nbsp; ↓</a></div></div>
-      <div class="shade" aria-hidden="true"></div>
-      <h1 class="sr">Bonna, illustrator. One girl, six seasons of Bengal.</h1>
-      <div class="mega" id="mega" aria-hidden="true"></div>
-      
-      <article class="cap" id="cap" aria-live="polite">
-        <p class="cap-bn" lang="bn"></p>
-        <h2 class="cap-en"></h2>
-        <p class="cap-line"></p>
-        <a class="btn" href="season.html?s=grishmo">Open this painting</a>
-      </article>
-      <ol class="rail" id="rail" aria-label="Jump to a season"></ol>
-      <p class="hint" aria-hidden="true"><span></span>scroll</p>
-    </div>
-  </section>
-
-  <section class="gallery" id="gallery"><h2>Six seasons <em lang="bn">ছয় ঋতু</em></h2><div id="gallery-list"></div></section><figure class="new-art"><img loading="lazy" src="img/river.jpg" alt="Bonna on the river at sunset"><figcaption>Last boat home · Gouache on paper</figcaption></figure><section class="wheel" id="wheel">
-    <div class="wheel-text">
-      <h2>The year is a wheel.<br><em>Turn it.</em></h2>
-      <p class="wheel-intro">The Bengali calendar has six seasons of two months each. Drag the wheel, or use the arrows, and the page takes that season's colours and air.</p>
-      <div class="wheel-card" id="wcard" aria-live="polite">
-        <p class="wc-bn" lang="bn"></p>
-        <h3 class="wc-name"></h3>
-        <p class="wc-months"></p>
-        <p class="wc-line"></p>
-        <ul class="swatches" id="swatches" aria-label="Palette, press a colour to copy it"></ul>
-        <p class="copied" id="copied" role="status"></p>
-        <div class="wheel-ctl">
-          <button type="button" class="round" id="wprev" aria-label="Previous season">&#8592;</button>
-          <button type="button" class="round" id="wnext" aria-label="Next season">&#8594;</button>
-          <a class="btn" id="wopen" href="season.html?s=grishmo">Open the painting</a>
-        </div>
-      </div>
-    </div>
-    <div class="wheel-wrap">
-      <div class="dial" id="dial" role="img" aria-label="A wheel of the six paintings"></div>
-      <span class="needle" aria-hidden="true"></span>
-    </div>
-  </section>
-
-  <section class="pencil" id="pencil">
-    <div class="pencil-head">
-      <h2>Every painting starts <em>grey</em>.</h2>
-      <p>Pull the brush across to see the drawing under the colour. Three weeks of work sit between the two sides.</p>
-    </div>
-    <div class="easel" id="easel">
-      <canvas id="sketch" aria-hidden="true"></canvas>
-      <div class="brush" id="brush" role="slider" tabindex="0" aria-label="How much of the pencil drawing shows" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span></span></div>
-      <span class="tag tag-l">pencil, day 1</span><span class="tag tag-r">gouache, day 21</span>
-    </div>
-    <ol class="steps">
-      <li><b>Walk</b><span>I go and stand in the weather first. Notes, not photographs.</span></li>
-      <li><b>Draw</b><span>One pencil drawing, full size, on stretched cotton paper.</span></li>
-      <li><b>Ground</b><span>A single flat colour over everything. It decides the season.</span></li>
-      <li><b>Paint</b><span>Light over dark, face last, and no white from the tube.</span></li>
-    </ol>
-  </section>
-
-  <section class="line" id="line">
-    <div class="line-head">
-      <h2>Hung out <em>to dry</em>.</h2>
-      <p>Numbered prints of all six, pegged on the studio line. Push them, they swing.</p>
-      <a class="btn btn-dark" href="prints.html">See sizes and frames</a>
-    </div>
-    <div class="rope" id="rope" tabindex="0" aria-label="Prints on a line, drag sideways">
-      <svg class="string" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 Q500 50 1000 8" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
-      <div class="pegs" id="pegs"></div>
-    </div>
-  </section>
-
-  <section class="ask" id="ask">
-    <h2>Have a face, a place or a season <em>in mind?</em></h2>
-    <form class="quick" data-form="quick" novalidate>
-      <fieldset>
-        <legend>What should I paint?</legend>
-        <div class="chips" id="jobs"></div>
-      </fieldset>
-      <label class="range">How soon do you need it?
-        <input type="range" id="rush" min="0" max="2" step="1" value="0" aria-describedby="rushout">
-        <output id="rushout">No hurry</output>
-      </label>
-      <p class="estimate">About <strong id="est">৳45,000</strong> and <strong id="estd">18 working days</strong>.</p>
-      <a class="btn btn-big" id="askgo" href="commission.html?job=cover">Start the brief</a>
-    </form>
-  </section>
-</main>
-
-<footer class="foot">
-  <div class="foot-strips" id="fstrips" aria-hidden="true"></div>
-  <div class="foot-grid">
-    <p class="foot-word" aria-hidden="true">বন্যা</p>
-    <ul>
-      <li><a href="prints.html">Prints</a></li>
-      <li><a href="commission.html">Commission a painting</a></li>
-      <li><a href="about.html">About the studio</a></li>
-      <li><a href="mailto:studio@bonna.example">studio@bonna.example</a></li>
-    </ul>
-    <p class="fine">© 2026 Bonna. Studio at 14 Shankhari Bazar Lane, Old Dhaka, by appointment.<br><a href="https://sifat.codes/">Website by Sifat Ahmed</a></p>
-  </div>
-</footer>
-<div class="curtain" id="curtain" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-<script type="module" src="js/home.js"></script>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bonna’s Studio · Old Dhaka, Bangladesh</title><meta name="description" content="A sketchbook of everyday craft in Bangladesh, from rice paste patterns on a courtyard floor to the running stitches of a nakshi kantha.">
+<link rel="canonical" href="https://hey.bonna.cloud/"><meta property="og:image" content="https://hey.bonna.cloud/og.jpg">
+<link rel="stylesheet" href="css/collection.css"><script defer src="js/collection.js"></script></head>
+<body class="hey" id="top"><a class="skip" href="#main">Skip to collection</a>
+<header><a class="brand" href="#top"><span class="star">✳</span>Bonna Studio</a><nav><a href="#main">Works</a><a href="#about">About</a></nav></header>
+<section class="hero"><div class="scene"><img style="--x:67%" fetchpriority="high" src="img/studio.jpg" alt="Bonna · The studio window"></div>
+<div class="intro"><small>Old Dhaka, Bangladesh</small><h1>Bonna’s<br><i>Studio</i></h1>
+<a class="go" href="#main">Browse the archive <span>↓</span></a></div>
+<div class="stamp">✳</div></section>
+<main id="main"><div class="line"><h2>Studio archive</h2><small id="total">15 works</small></div>
+<div class="filters"><button aria-pressed="true" value="All">All</button><button aria-pressed="false" value="Painting">Painting</button><button aria-pressed="false" value="Craft">Craft</button><button aria-pressed="false" value="Writing">Writing</button><button aria-pressed="false" value="Music">Music</button></div>
+<div class="grid"><article data-x="67" data-group="Painting"><button aria-label="Enlarge The studio window"><img style="--x:67%" loading="lazy" src="img/studio.jpg" alt="Bonna · The studio window"><span>↗</span></button><div class="caption"><small>01 &nbsp; / &nbsp; Painting</small><h3>The studio window</h3><p>The shutters let in a square of Old Dhaka. A white flower takes shape on the paper below.</p></div></article>
+<article data-x="80" data-group="Painting"><button aria-label="Enlarge A red sketchbook"><img style="--x:80%" loading="lazy" src="img/portrait-11.jpg" alt="Bonna · A red sketchbook"><span>↗</span></button><div class="caption"><small>02 &nbsp; / &nbsp; Painting</small><h3>A red sketchbook</h3><p>Petals from the krishnachura keep falling between the pages. One stays pressed against the sketch.</p></div></article>
+<article data-x="50" data-group="Craft"><button aria-label="Enlarge Alpana"><img style="--x:50%" loading="lazy" src="img/27.png" alt="Bonna · Alpana"><span>↗</span></button><div class="caption"><small>03 &nbsp; / &nbsp; Craft</small><h3>Alpana</h3><p>A border of white petals grows across the red courtyard floor, one brushful of rice paste at a time.</p></div></article>
+<article data-x="50" data-group="Craft"><button aria-label="Enlarge At the wheel"><img style="--x:50%" loading="lazy" src="img/25.png" alt="Bonna · At the wheel"><span>↗</span></button><div class="caption"><small>04 &nbsp; / &nbsp; Craft</small><h3>At the wheel</h3><p>A thumb draws the rim outwards. Rows of earthen pots dry under the thatched roof.</p></div></article>
+<article data-x="50" data-group="Craft"><button aria-label="Enlarge Nakshi kantha"><img style="--x:50%" loading="lazy" src="img/32.png" alt="Bonna · Nakshi kantha"><span>↗</span></button><div class="caption"><small>05 &nbsp; / &nbsp; Craft</small><h3>Nakshi kantha</h3><p>The thread travels in tiny running stitches. A bird appears between two rows of flowers.</p></div></article>
+<article data-x="30" data-group="Writing"><button aria-label="Enlarge One more page"><img style="--x:30%" loading="lazy" src="img/portrait-8.jpg" alt="Bonna · One more page"><span>↗</span></button><div class="caption"><small>06 &nbsp; / &nbsp; Writing</small><h3>One more page</h3><p>The tea is cooling by the window. Rain on the shutters gives her time for one more chapter.</p></div></article>
+<article data-x="50" data-group="Craft"><button aria-label="Enlarge Threads of colour"><img style="--x:50%" loading="lazy" src="img/26.png" alt="Bonna · Threads of colour"><span>↗</span></button><div class="caption"><small>07 &nbsp; / &nbsp; Craft</small><h3>Threads of colour</h3><p>Folded cloth fills the workshop. A single length catches the light from the loom room.</p></div></article>
+<article data-x="50" data-group="Music"><button aria-label="Enlarge Afternoon chords"><img style="--x:50%" loading="lazy" src="img/20.png" alt="Bonna · Afternoon chords"><span>↗</span></button><div class="caption"><small>08 &nbsp; / &nbsp; Music</small><h3>Afternoon chords</h3><p>A guitar takes the place of a book for the afternoon. The last chord fades into the shelves.</p></div></article>
+<article data-x="27" data-group="Craft"><button aria-label="Enlarge Terracotta flowers"><img style="--x:27%" loading="lazy" src="img/portrait-16.jpg" alt="Bonna · Terracotta flowers"><span>↗</span></button><div class="caption"><small>09 &nbsp; / &nbsp; Craft</small><h3>Terracotta flowers</h3><p>A carved flower on the arch repeats in the brass tray, this time in fresh marigolds.</p></div></article>
+<article data-x="50" data-group="Painting"><button aria-label="Enlarge Garden in oils"><img style="--x:50%" loading="lazy" src="img/24.png" alt="Bonna · Garden in oils"><span>↗</span></button><div class="caption"><small>10 &nbsp; / &nbsp; Painting</small><h3>Garden in oils</h3><p>The smallest dark strokes sit between the rose petals. Step back and they give each bloom its depth.</p></div></article>
+<article data-x="50" data-group="Writing"><button aria-label="Enlarge A page at the café"><img style="--x:50%" loading="lazy" src="img/22.png" alt="Bonna · A page at the café"><span>↗</span></button><div class="caption"><small>11 &nbsp; / &nbsp; Writing</small><h3>A page at the café</h3><p>A notebook lies open beside a cup of tea. The first line is about the light on the table.</p></div></article>
+<article data-x="50" data-group="Craft"><button aria-label="Enlarge A string of jasmine"><img style="--x:50%" loading="lazy" src="img/34.png" alt="Bonna · A string of jasmine"><span>↗</span></button><div class="caption"><small>12 &nbsp; / &nbsp; Craft</small><h3>A string of jasmine</h3><p>The stem of each bud slips under a loop of thread. The mirror catches the growing garland.</p></div></article>
+<article data-x="50" data-group="Craft"><button aria-label="Enlarge Paper lantern"><img style="--x:50%" loading="lazy" src="img/33.png" alt="Bonna · Paper lantern"><span>↗</span></button><div class="caption"><small>13 &nbsp; / &nbsp; Craft</small><h3>Paper lantern</h3><p>A folded shade opens into a pool of warm light. More lanterns sway along the lane.</p></div></article>
+<article data-x="50" data-group="Painting"><button aria-label="Enlarge Palette study"><img style="--x:50%" loading="lazy" src="img/23.png" alt="Bonna · Palette study"><span>↗</span></button><div class="caption"><small>14 &nbsp; / &nbsp; Painting</small><h3>Palette study</h3><p>Blue and ochre meet on the wooden palette before they reach the canvas.</p></div></article>
+<article data-x="50" data-group="Writing"><button aria-label="Enlarge Ekushey Book Fair"><img style="--x:50%" loading="lazy" src="img/35.png" alt="Bonna · Ekushey Book Fair"><span>↗</span></button><div class="caption"><small>15 &nbsp; / &nbsp; Writing</small><h3>Ekushey Book Fair</h3><p>Three new books tucked under one arm and a whole row of stalls still to visit.</p></div></article></div></main>
+<footer id="about"><span class="star">✳</span><h2>About the collection</h2><p>A sketchbook of everyday craft in Bangladesh, from rice paste patterns on a courtyard floor to the running stitches of a nakshi kantha.</p>
+<nav><a href="prints.html">Prints</a><a href="commission.html">Commission</a><a href="#top">Back to top ↑</a></nav></footer>
+<dialog aria-label="Artwork viewer"><div class="tools"><button id="prev" aria-label="Previous painting">←</button><span id="number"></span><button id="next" aria-label="Next painting">→</button><button id="zoom">Zoom in</button><button id="close">Close ×</button></div><div class="frame"><img alt=""></div><div id="caption" aria-live="polite"></div></dialog>
+</body></html>
