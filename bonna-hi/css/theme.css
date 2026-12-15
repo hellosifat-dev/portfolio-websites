@@ -15,3 +15,5 @@ input:not([type=radio]):not([type=range]),textarea{background:#fffdf7;border-col
 .new-art img{border-radius:0 0 50% 50%/0 0 12% 12%}.foot{background:#0f3f47;color:#eef6ef}
 .pencil-head p{color:inherit;opacity:.85}.plate:not(.lost) .mega{display:none}.plate .chip input:checked+span,.plate .chip input:checked~span{background:#fff!important;color:#1d1512!important;border-color:#fff!important}.plate .cap-bn{color:#ffe0a0}
 .wall{background:linear-gradient(180deg,var(--sw4) 0 74%,#5d7f7a 74% 75%,#7fa39b 75%)}
+
+.inner h1 em,.inner h2 em,.telling h2 em,.desk h2 em,.plate .plate-text h1 em{font:inherit;color:inherit;letter-spacing:inherit}

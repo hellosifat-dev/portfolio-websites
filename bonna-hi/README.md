@@ -8,6 +8,7 @@ A river journal from the haor to the Bay of Bengal, painted on real moving water
 
 - Touch the water in any painting: it is a small height field, so rings spread, reflect and catch the sun.
 - Scroll and the tide comes up, foam first, with the next page underneath.
+- The journal has a river running down it. It leaves a pond, widens past every picture and opens into the sea, with a boat that follows your scroll.
 - Pull a boat down the chart past seven landings, or let the current take it.
 
 Built with plain HTML, CSS and JavaScript modules. The pictures are drawn by one WebGL 2 file, `js/stage.js`, with no libraries. Without WebGL or with reduced motion the site shows still paintings and everything stays usable.
