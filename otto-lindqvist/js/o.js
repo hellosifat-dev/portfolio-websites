@@ -1,6 +1,6 @@
 // The O that falls out of the headline and rolls down the page. Every section gives it a place to be;
 // between places it rolls. All movement is spring based, so it can be picked up and flicked at any moment.
-import { $, clamp, ease, lerp } from './core.js';
+import { $, pageBox, clamp, ease, lerp } from './core.js';
 import { paint } from './letters.js';
 import { dpr } from './quality.js';
 
@@ -13,7 +13,11 @@ export class Roller {
   }
   hide() { if (this.shown) { this.cv.style.visibility = 'hidden'; this.grip.style.display = 'none'; this.gw = 0; this.shown = false; } }
   lock(i) { if (this.locked === i) return; if (this.locked >= 0) this.sp[this.locked].lock?.(false); this.locked = i; if (i >= 0) this.sp[i].lock?.(true); }
+  /** The O is painted into a small picture once per size and colour, then only turned and moved. */
+  glyph(q, tv, th, col) { const W = Math.max(8, Math.round(q.w / 4) * 4), H = Math.max(8, Math.round(q.h / 4) * 4), k = `${q.fam.name}${W},${H},${Math.round(tv)},${Math.round(th)},${col},${this.d}`, M = (this.G ||= new Map()); let g = M.get(k); if (g) return g; const sk = (this.SK ||= {}); if (sk[col] !== k) { sk[col] = k; return null; } if (M.size > 48) M.clear(); g = document.createElement('canvas'); g.width = Math.ceil((W + 2) * this.d); g.height = Math.ceil((H + 2) * this.d); const x = g.getContext('2d', { willReadFrequently: true }); x.setTransform(this.d, 0, 0, this.d, 0, 0); paint(x, 'O', 1, 1, W, H, tv * (W / q.w), th * (H / q.h), q.fam, col); M.set(k, g); return g; }
   frame(dt) {
+    // Up in the headline the O is part of the board: nothing to place, nothing to paint.
+    { const s0 = scrollY; if (!this.given && this.sp[1] && s0 <= this.sp[0].until(s0) && s0 < this.sp[1].at(s0)) { this.last = s0; this.q = null; this.lock(0); this.hide(); return; } }
     const s = scrollY, ds = s - this.last; this.last = s; let prev = -1e9; const T = this.sp.map((p) => { const a = Math.max(prev + 1, p.at(s)), u = Math.max(a, p.until(s)); prev = u; return [a, u]; }); const n = T.length;
     if (s >= T[n - 1][0]) { if (!this.given) { this.given = true; this.lock(-1); this.end.take(this.q || this.sp[n - 1].get(0), this.v); this.hide(); } return; }
     if (this.given) { this.given = false; const b = this.end.back(); if (b) { this.q = { ...this.sp[n - 1].get(0), ...b }; Object.assign(this.v, { x: 0, y: 0, w: 0, h: 0, rot: 0 }); } }
@@ -27,10 +31,10 @@ export class Roller {
     const K = d ? 420 : this.sp[i].lock && inside ? 240 : 130, D = d ? 30 : this.sp[i].lock && inside ? 27 : 17; for (const f of ['x', 'y', 'w', 'h', 'rot']) { const sub = 2; for (let j = 0; j < sub; j++) { v[f] += ((to[f] - q[f]) * K - v[f] * D) * (dt / sub); q[f] += v[f] * (dt / sub); } } q.w = Math.max(12, q.w); q.h = Math.max(12, q.h); for (const f of ['tv', 'th']) q[f] = to[f]; q.fam = to.fam; this.draw(inside && this.sp[i].lock);
   }
   draw(soft) {
-    const q = this.q, c = this.c, need = Math.hypot(q.w, q.h) + 8; if (need > this.S || need < this.S * 0.5 || this.d !== dpr()) { this.S = Math.ceil(need / 96) * 96; this.d = dpr(); this.cv.width = this.cv.height = Math.round(this.S * this.d); this.cv.style.width = this.cv.style.height = `${this.S}px`; }
+    const q = this.q, c = this.c, need = Math.hypot(q.w, q.h) + 22; if (need > this.S || need < this.S * 0.5 || this.d !== dpr()) { this.S = Math.ceil(need / 96) * 96; this.d = dpr(); this.cv.width = this.cv.height = Math.round(this.S * this.d); this.cv.style.width = this.cv.style.height = `${this.S}px`; }
     const S = this.S, L = q.x - S / 2, t = q.y - S / 2; if (t > innerHeight || t + S < 0) return this.hide(); if (!this.shown) { this.shown = true; this.cv.style.visibility = 'visible'; } this.cv.style.transform = `translate3d(${L}px,${t}px,0)`; const g = this.grip.style; if (this.soft !== !!soft || !this.gw) { this.soft = !!soft; g.display = soft ? 'none' : 'block'; } if (!this.gw || Math.abs(this.gw - q.w) > 6 || Math.abs(this.gh - q.h) > 6) { this.gw = q.w; this.gh = q.h; g.width = `${q.w}px`; g.height = `${q.h}px`; } g.transform = `translate3d(${q.x - this.gw / 2}px,${q.y - this.gh / 2}px,0)`;
-    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.cv.width, this.cv.height); for (const [el, ink] of this.inks) { const r = el.getBoundingClientRect(), a = Math.max(0, r.top - t), b = Math.min(S, r.bottom - t); if (b <= a) continue; c.save(); c.setTransform(this.d, 0, 0, this.d, 0, 0); c.beginPath(); c.rect(0, a, S, b - a); c.clip(); c.translate(S / 2, S / 2); c.rotate(q.rot); paint(c, 'O', -q.w / 2, -q.h / 2, q.w, q.h, Math.min(q.tv, q.w * 0.4), Math.min(q.th, q.h * 0.34), q.fam, ink); c.restore(); }
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.cv.width, this.cv.height); const sy = scrollY; for (const [el, ink] of this.inks) { const r = pageBox(el), a = Math.max(0, r.top - sy - t), b = Math.min(S, r.bottom - sy - t); if (b <= a) continue; c.save(); c.setTransform(this.d, 0, 0, this.d, 0, 0); c.beginPath(); c.rect(0, a, S, b - a); c.clip(); const tv = Math.min(q.tv, q.w * 0.4), th = Math.min(q.th, q.h * 0.34), at = (dx, dy, col) => { const g = this.glyph(q, tv, th, col); c.save(); c.translate(S / 2 + dx, S / 2 + dy); c.rotate(q.rot); if (g) c.drawImage(g, -q.w / 2 - 1, -q.h / 2 - 1, q.w + 2, q.h + 2); else paint(c, 'O', -q.w / 2, -q.h / 2, q.w, q.h, tv, th, q.fam, col); c.restore(); }; at(3, 7, 'rgb(14 0 8 / 0.2)'); at(1.2, 2.6, 'rgb(10 0 6 / 0.55)'); at(-0.7, -1, 'rgb(255 250 240 / 0.38)'); at(0, 0, ink); c.restore(); }
   }
 }
 /** A spot defined by an element in the page. */
-export const spotAt = (sel, { from = 0.72, to = 0.4, fam, k = 0.26, grow = 1, ...rest }) => ({ at: (s) => { const r = $(sel).getBoundingClientRect(); return s + r.top + r.height / 2 - innerHeight * from; }, until: (s) => { const r = $(sel).getBoundingClientRect(); return s + r.top + r.height / 2 - innerHeight * to; }, get: () => { const r = $(sel).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width * grow, h: r.height * grow, tv: Math.min(r.width, r.height) * k, th: Math.min(r.width, r.height) * k * 0.92, fam, rot: 0 }; }, ...rest });
+export const spotAt = (sel, { from = 0.72, to = 0.4, fam, k = 0.26, grow = 1, ...rest }) => ({ at: (s) => { const r = pageBox($(sel)); return s - scrollY + r.top + r.h / 2 - innerHeight * from; }, until: (s) => { const r = pageBox($(sel)); return s - scrollY + r.top + r.h / 2 - innerHeight * to; }, get: () => { const r = $(sel).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width * grow, h: r.height * grow, tv: Math.min(r.width, r.height) * k, th: Math.min(r.width, r.height) * k * 0.92, fam, rot: 0 }; }, ...rest });

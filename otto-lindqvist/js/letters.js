@@ -95,10 +95,12 @@ export function parts(ch, w, h, tv, th, fam) {
 }
 
 /** Paint a letter on a canvas with its top left corner at x, y. */
-const PATHS = new Map(); const path = (d) => { let p = PATHS.get(d); if (!p) { if (PATHS.size > 600) PATHS.clear(); PATHS.set(d, (p = new Path2D(d))); } return p; };
+const PARTS = new Map(), PATHS = new Map(); const path = (d) => { let p = PATHS.get(d); if (!p) { if (PATHS.size > 1800) PATHS.clear(); PATHS.set(d, (p = new Path2D(d))); } return p; };
 export function paint(c, ch, x, y, w, h, tv, th, fam, color) {
   if (w < 0.5 || h < 0.5) return; c.fillStyle = c.strokeStyle = color; c.lineWidth = 1; c.lineJoin = 'miter'; c.lineCap = 'butt';
-  for (const p of parts(ch, w, h, tv, th, fam)) { c.save(); c.translate(x, y + p.y); c.scale(p.tv, p.th); if (p.f) c.fill(path(p.f)); if (p.s) c.stroke(path(p.s)); c.restore(); }
+  // Sizes are rounded to a quarter pixel so a letter that has come to rest reuses its outline.
+  const qz = (v) => Math.round(v * 4) / 4; w = qz(w); h = qz(h); tv = qz(tv); th = qz(th); const key = `${ch}${fam.name}${w},${h},${tv},${th}`; let P = PARTS.get(key); if (!P) { if (PARTS.size > 900) PARTS.clear(); PARTS.set(key, (P = parts(ch, w, h, tv, th, fam))); }
+  for (const p of P) { c.save(); c.translate(x, y + p.y); c.scale(p.tv, p.th); if (p.f) c.fill(path(p.f)); if (p.s) c.stroke(path(p.s)); c.restore(); }
 }
 
 /** A word as SVG markup, fitted to the box. widths: optional stretch factor per letter. */

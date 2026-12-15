@@ -1,0 +1,8 @@
+/* What it is printed on. Every coloured field is a sheet of uncoated poster paper: its fibres lie on top of
+   paper and ink alike, the way ink sinks into a real sheet. One lamp, high on the left. img/paper.webp is
+   made in code; img/wood.webp is the Poly Haven "fine grained wood" texture (CC0), used for the wood type. */
+:root { --fib: url(../img/paper.webp); --sheet: linear-gradient(100deg, rgb(255 252 240 / 0.1), rgb(255 252 240 / 0) 42%, rgb(24 10 30 / 0.12)); }
+main > section:not(.story), .foot, .row, #tiles a, #c-mocks li, .c-next { position: relative; }
+main > section:not(.story)::before, .stage::before, .foot::before, .row::before, #tiles a::before, #c-mocks li::before, .c-next::before { content: ''; position: absolute; inset: 0; z-index: 4; pointer-events: none; background: var(--fib) 0 0 / 512px, var(--sheet); }
+.rows > li + li .row { box-shadow: 0 -1px 0 rgb(20 8 20 / 0.22), 0 -6px 10px -6px rgb(20 8 20 / 0.35); }
+@media (max-width: 900px) { main > section:not(.story)::before, .stage::before, .foot::before, .row::before, #tiles a::before, #c-mocks li::before, .c-next::before { background-size: 384px, 100% 100%; } }

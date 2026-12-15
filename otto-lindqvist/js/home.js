@@ -1,5 +1,5 @@
 // Home: the board of giant letters, the case shutters, type rows, example posters, quotes and the pile.
-import { $, $$, reduced, isReel, clamp, lerp, ease, loop, wait } from './core.js';
+import { $, $$, pageBox, reduced, isReel, clamp, lerp, ease, loop, wait } from './core.js';
 import { Board } from './board.js';
 import { live } from './marks.js';
 import { Pile, hands, tilt } from './pile.js';
@@ -21,20 +21,22 @@ const ACTS = [
 ];
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, k) => { const A = rgb(a), B = rgb(b); return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], k))).join(' ')})`; };
 const board = new Board(cv, { lines: WORDS.map((text, i) => ({ text, h: ACTS[0].h[i] })) }); const oh = board.rows[5].L[1]; let tone = '', wasT = -1, act = -1, was = scrollY, swing = 0;
-const fit = () => { const r = cv.getBoundingClientRect(); board.pad = Math.max(10, Math.min(40, innerWidth * 0.022)); board.size(r.width, r.height); if (reduced) { board.settle(); } paintStage(); };
-function progress() { const r = story.getBoundingClientRect(); return reduced ? 0 : clamp(-(r.top - 64) / (r.height - innerHeight + 64)) * (ACTS.length - 1 + 0.28); }
+const fit = () => { const r = cv.getBoundingClientRect(); board.pad = Math.max(10, Math.min(40, innerWidth * 0.022)); board.size(r.width, r.height); if (reduced) { board.settle(); } board.rest = false; paintStage(); };
+function progress() { const b = pageBox(story), r = { top: b.top - scrollY, height: b.h }; return reduced ? 0 : clamp(-(r.top - 64) / (r.height - innerHeight + 64)) * (ACTS.length - 1 + 0.28); }
 function paintStage() {
   const T = Math.min(ACTS.length - 1, progress()), i = Math.min(ACTS.length - 2, Math.floor(T)), k = ease(clamp((T - i - 0.22) / 0.56)), A = ACTS[i], B = ACTS[i + 1];
   board.rows.forEach((r, j) => (r.aim = lerp(A.h[j], B.h[j], k))); const c = ease(clamp((k - 0.3) / 0.4)), a = PAIRS[A.pair], b = PAIRS[B.pair]; board.paper = mix(a[0], b[0], c); board.ink = mix(a[1], b[1], c);
   if (tone !== board.paper) { tone = board.paper; stage.style.setProperty('--p', board.paper); stage.style.setProperty('--i', board.ink); stage.style.background = board.paper; stage.style.color = board.ink; if (story.getBoundingClientRect().bottom > 66) { head.style.setProperty('--p', board.paper); head.style.setProperty('--i', board.ink); } } if (T !== wasT) { wasT = T; $('i', strip).style.transform = `scaleX(${clamp(T / (ACTS.length - 1)).toFixed(3)})`; }
   const n = k > 0.5 ? i + 1 : i; if (n !== act) { act = n; cap.textContent = ACTS[n].text; link.textContent = ACTS[n].a[1]; link.href = ACTS[n].a[0]; }
-  board.draw();
+  if (!board.rest) board.draw();
 }
 /* First visit: one O fills the sheet, then the others push their way in. */
 let hold = 0; if (!reduced && !isReel && scrollY < 10) { let first = true; try { first = !sessionStorage.getItem('otto'); sessionStorage.setItem('otto', 1); } catch { /* private window */ } if (first) { hold = performance.now() + 340; board.rows.forEach((r, i) => { r.h = i ? 0.004 : 9; r.L.forEach((l, j) => (l.s = i ? 0.2 : j ? 0.12 : 60)); }); document.body.classList.add('intro'); setTimeout(() => document.body.classList.remove('intro'), 360); } }
 new ResizeObserver(fit).observe(cv);
+// With a mouse the letters breathe; on a phone they rest when nothing moves them, and the sheet is not repainted.
+const IDLE = matchMedia('(hover: hover)').matches ? 0.1 : 0; let busy = true, restT = -1;
 if (!reduced) {
-  loop(stage, (dt, t) => { const v = scrollY - was; was = scrollY; swing += (clamp(v / 60, -1, 1) - swing) * Math.min(1, dt * 6); board.rows.forEach((r, i) => r.L.forEach((l, j) => (l.wave = 0.1 * Math.sin(t * 0.9 + j * 1.3 + i) + swing * 0.75 * Math.sin(j * 2.1 + i * 1.7 + t * 3)))); paintStage(); if (performance.now() > hold) board.step(dt); });
+  loop(stage, (dt, t) => { const v = scrollY - was; was = scrollY; swing += (clamp(v / 60, -1, 1) - swing) * Math.min(1, dt * 6); board.rows.forEach((r, i) => r.L.forEach((l, j) => (l.wave = IDLE * Math.sin(t * 0.9 + j * 1.3 + i) + swing * 0.75 * Math.sin(j * 2.1 + i * 1.7 + t * 3)))); const T = progress(); board.rest = !IDLE && !busy && Math.abs(swing) < 0.003 && T === restT; restT = T; paintStage(); busy = performance.now() > hold ? board.step(dt) : true; });
   let lt = 0; const move = (e) => { const r = cv.getBoundingClientRect(), n = performance.now(); board.point(e.clientX - r.left, e.clientY - r.top, Math.max(0.008, (n - lt) / 1000)); lt = n; };
   cv.addEventListener('pointermove', move); cv.addEventListener('pointerdown', move); cv.addEventListener('pointerleave', () => board.leave()); addEventListener('pointerup', (e) => e.pointerType !== 'mouse' && board.leave()); addEventListener('pointercancel', () => board.leave());
 }
@@ -55,7 +57,7 @@ const rows = $('#rows'); rows.innerHTML = CASES.map((k) => `<li><a class="row p-
 const R = $$('.row', rows).map((el, i) => ({ el, m: live($('canvas', el), CASES[i].id, PAIRS[CASES[i].pair][1], { pad: 0, v: 0.08 }) })); let over = null, moved = 0;
 const openRow = (r) => { R.forEach((x) => { const on = x === r; x.el.classList.toggle('on', on); if (!on) x.m.to(0.08); }); over = r; };
 if (matchMedia('(hover: hover)').matches) R.forEach((r) => { r.el.addEventListener('pointerenter', () => openRow(r)); r.el.addEventListener('focus', () => openRow(r)); r.el.addEventListener('pointermove', (e) => { const b = r.el.getBoundingClientRect(); r.m.to(clamp((e.clientX - b.left) / b.width * 1.25)); }); });
-{ const hov = matchMedia('(hover: hover)').matches, pick = () => { if (hov && rows.matches(':hover') && scrollY === moved) return; const mid = innerHeight * 0.5; let best = null, d = 1e9; R.forEach((r) => { const b = r.el.getBoundingClientRect(), q = Math.abs(b.top + b.height / 2 - mid); if (q < d) { d = q; best = r; } }); if (best !== over) openRow(best); moved = scrollY; }; new IntersectionObserver(([e]) => (e.isIntersecting ? (addEventListener('scroll', pick, { passive: true }), pick()) : removeEventListener('scroll', pick))).observe(rows); }
+{ const hov = matchMedia('(hover: hover)').matches, pick = () => { if (hov && rows.matches(':hover') && scrollY === moved) return; const mid = innerHeight * 0.5; let best = null, d = 1e9; R.forEach((r) => { const b = r.el.getBoundingClientRect(), q = Math.abs(b.top + b.height / 2 - mid); if (q < d) { d = q; best = r; } }); if (best !== over) openRow(best); moved = scrollY; }; new IntersectionObserver((E) => (E.at(-1).isIntersecting ? (addEventListener('scroll', pick, { passive: true }), pick()) : removeEventListener('scroll', pick))).observe(rows); }
 const SMALL = innerWidth < 900; let turnNo = 0, hand = 0, hv = 0.5; const turn = (dx) => { hand = performance.now() + 1600; hv = clamp(over.m.v + dx / 260); over.m.to(hv); };
 openRow(R[0]); loop(rows, (dt, t) => { if (performance.now() < hand) over?.m.to(hv); else if (over && !matchMedia('(hover: hover)').matches) over.m.to(0.5 + 0.48 * Math.sin(t * 1.3)); else if (over && !over.el.matches(':hover')) over.m.to(0.55 + 0.4 * Math.sin(t * 0.9)); turnNo++; R.forEach((r, i) => (r === over || !SMALL || (turnNo + i) % 3 === 0) && r.m.frame(r === over || !SMALL ? dt : Math.min(0.033, dt * 3), reduced ? 0 : t)); });
 
@@ -67,7 +69,8 @@ const F = $$('.face').map((li, i) => {
   c.addEventListener('pointerdown', (e) => { const [x, y] = at(e), h = b.hit(x, clamp(y, 0, b.H)); if (!h) return; const l = L[h.col]; d = { l, x, y, from: l.pin, w: l.w, wt: b.weight, side: 0 }; f.touched = 1; b.leave(); c.setPointerCapture(e.pointerId); c.classList.add('held'); });
   c.addEventListener('pointermove', (e) => { const [x, y] = at(e); if (!d) { if (e.pointerType === 'mouse') b.point(x, b.H / 2); return; } if (!d.side && Math.abs(x - d.x) > 5) d.side = Math.sign(x - d.x); d.l.pin = clamp(d.from * Math.exp((((x - d.x) * d.side) / Math.max(60, d.w)) * 1.1), 0.15, 9); if (e.pointerType === 'mouse') heavy(clamp(d.wt + (d.y - y) / 260, 0.25, 1.7)); if (reduced) size(); });
   ['pointerup', 'pointercancel'].forEach((n) => c.addEventListener(n, () => { d = null; c.classList.remove('held'); })); c.addEventListener('pointerleave', () => b.leave()); c.addEventListener('dblclick', () => { L.forEach((l) => (l.pin = 1)); if (reduced) size(); });
-  if (!reduced) loop(c, (dt, t) => { L.forEach((l, j) => (l.wave = (f.touched ? 0.05 : 0.34) * Math.sin(t * 0.8 + j * 0.9 + i * 2))); b.step(dt); b.draw(); }); return f;
+  // On a phone a sample that nobody has touched sways at half the frame rate: the movement is slow enough.
+  let odd = 0; if (!reduced) loop(c, (dt, t) => { L.forEach((l, j) => (l.wave = (f.touched ? 0.05 : 0.34) * Math.sin(t * 0.8 + j * 0.9 + i * 2))); b.step(dt); if (!SMALL || f.touched || d || (odd ^= 1)) b.draw(); }); return f;
 });
 
 /* ---------- pads of posters ---------- */
@@ -96,7 +99,7 @@ $('#pile-drop').addEventListener('click', drop); $('#pile-in').addEventListener(
 hands(pc, pile, { still: reduced }); $('#pile-shake').addEventListener('click', () => tilt(pile));
 
 /* ---------- the O, from the headline to the pile ---------- */
-const B = FAMILIES.brygga, RU = FAMILIES.rulle, kl = F[1], cellOf = (b, r, l) => { const q = b.cv.getBoundingClientRect(), [tv, th] = b.stems(r, l); return { x: q.left + l.x + l.w / 2, y: q.top + r.y + r.ph / 2, w: l.w, h: r.ph, tv, th, fam: b.fam, rot: 0 }; }, vw = () => innerWidth, top = (el, s) => s + el.getBoundingClientRect().top, bot = (el, s) => s + el.getBoundingClientRect().bottom, sizeO = () => clamp(vw() * 0.15, 84, 210);
+const B = FAMILIES.brygga, RU = FAMILIES.rulle, kl = F[1], cellOf = (b, r, l) => { const q = b.cv.getBoundingClientRect(), [tv, th] = b.stems(r, l); return { x: q.left + l.x + l.w / 2, y: q.top + r.y + r.ph / 2, w: l.w, h: r.ph, tv, th, fam: b.fam, rot: 0 }; }, vw = () => innerWidth, top = (el, s) => s - scrollY + pageBox(el).top, bot = (el, s) => s - scrollY + pageBox(el).bottom, sizeO = () => clamp(vw() * 0.15, 84, 210);
 const quoteAt = spotAt('#mouth', { from: 0.66, to: 0.36, fam: B, k: 0.2, hop: 140, tap: () => speak($$('#q-nav button').findIndex((b) => b.getAttribute('aria-pressed') === 'true')) }), mouthGet = quoteAt.get; quoteAt.get = (k) => { const g = mouthGet(k), H = g.h; g.h = H * (0.3 + 0.7 * mouth); g.w *= 1.02 - 0.2 * mouth; g.th = H * 0.15; g.tv = H * 0.19; return g; };
 const spots = [
   { at: () => -1, until: (s) => bot(story, s) - innerHeight - 8, get: () => cellOf(board, board.rows[5], oh), lock: (on) => (oh.out = !on) },

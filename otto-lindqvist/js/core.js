@@ -5,6 +5,11 @@ import { PAIRS } from './data.js';
 import { tick } from './quality.js';
 
 export const $ = (s, r = document) => r.querySelector(s);
+/** Where an element sits in the page, measured once and kept until the page changes size. */
+// While rows open and close the page changes size every frame: measure again at most five times a second.
+const BOX = new Map(); let boxGen = 0, boxAt = 0, boxLate = 0; const renew = () => { const n = performance.now(); clearTimeout(boxLate); if (n - boxAt > 200) { boxAt = n; boxGen++; } else boxLate = setTimeout(renew, 210 - (n - boxAt)); };
+export const pageBox = (el) => { let b = BOX.get(el); if (!b || b.g !== boxGen) { const r = el.getBoundingClientRect(); b = { g: boxGen, top: r.top + scrollY, bottom: r.bottom + scrollY, h: r.height }; BOX.set(el, b); } return b; };
+new ResizeObserver(renew).observe(document.documentElement); addEventListener('resize', renew); setInterval(renew, 900);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const isReel = new URLSearchParams(location.search).has('reel');
@@ -64,7 +69,7 @@ export function form(el, done) {
 }
 export function saveFile(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 /** Run fn every frame, only while el is on screen. */
-export function loop(el, fn) { let on = false, raf = 0, last = 0; const f = (t) => { const dt = Math.min(0.034, (t - last) / 1000); last = t; tick(t); fn(dt, t / 1000); raf = on ? requestAnimationFrame(f) : 0; }; new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on && !raf) { last = performance.now(); raf = requestAnimationFrame(f); } }, { rootMargin: '60px' }).observe(el); }
+export function loop(el, fn) { let on = false, raf = 0, last = 0; const f = (t) => { const dt = Math.min(0.034, (t - last) / 1000); last = t; tick(t); fn(dt, t / 1000); raf = on ? requestAnimationFrame(f) : 0; }; new IntersectionObserver((E) => { on = E.at(-1).isIntersecting; /* the newest entry: a fast scroll can bring in and out in one batch */ if (on && !raf) { last = performance.now(); raf = requestAnimationFrame(f); } }, { rootMargin: '60px' }).observe(el); }
 if (isReel) document.documentElement.classList.add('reel');
 
 /* ---------- the header takes the two inks of whatever slides under it ---------- */

@@ -13,6 +13,7 @@ Portfolio of a brand and type designer in Stockholm, where every letter is drawn
 - On phones the menu is a stack of shutters that opens under your thumb, and the pile listens to the phone being tilted.
 - Six case studies with living logos: one slider (boat speed, floor, sound level, wind) moves the mark and all its applications together.
 - Type tester with draggable letter widths and SVG export, poster maker with PNG and SVG export, licence prices and an identity calculator that prints the quote as a poster.
+- Everything is a real material: the pages are printed paper with fibres that run over the ink, the rolling O is a cast letter with a lit edge and a shadow, the left-over letters and the footer are wood type with an inked face, and torn posters show the paper back and the sheets underneath. The paper fibres are made in code; the wood grain is the CC0 "Fine Grained Wood" texture from [Poly Haven](https://polyhaven.com).
 - Eight pages, no libraries, responsive, keyboard friendly, respects reduced motion. Add `?reel` to the home page for an unattended tour.
 
 ## Use it

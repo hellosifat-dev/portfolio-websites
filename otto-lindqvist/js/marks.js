@@ -25,6 +25,8 @@ export const MARKS = {
 /** A canvas that keeps one mark alive. Returns { set(v), to(v), frame(dt, t) }. */
 export function live(cv, id, ink, { paper, pad = 0.06, v = 0.5, box } = {}) {
   const c = cv.getContext('2d'); let cur = v, aim = v, vel = 0, W = 0, H = 0, D = 0, at = -1e4, late = false; const size = (now) => { at = now; late = false; cv.width = Math.round(W * D); cv.height = Math.round(H * D); c.setTransform(D, 0, 0, D, 0, 0); };
-  const fit = () => { const r = cv.getBoundingClientRect(), d = dpr(); if (Math.abs(r.width - W) < 0.5 && Math.abs(r.height - H) < 0.5 && d === D) return; D = d; W = r.width; H = r.height; const now = performance.now(); if (cv.width === 300 || now - at > 170) size(now); else { c.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); late = true; } };
+  // The size comes from a ResizeObserver, so a running mark never asks the page for a fresh layout.
+  let rw = 0, rh = 0; new ResizeObserver(([e]) => { rw = e.contentRect.width; rh = e.contentRect.height; }).observe(cv);
+  const fit = () => { const d = dpr(); if (Math.abs(rw - W) < 0.5 && Math.abs(rh - H) < 0.5 && d === D) return; D = d; W = rw; H = rh; const now = performance.now(); if (cv.width === 300 || now - at > 170) size(now); else { c.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); late = true; } };
   return { get v() { return cur; }, set(n) { cur = aim = n; vel = 0; }, to(n) { aim = n; }, frame(dt, t) { fit(); if (!W || !H) return; if (late && performance.now() - at > 170) size(performance.now()); vel += ((aim - cur) * 60 - vel * 12) * dt; cur = clamp(cur + vel * dt, 0, 1); c.clearRect(0, 0, W, H); if (paper) { c.fillStyle = paper; c.fillRect(0, 0, W, H); } const p = Math.min(W, H) * pad, [x, y, w, h] = box ? box(W, H) : [p, p, W - 2 * p, H - 2 * p]; MARKS[id](c, x, y, w, h, cur, t, ink); } };
 }
