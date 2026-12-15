@@ -7,7 +7,7 @@ const toggle=document.createElement('button')
 toggle.className='motion'
 $('header nav').append(toggle)
 const art=[...document.querySelectorAll('article img')]
-const shots=(hello?[0,10,12,14,4,1]:hey?[0,1,2,4,8,9]:[0]).map(n=>art[n])
+const shots=(hello?[0,10,12,14,4,1]:hey?[0,1,2,4,8,9]:[0,1,2,3,13,14]).map(n=>art[n])
 const seasons=['Monsoon','Autumn','Harvest','Winter','Spring','Summer']
 const weather=['rain','fluff','chaff','fog','petals','pollen']
 let index=0,elapsed=0,clock=0,paused=reduced.matches,visible=true,last=0,raf=0
@@ -17,9 +17,7 @@ scene.append(canvas)
 let air,ctx,w,h
 if(hello){
  air=createWeather(canvas)
- $('.pager').insertAdjacentHTML('afterbegin','<span class="season"></span>')
 }else if(hey){
- hero.insertAdjacentHTML('beforeend','<div class="pager"><button class="back" aria-label="Previous print">←</button><small class="counter"></small><button class="forward" aria-label="Next print">→</button></div>')
  $('.intro').insertAdjacentHTML('afterbegin',`<svg class="ink" viewBox="0 0 310 85" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 58 Q80 39 131 51 T303 28 Q234 65 150 58 T29 69"/><path d="M179 52 Q237 50 251 11 Q225 14 216 42 M249 47 Q271 74 293 57 Q277 45 249 47 M260 41 Q291 41 300 11 Q266 15 260 41"/></g></svg>`)
 }else{
  ctx=canvas.getContext('2d')
@@ -31,67 +29,13 @@ if(hello){
   water(clock)
  }).observe(scene)
 }
-function update(){
- if(hello||hey){
-  $('.counter').textContent='0'+(index+1)+' / 06'
-  if(hello){
-   $('.season').textContent=seasons[index]
-   body.classList.toggle('left',parseFloat(shots[index].style.getPropertyValue('--x'))>=60)
-   body.classList.toggle('centered',[1,4].includes(index))
-   air.set(paused?null:weather[index])
-  }
- }
- toggle.innerHTML=paused?'▶':'Ⅱ'
- toggle.setAttribute('aria-label',paused?'Play motion':'Pause motion')
- body.classList.toggle('paused',paused)
-}
-function next(d){
- const old=scene.querySelector('img:not(.out)')
- index=(index+6+d)%6
- const img=shots[index].cloneNode()
- img.loading='eager'
- scene.querySelector('.out')?.remove()
- old.className='out'
- scene.insertBefore(img,old)
- if(paused)old.remove()
- else{
-  const frames=hey?[{transform:'none'},{transform:'translateY(-3%) rotate('+d*3+'deg)',offset:.28},{transform:'translateX('+(-d*107)+'%) rotate('+(-d*12)+'deg)',opacity:0}]
-   :[{clipPath:'inset(0 0 0 0)',opacity:1},{clipPath:'inset(0 0 0 100%)',opacity:.22}]
-  old.animate(frames,{duration:hey?900:1350,easing:'cubic-bezier(.65,0,.22,1)',fill:'forwards'}).onfinish=()=>old.remove()
- }
- elapsed=0
- update()
-}
-if(hello||hey){
- $('.back').onclick=()=>next(-1)
- $('.forward').onclick=()=>next(1)
- let x,y
- hero.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true})
- hero.addEventListener('touchend',e=>{
-  const dx=e.changedTouches[0].clientX-x
-  if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(e.changedTouches[0].clientY-y))next(dx<0?1:-1)
- })
-}
-let rings=[]
-scene.addEventListener('pointermove',e=>{
- if(paused)return
- const rect=scene.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top
- if(air){air.pointer(x,y);air.gust(e.movementX*.09)}
- if(hey){
-  scene.style.setProperty('--rx',(y/rect.height-.5)*-9+'deg')
-  scene.style.setProperty('--ry',(x/rect.width-.5)*10+'deg')
- }
- if(ctx&&y>h*.5&&(!rings.length||clock-rings.at(-1).time>.16))rings.push({x,y,time:clock})
-})
-scene.onpointerleave=()=>{scene.style.removeProperty('--rx');scene.style.removeProperty('--ry')}
-scene.onpointerdown=e=>{if(ctx&&!paused)rings.push({x:e.offsetX,y:e.offsetY,time:clock})}
 function water(t){
  if(!w||!h)return
  const g=ctx,pi=Math.PI
  g.clearRect(0,0,w,h)
  const scale=Math.max(w/1536,h/1024)
  const X=x=>.30*w+(x-460.8)*scale,Y=y=>.38*h+(y-389.12)*scale
- g.save()
+ if(index===0){g.save()
  g.translate(X(1126),Y(340))
  const r=150*scale
  const sun=g.createRadialGradient(0,0,0,0,0,r)
@@ -102,6 +46,7 @@ function water(t){
   const y=525+i*4.6, phase=i*73.32, x=1110+Math.sin(phase)*(36+i*1.6)+14*Math.cos(t+phase)
   g.globalAlpha=.36+.33*Math.sin(t*3+phase)
   g.fillStyle='#fff6bb';g.fillRect(X(x),Y(y+4*Math.sin(phase+t)),(14+24*(1+Math.sin(phase+t*2)))*scale,1.2+scale)
+ }
  }
  g.strokeStyle='#482b35';g.lineCap='round'
  for(let i=0;i<7;i++){
@@ -126,24 +71,180 @@ function water(t){
   g.lineTo(w,h);g.fill()
  }
 }
+const pin=$('.pin'), track=$('.track')
+const clamp=(v,max=1)=>Math.max(0,Math.min(max,v))
+const layers=shots.map((img,i)=>{
+ const el=i?img.cloneNode():scene.querySelector('img')
+ el.loading='eager'
+ el.className='layer'
+ if(i)scene.insertBefore(el,canvas)
+ return el
+})
+const names=hello?seasons:shots.map(s=>s.alt.split(' · ')[1])
+const bar=document.createElement('div')
+bar.className='reel'
+bar.innerHTML='<button class="back" aria-label="Previous scene">←</button><div class="readout"><small class="counter"></small><span class="current"></span></div><div class="timeline"></div><button class="forward" aria-label="Next scene">→</button><small class="hint">Scroll to explore ↓</small>'
+pin.append(bar)
+const stops=names.map((name,i)=>{
+ const b=document.createElement('button')
+ b.setAttribute('aria-label',name)
+ b.onclick=()=>seek(i)
+ $('.timeline').append(b)
+ return b
+})
+const light=document.createElement('div')
+light.className='light'
+scene.append(light)
+let range,position=0,target=0,px=0,py=0,tx=0,ty=0,manual=0,rings=[],brush=[],dirty=true
+function measure(){
+ range=track.offsetHeight-pin.offsetHeight
+ follow()
+}
+let settle
+function follow(){
+ target=range>0?clamp(-track.getBoundingClientRect().top/range)*5:manual
+ dirty=true
+ clearTimeout(settle)
+ if(!paused&&target>0&&target<5)settle=setTimeout(()=>{
+  target=Math.round(target)
+  start()
+ },180)
+ start()
+}
+function seek(n){
+ n=(n+6)%6
+ if(range>0)window.scrollTo({top:scrollY+track.getBoundingClientRect().top+range*n/5,behavior:'smooth'})
+ else{manual=n;follow()}
+}
+$('.back').onclick=()=>seek(index-1)
+$('.forward').onclick=()=>seek(index+1)
+addEventListener('scroll',follow,{passive:true})
+new ResizeObserver(measure).observe(track)
+let touch
+pin.addEventListener('touchstart',e=>{touch=e.touches[0]},{passive:true})
+pin.addEventListener('touchend',e=>{
+ if(!touch)return
+ const dx=e.changedTouches[0].clientX-touch.clientX
+ if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(e.changedTouches[0].clientY-touch.clientY))seek(index+(dx<0?1:-1))
+},{passive:true})
+pin.addEventListener('pointermove',e=>{
+ if(paused)return
+ start()
+ const rect=scene.getBoundingClientRect()
+ const x=e.clientX-rect.left,y=e.clientY-rect.top
+ tx=e.clientX/innerWidth-.5
+ ty=(e.clientY-pin.getBoundingClientRect().top)/pin.clientHeight-.5
+ if(air){air.pointer(x,y);air.gust(e.movementX*.07)}
+ if(hey){
+  brush.push({x:e.clientX,y:e.clientY-pin.getBoundingClientRect().top,t:clock})
+  if(brush.length>45)brush.shift()
+ }
+ if(ctx&&(!rings.length||clock-rings.at(-1).time>.09))rings.push({x:clamp(x/rect.width)*rect.width,y:clamp(y/rect.height)*rect.height,time:clock})
+ light.style.background='radial-gradient(circle at '+x+'px '+y+'px,rgba(255,232,171,.38),transparent 28%)'
+ light.style.opacity=1
+})
+pin.onpointerleave=()=>{tx=ty=0;start();light.style.opacity=0}
+scene.onpointerdown=e=>{
+ if(!ctx||paused)return
+ const r=scene.getBoundingClientRect()
+ rings.push({x:e.clientX-r.left,y:e.clientY-r.top,time:clock})
+}
+function paint(t){
+ const g=canvas.getContext('2d')
+ g.clearRect(0,0,canvas.width,canvas.height)
+ brush=brush.filter(p=>t-p.t<.64)
+ g.lineCap='round'
+ for(let i=1;i<brush.length;i++){
+  const a=brush[i-1],b=brush[i],k=1-(t-b.t)/.64
+  if(Math.hypot(a.x-b.x,a.y-b.y)>120)continue
+  g.globalAlpha=.85*k;g.strokeStyle=['#c8441d','#146c5c','#cc8217'][index%3]
+  g.lineWidth=1+9*k*i/brush.length
+  g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()
+  g.strokeStyle='#f7be50';g.lineWidth=1.4;g.beginPath();g.moveTo(a.x,a.y+7);g.lineTo(b.x,b.y+7);g.stroke()
+ }
+}
+if(hey){
+ pin.append(canvas)
+ new ResizeObserver(()=>{canvas.width=pin.clientWidth;canvas.height=pin.clientHeight}).observe(pin)
+}
+function render(){
+ const n=Math.round(position)
+ if(index!==n||dirty){
+  index=n
+  $('.current').textContent=names[n]
+  $('.counter').textContent='0'+(n+1)+' / 06'
+  $('.hint').textContent=n===5?'Gallery below ↓':'Scroll to explore ↓'
+  stops.forEach((b,i)=>b.setAttribute('aria-pressed',i===n))
+  if(hello){
+   body.classList.toggle('left',parseFloat(shots[index].style.getPropertyValue('--x'))>=60)
+   body.classList.toggle('centered',[1,4].includes(index))
+   air.set(paused?null:weather[index])
+  }
+  dirty=false
+ }
+ const base=Math.floor(position),u=position-base
+ const v=clamp((u-.12)/.76),f=v*v*(3-2*v)
+ layers.forEach((el,i)=>{
+  const active=i===base||i===base+1&&f>0
+  el.style.visibility=active?'visible':'hidden'
+  if(!active)return
+  const above=i>base
+  el.style.opacity=1
+  el.style.clipPath='none'
+  if(hey){
+   el.style.zIndex=above?0:1
+   el.style.transformOrigin='bottom left'
+   el.style.transform=above?'scale('+(.93+.07*f)+')':'translateX('+(-105*f)+'%) rotate('+(-9*f)+'deg)'
+  }else if(hello){
+   el.style.transform='translate('+(-px*4)+'%,'+(-py*4)+'%) scale('+(paused?1:1.05+.035*(above?1-f:f))+')'
+   if(above)el.style.clipPath='circle('+(f*150)+'% at '+(50+px*90)+'% '+(50+py*90)+'%)'
+  }else{
+   el.style.transform='scale('+(paused?1:1.045)+') translate('+(-px*4)+'%,'+(-py*4)+'%)'
+   if(above){
+    const wave=Array.from({length:33},(_,k)=>k*3.125+'% '+(105-110*f+4*Math.sin(k*.4+f*8))+'%')
+    el.style.clipPath='polygon(0 100%,'+wave.join(',')+',100% 100%)'
+   }
+  }
+ })
+ scene.style.setProperty('--rx',-ty*9+'deg')
+ scene.style.setProperty('--ry',tx*11+'deg')
+ $('.intro').style.transform='translate3d('+px*26+'px,'+py*17+'px,0)'
+ stops.forEach((b,i)=>b.style.setProperty('--amount',clamp(position-i+1)))
+}
 function tick(ms){
  raf=0
- if(!visible||paused||document.hidden||$('dialog').open)return
+ if(!visible||document.hidden||$('dialog').open)return
  const dt=Math.min(.05,(ms-last)/1000)
- last=ms;clock+=dt;elapsed+=dt
+ last=ms
+ if(!paused)clock+=dt
+ const a=paused?1:1-Math.exp(-dt*13)
+ const moved=dirty||Math.abs(tx-px)+Math.abs(ty-py)>.0002||position!==target
+ px+=(tx-px)*a;py+=(ty-py)*a
+ position+=(target-position)*a
+ if(Math.abs(position-target)<.002)position=target
+ if(moved)render()
  if(ctx)water(clock)
- else{
-  $('.pager').style.setProperty('--progress',Math.min(1,elapsed/8))
-  if(elapsed>=8)next(1)
- }
- raf=requestAnimationFrame(tick)
+ if(hey&&(brush.length||paused))paint(clock)
+ if(!paused&&(moved||ctx||brush.length))start()
 }
 function start(){if(!raf)raf=requestAnimationFrame(tick)}
-toggle.onclick=()=>{paused=!paused;update();start()}
-reduced.onchange=e=>{paused=e.matches;update();start()}
-new IntersectionObserver(([e])=>{visible=e.isIntersecting;start()}).observe(hero)
+function state(){
+ manual=index
+ tx=ty=0;brush=[];rings=[]
+ if(hey)paint(clock)
+ light.style.opacity=0
+ const inside=track.getBoundingClientRect().top<0&&track.getBoundingClientRect().bottom>=pin.clientHeight
+ body.classList.toggle('paused',paused)
+ toggle.innerHTML=paused?'▶':'Ⅱ'
+ toggle.setAttribute('aria-label',paused?'Play motion':'Pause motion')
+ measure()
+ if(inside)scrollTo({top:track.offsetTop+range*index/5,behavior:'instant'})
+ follow()
+}
+toggle.onclick=()=>{paused=!paused;state()}
+reduced.onchange=e=>{paused=e.matches;state()}
+new IntersectionObserver(([e])=>{visible=e.isIntersecting;start()}).observe(pin)
 document.addEventListener('visibilitychange',start)
 $('dialog').addEventListener('close',start)
-update()
-start()
+state()
 
