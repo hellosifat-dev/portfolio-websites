@@ -490,3 +490,7 @@ details p { padding-bottom: 22px; }
 /* Every scene has its own wall. The colour runs past the column to both edges */
 .work-for, .words { --wall: var(--lila); position: relative; background: var(--wall); box-shadow: 0 0 0 100vmax var(--wall); clip-path: inset(0 -100vmax); }
 .words { --wall: var(--coral); } .words footer { color: inherit; } .work-for .board:nth-child(3) { --s: var(--cobalt) !important; }
+
+/* reading and touch */
+.lead { line-height: 1.42; }
+@media (max-width: 800px) { .foot-cols a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; } }

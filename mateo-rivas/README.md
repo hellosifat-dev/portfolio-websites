@@ -22,7 +22,7 @@ Free to use under the MIT license: take the code for your own project.
 
     npx serve .
 
-Open http://localhost:3000. It has no build step; three.js is bundled in `vendor/`. Mateo, his films and all contacts are fictional. Photos are from Unsplash.
+Open http://localhost:3000. It has no build step; three.js is bundled in `vendor/`. Mateo, his films and all contacts are fictional. Photos are from Unsplash, plaster textures from Poly Haven (CC0).
 
 All demos: https://sifat.codes/#websites · Instagram: [@sifat.ahmed_](https://www.instagram.com/sifat.ahmed_/) · hello@sifat.email
 

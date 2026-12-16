@@ -48,7 +48,7 @@ float perf(vec2 uv){ float y=fract((uv.y+off*${PITCH.toFixed(3)})/${(PITCH / 4).
 export class Projector {
   constructor(canvas, films, { onReady } = {}) {
     this.canvas = canvas; this.films = films; this.p = 0; this.ptr = { x: 0, y: 0, cx: 0, cy: 0 }; this.idle = 0; this.idleT = 0; this.wallI = -1; this.lit = 1; this.q = 1; this.slow = 0;
-    const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); this.r.debug.checkShaderErrors = false;
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
     this.scene = new THREE.Scene();
     this.cam = new THREE.PerspectiveCamera(32, 1, .05, 60);
@@ -218,7 +218,7 @@ export class Projector {
   /** Camera position and target for each resting view. */
   view(i) {
     const v = this.tall
-      ? [[-.9, .3, 11.4, 0, -.15], [1.5, .6, 11, 0, -.1], [-1.8, -.4, 11, 0, 0], [1.3, -.6, 11, 0, .1], [-1.5, .5, 11, 0, 0], [0, 0, 12, 0, 0]]
+      ? [[-.9, -.75, 11.4, 0, -1.2], [1.5, .6, 11, 0, -.1], [-1.8, -.4, 11, 0, 0], [1.3, -.6, 11, 0, .1], [-1.5, .5, 11, 0, 0], [0, 0, 12, 0, 0]]
       : [[-3.3, .35, 8.1, -1.62, 0], [-4.2, -1.3, 7.2, -1.5, 0], [-2.2, 1.6, 7.8, -1.6, .1], [-4.6, .6, 7, -1.5, 0], [-2.9, -1.5, 7.6, -1.6, -.05], [-3.0, 0, 9, -1.4, 0]];
     return v[Math.min(i, v.length - 1)];
   }

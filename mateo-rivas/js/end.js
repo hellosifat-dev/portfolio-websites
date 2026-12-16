@@ -25,8 +25,8 @@ if (foot) {
 // Let the page breathe between two heavy steps
 const rest = () => new Promise(r => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 220 }) : r()), 30));
 async function build() {
-  const THREE = await import('../vendor/three.min.js'), canvas = $('canvas', box), r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, .1, 80), world = new THREE.Group(); scene.add(world);
+  const THREE = await import('../vendor/three.min.js'), canvas = $('canvas', box), r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); r.debug.checkShaderErrors = false;
+  r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, .1, 80), world = new THREE.Group(); scene.add(world);
   const sun = new THREE.DirectionalLight('#fff1dc', 3.1); sun.position.set(-5, 9, 5); sun.castShadow = true; sun.shadow.mapSize.setScalar(innerWidth < 800 ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 30 }); sun.shadow.bias = -.0005; sun.shadow.normalBias = .03; sun.shadow.radius = 2; scene.add(sun, new THREE.HemisphereLight('#fff', '#ffb0d0', 1.5));
   const { room, paintMaps, enamel } = await import('./metal.js'), env = room(r); await rest();
   const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .6, ...o }), add = (g, m, p = world) => { const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; p.add(o); return o; };

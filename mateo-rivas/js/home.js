@@ -29,12 +29,15 @@ async function boot() {
     root.classList.add('lit'); if (first) setTimeout(() => root.classList.remove('dark'), 700);
     if (REDUCE && !REEL) { projector.hold = true; projector.render(0, 0); new ResizeObserver(() => requestAnimationFrame(() => projector.render(0, 0))).observe(canvas); return; }
     const T = total(HERO.length); sec.style.setProperty('--units', T);
-    let cur = -1, vis = true;
+    let cur = -1, vis = true, was = 0, lag = 0, odd = false;
     onScreen(sec, v => { vis = v; if (v) kick(); }, '0px');
     onFrame(now => {
       if (!vis) return false;
       const rc = sec.getBoundingClientRect(), target = clamp(-rc.top / (rc.height - innerHeight)) * T;
       cur = cur < 0 ? target : cur + (target - cur) * .12;
+      // a slow phone draws the resting reel on every second frame and keeps the rest of its time for the finger
+      const gap = now - was; was = now; if (gap < 120) lag += ((gap > 24 ? 1 : 0) - lag) * .05;
+      odd = !odd; if (innerWidth < 820 && !REEL && lag > .5 && odd && Math.abs(target - cur) < .002) return true;
       const s = projector.render(now, cur);
       copy.style.setProperty('--o', 1 - smooth(.02, .4, cur)); copy.classList.toggle('off', cur > .42);
       pull.classList.toggle('off', cur > .1);

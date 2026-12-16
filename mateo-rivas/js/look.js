@@ -47,7 +47,7 @@ async function start() {
   const size = () => { const w = frame.clientWidth; frame.style.setProperty('--x', split.value + '%'); return [w, frame.clientHeight]; };
   try {
     const THREE = await import('../vendor/three.min.js');
-    const r = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true });
+    const r = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true }); r.debug.checkShaderErrors = false;
     const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const side = () => ({ exp: 0, c: 1, s: 1, lift: new THREE.Vector3(), gain: new THREE.Vector3(1, 1, 1), zoom: 1, grain: 0, hal: 0, dof: 0 });
     const cur = { a: side(), b: side() };
