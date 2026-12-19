@@ -6,3 +6,9 @@ main > section:not(.story), .foot, .row, #tiles a, #c-mocks li, .c-next { positi
 main > section:not(.story)::before, .stage::before, .foot::before, .row::before, #tiles a::before, #c-mocks li::before, .c-next::before { content: ''; position: absolute; inset: 0; z-index: 4; pointer-events: none; background: var(--fib) 0 0 / 512px, var(--sheet); }
 .rows > li + li .row { box-shadow: 0 -1px 0 rgb(20 8 20 / 0.22), 0 -6px 10px -6px rgb(20 8 20 / 0.35); }
 @media (max-width: 900px) { main > section:not(.story)::before, .stage::before, .foot::before, .row::before, #tiles a::before, #c-mocks li::before, .c-next::before { background-size: 384px, 100% 100%; } }
+
+/* each home section is its own layer, so a row opening above only slides it down instead of painting it again */
+.say, .rows, .faces, .mini, .quotes, .pile-sec, .foot { will-change: transform; }
+
+/* every row too: one opening repaints only itself */
+.rows li { will-change: transform; }

@@ -96,3 +96,6 @@ h1, h2, h3 { font-weight: 800; letter-spacing: -.035em; line-height: 1; text-wra
 .reel .head, .reel .skip { display: none; }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: 1ms !important; animation-duration: 1ms !important; } html { scroll-behavior: auto; } @view-transition { navigation: none; } .story { height: auto; } .stage { position: relative; top: 0; } }
 @media print { .head, .strip, .pile-act { display: none; } }
+
+/* reading and touch */
+.lead, #fam-note { line-height: 1.45; }

@@ -75,7 +75,7 @@ if (isReel) document.documentElement.classList.add('reel');
 /* ---------- the header takes the two inks of whatever slides under it ---------- */
 const headEl = $('.head'); let hq = 0, lastHit = null;
 function inkHead() { hq = 0; let hit = null; if (document.body.classList.contains('menu-open')) return; for (const e of $$('section, .row, #tiles a, .foot, .c-next a, .stage')) { const r = e.getBoundingClientRect(); if (r.top <= 62 && r.bottom > 62) hit = e; } if (!hit || document.body.classList.contains('menu-open')) return; if (hit === lastHit && !hit.matches('.stage')) return; lastHit = hit; const s = getComputedStyle(hit); headEl.style.setProperty('--p', s.backgroundColor); headEl.style.setProperty('--i', s.color); }
-addEventListener('scroll', () => { hq ||= requestAnimationFrame(inkHead); }, { passive: true });
+let hl = 0; const headSoon = () => { hq ||= requestAnimationFrame((t) => { if (t - hl < 120) { hq = setTimeout(() => { hq = 0; headSoon(); }, 120 - (t - hl)); return; } hl = t; inkHead(); }); }; /* reads the layout: at most every 120 ms */ addEventListener('scroll', headSoon, { passive: true });
 
 for (const n of ['pagereveal', 'pageswap']) addEventListener(n, (e) => { const v = e.viewTransition; v?.ready.catch(() => {}); v?.finished.catch(() => {}); });
 
@@ -84,4 +84,4 @@ const named = (on) => $$('[data-vt]').forEach((e) => { e.style.viewTransitionNam
 document.addEventListener('click', (e) => { const a = e.target.closest?.('.row, #tiles a, .c-next a'), cv = a?.querySelector('canvas'); if (!cv || e.defaultPrevented) return; const m = $('#c-mark'); if (m) { m.style.viewTransitionName = 'none'; } cv.style.viewTransitionName = 'mark'; cv.dataset.vt = ''; }); addEventListener('pageshow', () => { named(false); const m = $('#c-mark'); if (m) m.style.viewTransitionName = ''; });
 
 /* ---------- every page ends in the same box of loose words ---------- */
-const box = $('#foot-pile'); if (box) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); import('./foot.js').then((m) => m.foot(box)); } }, { rootMargin: '200px' }).observe(box);
+const box = $('#foot-pile'); if (box) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); import('./foot.js').then((m) => m.foot(box)); } }, { rootMargin: '1200px' }).observe(box);
