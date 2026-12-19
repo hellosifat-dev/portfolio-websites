@@ -38,6 +38,20 @@ addEventListener('scroll', kick, { passive: true });
 addEventListener('resize', kick);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
 
+// A new background colour that fades in. The old colour lies on top in a layer of its own and only its opacity changes,
+// so the page does not work out the style of everything inside on every frame, as a transition of --bg would make it.
+const rgb = c => { c = String(c).trim(); if (c[0] === '#') { if (c.length < 7) c = '#' + [...c.slice(1)].map(x => x + x).join(''); return [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); } const m = c.match(/[\d.]+/g); return m ? m.slice(0, 3).map(Number) : [0, 0, 0]; };
+const bez = (x1, y1, x2, y2) => { const c = (a, b, t) => 3 * a * t * (1 - t) * (1 - t) + 3 * b * t * t * (1 - t) + t * t * t; return x => { let lo = 0, hi = 1, t = x; for (let i = 0; i < 18; i++) { if (c(x1, x2, t) < x) lo = t; else hi = t; t = (lo + hi) / 2; } return c(y1, y2, t); }; };
+const OUT = bez(.2, .8, .2, 1);
+export function fadeBg(el, bg, ms) {
+  const was = el.bgNow || getComputedStyle(el).getPropertyValue('--bg'); el.bgNow = bg; el.style.setProperty('--bg', bg);
+  if (REDUCE || !was || ms <= 0) return;
+  let f = el.fadeLayer; if (!f) { f = el.fadeLayer = document.createElement('div'); f.setAttribute('aria-hidden', 'true'); f.style.cssText = 'position:absolute;inset:0;pointer-events:none;opacity:0'; el.prepend(f); }
+  let c = rgb(was); if (f.run && f.run.playState === 'running') { const k = 1 - OUT(Math.min(1, f.run.currentTime / f.ms)); c = c.map((v, i) => f.c[i] * k + v * (1 - k)); f.run.cancel(); } // a fade cut short starts from the colour on screen
+  f.c = c; f.ms = ms; f.style.background = `rgb(${c.map(Math.round).join(' ')})`;
+  f.run = f.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'forwards' });
+}
+
 // Calls cb when an element enters or leaves the screen.
 export function onScreen(el, cb, rootMargin = '10% 0px') {
   new IntersectionObserver(es => { cb(es[es.length - 1].isIntersecting); }, { rootMargin }).observe(el);

@@ -1,6 +1,6 @@
 // The washing line: one very large cloth at a time, hung across the whole screen.
 import { THREE, Cloth, clothMaterial, freeMaterial, studio, makeRenderer, tex, SMALL } from './cloth.js';
-import { lettered } from './fabrics.js';
+import { lettered, fabric } from './fabrics.js';
 import { clamp, easeOut, REDUCE } from './core.js';
 
 const draw = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; };
@@ -71,6 +71,9 @@ export class Line {
     const tall = this.w < 700, w = this.vw * (tall ? .9 : .94), h = (this.top + H / 2) * (o.cover || (tall ? .735 : this.cover)), cw = w * (o.gather || 1.07), cmW = cw * (tall ? 52 : 34), cmH = cmW * h / cw, key = [o.fabric, o.colour || 0, o.key || '', Math.round(cmW), Math.round(cmH)].join();
     this.vat ||= new Map(); if (this.vat.has(key) || !o.key) return; const m = this.dye(o, cmW, cmH, tall); this.vat.set(key, m); this.r.prepare(this.scene, this.cam, [m.map, m.bumpMap, m.alphaMap]); this.r.early(this.scene, this.cam, m);
   }
+  /** One tiny cloth of each kind, so the programs that draw them exist before the first one is hung. Kept, so the programs stay. */
+  async variants(ids, pause) { const c = document.createElement('canvas'); c.width = c.height = 4; this.kinds ||= new Map();
+    for (const id of new Set(ids)) { if (this.kinds.has(id)) continue; const m = clothMaterial(id, 0, { src: { map: c, height: c, holes: fabric(id).holes ? c : null } }); this.kinds.set(id, m); await this.r.early(this.scene, this.cam, m); await pause(); } }
   /** New words or a new dye on the cloth that is already hanging. */
   print(o) { const s = this.sheets.find(s => !s.gone); this.last = o; if (!s) return; const m = s.mesh.material; s.mesh.material = this.dye(o, ...s.cm); freeMaterial(m); }
   release(s) { if (!s.gone) s.gone = 1e-6; }

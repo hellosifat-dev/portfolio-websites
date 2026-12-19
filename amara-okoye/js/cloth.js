@@ -4,8 +4,8 @@ import { fabric, paint } from './fabrics.js';
 import { letGo } from './folds.js';
 
 // How many fixed steps to take now. A slow machine takes one per frame and moves a little slower, so it never falls behind.
-export function ticks(o, dt) { o.acc = Math.min((o.acc || 0) + dt, .05); let n = Math.floor(o.acc * 60 + 1e-6); o.acc -= n / 60; if ((o.ms || 0) > 5) n = Math.min(n, 1); return n; }
-export const cost = (o, ms) => { o.ms = (o.ms || ms) * .9 + ms * .1; };
+export function ticks(o, dt) { o.acc = Math.min((o.acc || 0) + dt, .05); let n = Math.floor(o.acc * 60 + 1e-6); o.acc -= n / 60; if (!o.ms || o.ms > 5) n = Math.min(n, 1); return n; } // the first step is measured before a second is allowed
+export const cost = (o, ms) => { o.ms = Math.max(ms, (o.ms || ms) * .9 + ms * .1); }; // rises at once, settles slowly
 export const SMALL = matchMedia('(max-width: 820px), (pointer: coarse)').matches;
 
 export class Cloth {
@@ -53,7 +53,7 @@ export class Cloth {
         const a = (N[i] * (f[0] - vx / dt) + N[i + 1] * (f[1] - vy / dt) + N[i + 2] * (f[2] - vz / dt)) * lift;
         vx += N[i] * a; vy += N[i + 1] * a; vz += N[i + 2] * a;
       }
-      const m = .25, s = Math.hypot(vx, vy, vz); if (s > m) { vx *= m / s; vy *= m / s; vz *= m / s; }
+      const m = .25, s = Math.sqrt(vx * vx + vy * vy + vz * vz); if (s > m) { vx *= m / s; vy *= m / s; vz *= m / s; }
       q[i] = p[i]; q[i + 1] = p[i + 1]; q[i + 2] = p[i + 2];
       p[i] += vx; p[i + 1] += vy + g; p[i + 2] += vz;
     }
@@ -128,6 +128,8 @@ function gl() {
   const cv = document.createElement('canvas'), cx = cv.getContext('webgl2', { alpha: true, antialias: true, depth: true, stencil: false, premultipliedAlpha: true, powerPreference: 'high-performance' }); if (!cx) throw new Error('no WebGL'); // asked once, quietly
   R = new THREE.WebGLRenderer({ canvas: cv, context: cx, alpha: true, antialias: true, powerPreference: 'high-performance' });
   R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.NoToneMapping; R.outputColorSpace = THREE.SRGBColorSpace; R.setPixelRatio(1); R.setScissorTest(true);
+  // big enough for a scene the size of the screen from the start: growing it later, mid-scroll, means a new drawing buffer
+  { const k = Math.min(devicePixelRatio, SMALL ? 1.35 : 1.75); RW = Math.ceil(innerWidth * k); RH = Math.ceil(innerHeight * k); R.setSize(RW, RH, false); }
   // If the browser takes the graphics memory away, every scene keeps its last picture and goes on when it comes back
   R.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; }); R.domElement.addEventListener('webglcontextrestored', () => { lost = false; env = null; born++; });
   return R;
@@ -160,9 +162,13 @@ export function makeRenderer(canvas) {
     ratio: 1, q: 1, w: 0, h: 0, last: 0, slow: 0,
     setPixelRatio(r) { this.ratio = Math.min(r, SMALL ? 1.35 : 1.75); }, setSize(w, h) { this.w = w; this.h = h; this.fit(); },
     fit() { const k = this.ratio * this.q, w = Math.max(1, Math.round(this.w * k)), h = Math.max(1, Math.round(this.h * k)); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } },
+    upload(textures) { const r = gl(); if (!lost) for (const t of textures) t && r.initTexture(t); },
     prepare(scene, cam, textures = []) { const r = gl(); if (lost) return; tone(r, scene); for (const t of textures) t && r.initTexture(t); r.compile(scene, cam); },
     /** Builds the program for a material that is not hanging yet. */
-    early(scene, cam, m) { const o = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); o.visible = false; o.castShadow = o.receiveShadow = true; scene.add(o); tone(gl(), scene); if (!lost) return gl().compileAsync(scene, cam).catch(() => 0).then(() => { scene.remove(o); o.geometry.dispose(); }); },
+    early(scene, cam, m) { const o = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); o.visible = false; o.castShadow = o.receiveShadow = true; scene.add(o); tone(gl(), scene); if (!lost) return gl().compileAsync(scene, cam).catch(() => 0).then(() => {
+      // and the program that draws its shadow, which compiling leaves out: one picture the size of a pin, before anyone scrolls to it
+      const r = gl(); if (!lost && r.shadowMap.enabled) { o.visible = true; o.scale.setScalar(1e-4); r.setViewport(0, 0, 1, 1); r.setScissor(0, 0, 1, 1); tone(r, scene); r.render(scene, cam); }
+      scene.remove(o); o.geometry.dispose(); }); },
     /** The same in small steps with a pause between them, so nothing on the page stops. */
     async warm(scene, cam, pause) { const r = gl(), maps = new Set(); scene.traverse(o => { if (o.material) for (const k of ['map', 'bumpMap', 'alphaMap']) o.material[k] && maps.add(o.material[k]); }); for (const t of maps) { if (lost) return; r.initTexture(t); await pause(); } tone(r, scene); if (!lost) await r.compileAsync(scene, cam); await pause();
       // one picture the size of a pin builds what compiling cannot: the programs that draw the shadows

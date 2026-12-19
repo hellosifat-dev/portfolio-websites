@@ -1,5 +1,5 @@
 // Home: the washing line, the parade of looks, the sleeve changer and the bolts of cloth.
-import { $, $$, esc, clamp, lerp, REDUCE, REEL, once, store, onFrame, onScreen, kick, reelScroll } from './core.js';
+import { $, $$, esc, clamp, lerp, REDUCE, REEL, once, store, onFrame, onScreen, kick, reelScroll, fadeBg } from './core.js';
 import { COLLECTIONS, LOOKS, FABRICS } from './data.js';
 import { swatch, lettered } from './fabrics.js';
 import { writer } from './write.js';
@@ -20,7 +20,7 @@ const PHONE = innerWidth < 820;
 let line = null, at = -1, top0 = null; const hdr = $('.hdr');
 function show(i, now) {
   if (i === at) return; at = i; const s = STAGES[i];
-  stage.style.setProperty('--bg', s.bg); stage.style.setProperty('--on', s.ink); hdr.style.setProperty('--hdr', s.ink);
+  fadeBg(stage, s.bg, 1100); stage.style.setProperty('--on', s.ink); hdr.style.setProperty('--hdr', s.ink);
   $$('.say', copy).forEach((e, k) => { e.classList.toggle('on', k === i); e.inert = k !== i; });
   if (line) line.hang(sheet(s), now);
 }
@@ -40,6 +40,7 @@ function flat() { // no WebGL: the same cloths, hung flat, one under another
   // the shaders are built off the main thread before the first frame, so the page never stops for them
   await Promise.race([line.r.warm(line.scene, line.cam, () => new Promise(r => setTimeout(r, 0))), new Promise(r => setTimeout(r, 4000))]);
   root.classList.add('lit');
+  await line.variants(STAGES.map(s => s.cloth.fabric), () => new Promise(r => setTimeout(r, 30)));
   // dye the other cloths while nothing else happens, so a change of cloth never stops the page
   { const idle = window.requestIdleCallback || (f => setTimeout(f, 200)); let i = 1; const next = async () => { await still(); if (i < STAGES.length) { line.ready(sheet(STAGES[i++])); setTimeout(() => idle(next, { timeout: 1500 }), 120); } }; setTimeout(() => idle(next), 1500); }
   if (REDUCE) line.breeze = .12;
@@ -68,7 +69,7 @@ $('#blow').addEventListener('click', async () => {
 const rail = $('#rail'); let railer = null;
 const plain = () => { rail.innerHTML = COLLECTIONS.map(c => `<div class="group" style="--bg:${c.bg};--on:${c.ink}"><p class="group-name">${c.name}</p>${LOOKS.filter(l => l.of === c.id).map(l => `<a href="look.html?id=${l.id}"><img src="media/${l.id}.webp" width="820" height="1100" alt="${esc(l.name)} on a dress form" loading="lazy" draggable="false"><span>${esc(l.name)}</span></a>`).join('')}</div>`).join(''); };
 const lay = () => { if (rail.dataset.ok) return; rail.dataset.ok = 1; import('./rail.js').then(m => { railer = m.rail(rail, LOOKS); }).catch(plain); };
-onScreen(rail, v => v && lay(), '90% 0px'); setTimeout(() => root.classList.contains('lit') && lay(), 1900);
+onScreen(rail, v => v && lay(), '90% 0px'); { let n = 0; const early = () => root.classList.contains('lit') ? still().then(lay) : ++n < 30 && setTimeout(early, 400); setTimeout(early, 1900); } // built while the page stands still, not on the way down
 
 // Change the sleeves
 const tryC = $('#try'), spec = { top: 'dress', neck: 'square', sleeve: 'puff', skirt: 'full', length: 'midi', fabric: 'akwete', colour: 0 };
@@ -108,7 +109,8 @@ onScreen(tryC, v => v && sew(), '30% 0px'); onScreen(tryC, v => { tSeen = v; kic
 
 // Bolts you pull down. Without WebGL they are eight strips of cloth
 const rack = $('#bolts'), strips = () => { rack.classList.add('bolts'); rack.innerHTML = FABRICS.map(f => `<a class="bolt" href="fabrics.html#${f.id}"><canvas width="300" height="900" aria-hidden="true"></canvas><span><b>${f.name}</b>${f.from}</span></a>`).join(''); $$('canvas', rack).forEach((c, i) => swatch(c, FABRICS[i].id, 0, 24)); $('#bolt-say').hidden = true; };
-onScreen(rack, v => { if (!v || rack.dataset.ok) return; rack.dataset.ok = 1; import('./bolts.js').then(m => m.bolts(rack, $('#bolt-say'))).catch(strips); }, '90% 0px');
+const rackUp = () => { if (rack.dataset.ok) return; rack.dataset.ok = 1; import('./bolts.js').then(m => m.bolts(rack, $('#bolt-say'))).catch(strips); };
+onScreen(rack, v => v && rackUp(), '90% 0px'); { let n = 0; const early = () => root.classList.contains('lit') ? pause().then(rackUp) : ++n < 30 && setTimeout(early, 500); setTimeout(early, 2400); } // while the page stands still: its cloths are drawn by the graphics card, which cannot be put off once you scroll
 
 // The first cloth again, over the portrait. Pull it off
 const veilBox = $('.veil-box');

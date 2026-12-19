@@ -1,6 +1,6 @@
 // The rail: dress forms on wheels, chained together. Push one and it rolls into the next, the skirts swing behind.
 // Tap one and the photograph is swapped for the real thing: simulated cloth you can turn round.
-import { $, $$, esc, clamp, REDUCE, onFrame, onScreen, kick } from './core.js';
+import { $, $$, esc, clamp, REDUCE, onFrame, onScreen, kick, fadeBg } from './core.js';
 import { THREE, makeRenderer, SMALL } from './cloth.js';
 import { collection, estimate, money } from './data.js';
 import { LENGTHS } from './names.js';
@@ -28,7 +28,7 @@ export function rail(el, looks, { title = true } = {}) {
   onScreen(el, s => { seen = s; if (s && !ready) load(); if (s && !entered) { entered = true; if (!REDUCE) for (let i = 0; i < n; i++) vel[i] = -W * 1.36; } kick(); }, '12% 0px');
 
   const near = p => { let b = 0; for (let i = 1; i < n; i++) if (Math.abs(x[i] - p) < Math.abs(x[b] - p)) b = i; return b; };
-  const mark = () => { const i = near(W / 2); if (i === at) return; at = i; const s = collection(looks[i].of); el.style.setProperty('--bg', s.bg); el.style.setProperty('--on', s.ink); tags.forEach((t, k) => t.classList.toggle('on', k === i)); if (name && name.textContent !== s.name) { name.textContent = s.name; fitName(); if (!REDUCE) name.animate([{ opacity: 0, translate: '-46% 0' }, { opacity: .16, translate: '-50% 0' }], { duration: 500, easing: 'cubic-bezier(.2,.8,.2,1)' }); } };
+  const mark = () => { const i = near(W / 2); if (i === at) return; at = i; const s = collection(looks[i].of); fadeBg(el, s.bg, 800); el.style.setProperty('--on', s.ink); tags.forEach((t, k) => t.classList.toggle('on', k === i)); if (name && name.textContent !== s.name) { name.textContent = s.name; fitName(); if (!REDUCE) name.animate([{ opacity: 0, translate: '-46% 0' }, { opacity: .16, translate: '-50% 0' }], { duration: 500, easing: 'cubic-bezier(.2,.8,.2,1)' }); } };
   async function turn(i) {
     goal = i; kick(); if (live === i) { form.aim += Math.PI * 2; return; }
     const back = live; live = i; shown = false; liveC.hidden = false; if (back >= 0) figs[back].material.uniforms.uShow.value = 1; liveC.style.opacity = 0;

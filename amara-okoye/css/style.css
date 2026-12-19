@@ -64,7 +64,7 @@ fieldset { border: 0; padding: 0; min-width: 0; }
 
 /* The line */
 html.js .line { height: 560vh; position: relative; }
-.stage { --on: #24103a; position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--bg); color: var(--on); transition: --bg 1.1s var(--out), color .6s; background-color: var(--bg); }
+.stage { --on: #24103a; position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--bg); color: var(--on); transition: color .6s; background-color: var(--bg); }
 .gl { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; opacity: 0; transition: opacity .5s; }
 .lit .gl { opacity: 1; }
 .grabbing .gl { cursor: grabbing; }
@@ -91,7 +91,7 @@ html.js .line { height: 560vh; position: relative; }
 .rail::-webkit-scrollbar { display: none; }
 .rail.drag { cursor: grabbing; }
 .rail.drag a { pointer-events: none; }
-.live-rail { --bg: #f4b324; --on: #24103a; position: relative; display: block; overflow: hidden; height: clamp(540px, 92vh, 980px); background: var(--bg); color: var(--on); transition: --bg .8s var(--out); touch-action: pan-y; }
+.live-rail { --bg: #f4b324; --on: #24103a; position: relative; display: block; overflow: hidden; height: clamp(540px, 92vh, 980px); background: var(--bg); color: var(--on); touch-action: pan-y; }
 .rail-gl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .rail-name { position: absolute; left: 50%; translate: -50%; width: max-content; top: 2%; max-width: none; white-space: nowrap; font: 600 clamp(60px, 13.4vw, 260px)/1 var(--disp); font-stretch: 125%; letter-spacing: -.03em; opacity: .16; pointer-events: none; }
 .live-rail::before { content: ""; position: absolute; left: 0; right: 0; bottom: calc(var(--floor, 17%) - 12px); height: 5px; background: var(--on); opacity: .85; }
