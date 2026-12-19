@@ -1,0 +1,21 @@
+.opening{position:absolute;inset:0;z-index:11;isolation:isolate;overflow:hidden}
+.pin:has(.opening:not([hidden])) header{z-index:15}
+.opening p{text-transform:uppercase;letter-spacing:.21em;font:600 clamp(10px,1vw,16px) var(--sans)}
+.opening .enter{display:inline-flex;align-items:center;justify-content:center;gap:22px;padding:9px 9px 9px 26px;border-radius:50px;font:600 16px var(--sans);transition:transform .25s}
+.opening .enter:hover{transform:translateY(-4px)}
+.opening .enter span{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:21px}
+@media(min-height:541px) and (prefers-reduced-motion:no-preference){body:not(.paused) .track{height:calc(100svh + min(360svh,2900px))}}
+.pin:has(.opening[hidden]) header{transition:color .4s}
+.opening:not([hidden])~.hero,.opening:not([hidden])~.reel{pointer-events:none}
+@media(max-width:620px){.opening .enter{font-size:14px;padding:6px 6px 6px 18px;gap:15px}}
+
+.opening{z-index:14}.opening:not([hidden])~.reel{visibility:hidden}.opening:not([hidden])~.hero{visibility:hidden}.opening.exiting~.hero{visibility:visible}.opening.exiting~.reel{visibility:visible}
+.opening{background:#071c31;color:#ffedc6}
+.hi .pin:has(.opening:not([hidden])) header{right:0;color:#ffefd2;padding:2.5vh 5vw}
+.night{position:absolute;inset:0;width:100%;height:100%}
+.voyage{position:absolute;left:8%;top:26%;pointer-events:none}
+.voyage h2{font:300 min(12vw,19vh)/.84 var(--display);letter-spacing:-.06em;margin:4vh 0}
+.voyage i{color:#ffa877;font-family:Georgia;font-weight:400}
+.voyage .enter{pointer-events:auto;background:#ffdfb9;color:#123549}.voyage span{background:#143451;color:#fff3da}
+@media(max-width:760px){.voyage{top:62%;left:0;width:100%;text-align:center}.voyage h2{font-size:min(14vw,9vh);margin:2vh 0 3vh}.voyage br{display:none}.voyage i{margin-left:.2em}.voyage p{font-size:10px}}
+

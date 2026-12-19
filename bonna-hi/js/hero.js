@@ -5,6 +5,7 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const body = document.body, MODE = body.dataset.mode, REEL = new URLSearchParams(location.search).has('reel');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)'), N = HERO.length - 1, PAD = MODE === 'paint' ? .13 : 0;
 const track = $('.track'), pin = $('.pin'), scene = $('.scene'), intro = $('.intro'), toggle = $('.motion'), canvas = $('.live');
+import { opening } from './open.js?v=24';
 const still = $('img', scene);
 // the painting itself comes first, the engine that moves it is built after it is on screen
 await still.decode().catch(() => {}); await new Promise((ok) => { const t = setTimeout(ok, 400); requestAnimationFrame(() => setTimeout(() => { clearTimeout(t); ok(); }, 30)); });
@@ -26,9 +27,19 @@ function place(i, x, y) { const r = canvas.getBoundingClientRect(), box = r.widt
 function fit() { if (PAD) { const r = scene, m = r.clientHeight * PAD / (1 - 2 * PAD); canvas.style.cssText = `left:${-m}px;top:${-m}px;width:${r.clientWidth + 2 * m}px;height:${r.clientHeight + 2 * m}px`; }
   stage && stage.resize(); measure(); }
 function measure() { range = track.offsetHeight - pin.offsetHeight; follow(); }
-function follow() { if (range > 4) target = clamp(-track.getBoundingClientRect().top / range) * N; else target = manual;
+let cover=1,desire=1
+ const prologue=opening(pin,HERO,(i=0)=>{if(range<=4){desire=0;cover=0;prologue.draw(0,clock,0,0,paused)}seek(i)})
+ function follow() {
+  const slide=range>4?clamp(-track.getBoundingClientRect().top/range)*(N+1):manual+1
+  if(range>4)desire=clamp(1-slide)
+  target=Math.max(0,slide-1)
+  if(range>4&&desire>0&&desire<1){
+   clearTimeout(settle)
+   settle=setTimeout(()=>{desire=desire>.87?1:0;start()},190)
+   start();return
+  }
   clearTimeout(settle); if (range > 4 && target > 0 && target < N) settle = setTimeout(() => { target = Math.round(target); start(); }, 160); start(); }
-export function seek(n) { n = (n + N + 1) % (N + 1); if (range > 4) scrollTo({ top: scrollY + track.getBoundingClientRect().top + range * n / N, behavior: paused ? 'auto' : 'smooth' }); else { manual = n; follow(); if (track.getBoundingClientRect().top < -80) track.scrollIntoView(); } }
+export function seek(n) { n = (n + N + 1) % (N + 1); if (range > 4) scrollTo({ top: scrollY + track.getBoundingClientRect().top + range * (n+1) / (N+1), behavior: paused ? 'auto' : 'smooth' }); else { manual = n; follow(); if (track.getBoundingClientRect().top < -80) track.scrollIntoView(); } }
 $('.back').addEventListener('click', () => seek(index - 1)); $('.forward').addEventListener('click', () => seek(index + 1));
 addEventListener('scroll', follow, { passive: true }); addEventListener('bonna-seek', (e) => seek(e.detail));
 
@@ -42,14 +53,14 @@ function tally() { let n = 0; for (const c of painted) n += c; const p = n / pai
 
 // --- the hand
 function hand(e) { const r = canvas.getBoundingClientRect(); if (e.target === canvas) return [e.offsetX / canvas.clientWidth, e.offsetY / canvas.clientHeight, r]; return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, r]; }
-pin.addEventListener('pointermove', (e) => { if(paused)return; const [x, y, r] = hand(e), fresh = clock - touched > .25; touched = clock;
+pin.addEventListener('pointermove', (e) => { if(paused)return; if(cover>.05){tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5;start();return} const [x, y, r] = hand(e), fresh = clock - touched > .25; touched = clock;
   if (e.pointerType !== 'touch') { tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; }
   if (!stage){air?.pointer(x*r.width,y*r.height);return} if (fresh) stage.jump(x, y); stage.move(x, y); if (MODE === 'paint' && x > 0 && x < 1) mark(x, y);
   if (air) { air.pointer(x * r.width, y * r.height); air.gust((e.movementX || 0) * .05); } start(); });
 pin.addEventListener('pointerleave', () => { tx = ty = 0; stage && stage.leave(); air && air.pointer(-999, 0); });
 scene.addEventListener('pointerdown', (e) => { if (paused || !stage) return; const [x, y] = hand(e); touched = clock; stage.jump(x, y); if (MODE === 'water') stage.tap(x, y, 1.1); else stage.move(x, y); if (MODE === 'paint') mark(x, y); start(); });
 let tap = null; pin.addEventListener('touchstart', (e) => { tap = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: performance.now() }; }, { passive: true });
-pin.addEventListener('touchend', (e) => { if (!tap) return; const c = e.changedTouches[0], dx = c.clientX - tap.x; if (performance.now() - tap.t < 280 && Math.abs(dx) > 60 && Math.abs(dx) > 1.5 * Math.abs(c.clientY - tap.y)) seek(index + (dx < 0 ? 1 : -1)); stage && stage.leave(); }, { passive: true });
+pin.addEventListener('touchend', (e) => { if (!tap||cover>.05) return; const c = e.changedTouches[0], dx = c.clientX - tap.x; if (performance.now() - tap.t < 280 && Math.abs(dx) > 60 && Math.abs(dx) > 1.5 * Math.abs(c.clientY - tap.y)) seek(index + (dx < 0 ? 1 : -1)); stage && stage.leave(); }, { passive: true });
 
 // nobody has touched it yet: the studio moves by itself, so the first glance already explains it
 function ghost() { const idle = clock - touched, since = clock - arrived; if (idle < 2.2 || Math.abs(position - index) > .02) return;
@@ -75,7 +86,7 @@ function arrive(n) {
  if(!paused&&index!==-1)for(const el of $$('.verse,.entry,.bn,.current'))el.animate([{opacity:.25,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:450,easing:'ease-out'})
  const s = HERO[n]; index = n; arrived = clock; $('.current').textContent = s.name; const bn = $('.bn'); if (bn) bn.textContent = s.name; $('.counter').textContent = `0${n + 1} / 0${N + 1}`;
   stops.forEach((b, i) => b.setAttribute('aria-pressed', i === n)); still.src = s.img; still.alt = 'Bonna · ' + s.name; still.style.objectPosition = s.focus[0] * 100 + '% ' + s.focus[1] * 100 + '%';
-  if (MODE === 'wind') { body.classList.toggle('left', s.focus[0] > .6); body.classList.toggle('centered', Math.abs(s.focus[0] - .5) < .1); air.set(paused ? null : s.air); }
+  if (MODE === 'wind') { body.classList.toggle('left', s.focus[0] > .6); body.classList.toggle('centered', Math.abs(s.focus[0] - .5) < .1); air.set(paused||cover>.96 ? null : s.air); }
   if (MODE === 'paint') { blank(); tally(); scene.classList.remove('done'); } }
 // A drawn itinerary. The boat follows scroll between the six journal pages.
 const line=document.querySelector('.timeline')
@@ -127,6 +138,9 @@ function passage(){
 function tick(ms) { raf = 0; if (!visible || document.hidden || $('dialog').open) { last = 0; return; }
   const dt = last ? Math.min(.05, (ms - last) / 1000) : .016; last = ms; if (!paused) clock += dt;
   position = paused ? Math.round(target) : position + clamp((target - position) * (1 - Math.exp(-dt * 8.5)), -dt * 4.8, dt * 4.8); if (Math.abs(position - target) < .0015) position = target;
+  cover=paused?desire:cover+(desire-cover)*(1-Math.exp(-dt*12))
+  if(Math.abs(cover-desire)<.002)cover=desire
+  prologue.draw(cover,clock,px,py,paused);if(air)air.set(paused||cover>.96?null:HERO[Math.max(0,index)].air)
   const n = Math.round(position); if (n !== index) arrive(n);
   const smooth=1-Math.exp(-dt*7)
  px+=(tx-px)*smooth;py+=(ty-py)*smooth
@@ -134,15 +148,15 @@ function tick(ms) { raf = 0; if (!visible || document.hidden || $('dialog').open
   stops.forEach((b, i) => b.style.setProperty('--amount', clamp(position - i + 1)));
   if (MODE === 'paint') scene.style.transform = `rotateX(${-py * 13}deg) rotateY(${px * 17}deg) rotate(${paused ? 0 : 1.6}deg)`;
   intro.style.transform = `translate3d(${px * -22}px,${py * -14}px,0)`;
-  passage(); if (stage && !stage.lost) { if (!paused) ghost(); if (stage.draw(position, clock, { still: paused, tilt: [px, py], fill: paused ? 1 : fill })) { if (!scene.classList.contains('on')) scene.classList.add('on'); if (index < N) stage.load(index + 1); } else if (paused) setTimeout(start, 120); }
+  passage(); if (cover<.999 && stage && !stage.lost) { if (!paused) ghost(); if (stage.draw(position, clock, { still: paused, tilt: [px, py], fill: paused ? 1 : fill })) { if (!scene.classList.contains('on')) scene.classList.add('on'); if (index < N) stage.load(index + 1); } else if (paused) setTimeout(start, 120); }
   if (!paused || position !== target) start(); }
 canvas.addEventListener('webglcontextlost',()=>scene.classList.remove('on'))
  pin.addEventListener('keydown',e=>{
- if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();seek(index+(e.key==='ArrowRight'?1:-1))}
+ if(cover>.1&&MODE==='paint')return; if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();seek(index+(e.key==='ArrowRight'?1:-1))}
  })
  function start() { if (!raf) raf = requestAnimationFrame(tick); }
 function state(kept) { const b = track.getBoundingClientRect(), inside = kept && b.top <= 1 && b.bottom > 200; body.classList.toggle('paused', paused); toggle.setAttribute('aria-label', paused ? 'Play motion' : 'Pause motion'); toggle.setAttribute('aria-pressed', paused); manual = Math.max(0, index);
-  range = track.offsetHeight - pin.offsetHeight; if (inside) scrollTo({ top: track.offsetTop + (range > 4 ? range * manual / N : 0), behavior: 'instant' }); if (air) air.set(paused ? null : HERO[manual].air); follow(); }
+  range = track.offsetHeight - pin.offsetHeight; if (inside) scrollTo({ top: track.offsetTop + (range > 4 ? range * (manual+1-cover) / (N+1) : 0), behavior: 'instant' }); if (air) air.set(paused ? null : HERO[manual].air); follow(); }
 toggle.addEventListener('click', () => { paused = !paused; state(true); }); reduced.addEventListener('change', (e) => { paused = e.matches; state(true); });
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; start(); }).observe(pin); document.addEventListener('visibilitychange', start); $('dialog').addEventListener('close', start);
 new ResizeObserver(fit).observe(scene); new ResizeObserver(measure).observe(track); arrive(0); state(); fit();
