@@ -1,0 +1,75 @@
+dialog{--paper:#101b19;--text:#fff4df;background:var(--paper);color:var(--text);overscroll-behavior:contain}
+dialog[open]{grid-template-rows:auto minmax(0,1fr) auto auto}
+dialog .frame{display:block;min-height:0;touch-action:none;overscroll-behavior:contain;scrollbar-width:thin}
+dialog .frame img{display:block;margin:auto;user-select:none;-webkit-user-drag:none}
+dialog .frame.zoom img{cursor:grab}
+dialog .frame.zoom img:active{cursor:grabbing}
+dialog .tools{gap:14px;padding:12px 3vw}
+dialog .tools button{border:1px solid color-mix(in srgb,currentColor 32%,transparent);font-size:15px}
+#number{font:14px monospace}
+dialog #caption{padding:12px 5vw;max-height:24svh;overflow:auto}
+dialog #caption :is(h3,h4){font:400 clamp(24px,2.1vw,36px)/1.1 var(--display);margin:0 0 6px}
+dialog #caption p{font-size:16px}
+.proofs{position:relative;overflow-x:auto;display:flex;gap:8px;padding:5px 3vw 15px;scrollbar-width:none}
+.proofs button{flex:0 0 64px;opacity:.55;border:2px solid transparent;padding:2px}
+.proofs button:first-child{margin-left:auto}
+.proofs button:last-child{margin-right:auto}
+.proofs img{width:100%;height:42px;object-fit:cover;object-position:var(--x) 35%}
+.proofs button:is(:hover,[aria-pressed=true]){opacity:1;border-color:currentColor}
+@media(max-width:620px){dialog .tools{gap:5px;padding:8px 3px}dialog .tools button{padding:0 9px;min-width:39px;font-size:14px}#number{font-size:12px}dialog #caption p{font-size:14px}.proofs{padding-bottom:max(9px,env(safe-area-inset-bottom))}}
+@media(max-height:500px){.proofs{display:none}dialog #caption p{display:none}dialog #caption{padding:4px}}
+
+.hey .pin{background:#e7b978 url('../img/worktop.jpg') center/100% 100% no-repeat;color:#302014}
+.hey .hero:before,.hey .brand i{display:none}
+.hey .pin:before{content:'';position:absolute;inset:-10%;background:linear-gradient(130deg,#5f330528,transparent 40%,#fff5b929 62%,transparent 80%);transform:translateX(var(--light-x,0));pointer-events:none}
+.hey header{inset:3svh 24% auto 6%;padding:0}
+.hey .brand{font:italic bold 29px Georgia;letter-spacing:-1.7px}
+.hey header nav{background:#fff7daed;gap:22px;padding:2px 4px 2px 20px;box-shadow:0 3px 5px #53210133;transform:rotate(-1deg)}
+.hey .hero{inset:13svh 10vw 16svh 9vw;grid-template-columns:.7fr 1.3fr;gap:3vw}
+.hey .intro{background:#fff9e9;padding:2.8vw 2.2vw;box-shadow:1px 3px 4px #4b21054d,6px 18px 26px -13px #47200a7a;rotate:-3deg}
+.hey .intro:before,.hey .tape{content:'';position:absolute;width:36%;height:clamp(24px,3vw,48px);background:#dfca8fb5;left:32%;top:-14px;rotate:6deg;clip-path:polygon(0 0,100% 0,98% 35%,100% 60%,99% 100%,0 100%,1% 64%,0 30%);pointer-events:none;z-index:5}
+.hey .tape{rotate:-5deg;width:24%;left:38%}
+.hey .intro h1{font-size:min(5.8vw,12svh);margin:16px 0;color:#163e32}
+.studio-note{font:600 clamp(10px,.9vw,15px) monospace;letter-spacing:.03em;text-transform:uppercase;color:#984126}
+.hey .intro .lead{font-size:clamp(16px,1.25vw,20px);margin:14px 0 24px}
+.hey .intro .go{background:#ab3123;border-radius:2px}
+.hey .scene{width:min(100%,calc((100svh - 260px)*1.46))}
+.hey .reel{justify-content:center;gap:14px;bottom:3svh;left:19%;right:12%}
+.hey .readout{display:none}
+.hey .timeline{flex:0 1 540px;gap:10px}
+.hey .timeline button{background:#fff8e6;padding:4px 4px 9px;box-shadow:1px 4px 6px #35150066;transform:rotate(-4deg);transition:transform .3s;min-width:0}
+.hey .timeline button:nth-child(even){transform:rotate(4deg)}
+.hey .timeline button:is(:hover,[aria-pressed=true]){transform:translateY(-9px);outline:2px solid #9d321c}
+.hey .timeline img{width:100%;height:clamp(37px,6svh,68px);object-fit:cover}
+.hey .timeline button:before,.hey .timeline button:after{display:none}
+.hey .reel>button{background:#fff7e4;border:none;box-shadow:1px 2px 4px #65320844}
+.hey dialog{--paper:#f6edda;--text:#321f14}
+.hey dialog .frame img{filter:drop-shadow(0 4px 6px #48210044)}
+.hey dialog .tools button{border-radius:4px}
+.hey dialog .proofs button{background:white;box-shadow:1px 2px 3px #41250033}
+@media(max-width:820px){
+.hey .pin{background-size:auto 100%;background-position:45% center}
+.hey header{inset:12px 5% auto}.hey .brand{font-size:21px}.hey header nav{font-size:14px;gap:12px;padding-left:12px}
+.hey .hero{inset:90px 6% 100px;display:flex;flex-direction:column}
+.hey .intro{display:flex;align-items:center;justify-content:space-between;padding:16px 12px;rotate:-2deg;width:95%}
+.hey .studio-note,.hey .intro .lead,.hey .intro:before{display:none}
+.hey .intro h1{font-size:clamp(31px,9vw,54px);margin:0}
+.hey .intro .go{display:flex;font-size:13px;padding:0 9px;max-width:43%;line-height:1.2}
+.hey .scene{width:100%;flex:1;min-height:0;aspect-ratio:auto;margin:34px 0 42px}
+.hey .reel{left:3%;right:3%;gap:8px}.hey .timeline{gap:4px}.hey .timeline button{padding:2px 2px 5px}
+.hey .count{bottom:-32px}
+}
+
+.hey dialog .frame{background:url('../img/worktop.jpg') center/cover;padding:2.5svh 4vw}
+.hey dialog .frame:not(.zoom) img{filter:drop-shadow(1px 6px 5px #53230677)}
+.hey dialog .frame.zoom{padding:0}
+@media(max-width:820px){
+.hey .reel{display:flex;align-items:center;gap:6px}
+.hey .reel .timeline{flex:1}
+.hey .reel>button{flex:0 0 38px;min-height:38px;width:38px}
+.hey .intro .go{text-align:center;justify-content:center}
+.hey .brand{font-size:20px}
+.hey .scene{margin-bottom:45px}
+.hey .count{bottom:-38px}
+}
+

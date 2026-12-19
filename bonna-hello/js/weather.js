@@ -8,7 +8,7 @@ const KINDS = {
   petals: { n: 64, make: (r) => ({ s: 6 + r() * 12, vx: -.4 + r() * 1.2, vy: .5 + r() * 1.3, a: .7 + r() * .3, col: ['#f0562a', '#e23d8a', '#ffd23f', '#ff8a3c'][r() * 4 | 0], wob: 2.6, rot: r() * 6 }), draw: petal },
 };
 function dot(g, p) { g.beginPath(); g.arc(p.x, p.y, p.s, 0, 7); g.fill(); }
-function streak(g, p) { g.lineWidth = 1.2; g.strokeStyle = p.col; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x + p.vx * p.s * .12, p.y + p.s); g.stroke(); }
+function streak(g, p) { g.lineWidth = .4 + p.s / 40; g.strokeStyle = p.col; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * p.s / p.vy, p.y - p.s); g.stroke(); }
 function fluff(g, p) { g.beginPath(); g.arc(p.x, p.y, p.s * .5, 0, 7); g.fill(); g.lineWidth = .6; g.strokeStyle = p.col; for (let i = 0; i < 5; i++) { const a = p.ph + i * 1.256; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x + Math.cos(a) * p.s * 1.8, p.y + Math.sin(a) * p.s * 1.8); g.stroke(); } }
 function flake(g, p) { g.save(); g.translate(p.x, p.y); g.rotate(p.rot + p.ph); g.fillRect(-p.s, -p.s * .25, p.s * 2, p.s * .5); g.restore(); }
 function blob(g, p) { const gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.s); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, p.s, 0, 7); g.fill(); }
@@ -37,10 +37,10 @@ export function createWeather(canvas) {
       g.globalAlpha = Math.max(0, p.a * p.life); g.fillStyle = p.col; p.K.draw(g, p); }
     g.fillStyle = '#e9f6ff'; for (let i = drops.length - 1; i >= 0; i--) { const d = drops[i]; d.vy += .16 * f; d.x += d.vx * f; d.y += d.vy * f; d.l -= .028 * f; if (d.l <= 0) { drops.splice(i, 1); continue; } g.globalAlpha = d.l * .85; g.beginPath(); g.arc(d.x, d.y, 1 + d.l * 1.3, 0, 7); g.fill(); }
     out = out.filter((p) => p.life > 0); g.globalAlpha = 1;
-    if (!reduce) raf = requestAnimationFrame(step); }
+    if ((ps.length || out.length || drops.length) && !document.querySelector("dialog[open]")) raf = requestAnimationFrame(step); }
   const kick = () => { if (!raf) raf = requestAnimationFrame(step); };
   new IntersectionObserver((e) => { vis = e[0].isIntersecting; kick(); }).observe(canvas);
-  document.addEventListener('visibilitychange', kick);
+  document.addEventListener('visibilitychange', kick); document.querySelector('dialog')?.addEventListener('close',kick);
   return {
     set(k) { if (k === kind) return; kind = k; for (const p of ps) p.dying = true; out = out.concat(ps); const K = KINDS[k]; ps = [];
       if (K) { const n = Math.round(K.n * (W < 760 ? .5 : 1)); for (let i = 0; i < n; i++) ps.push(spawn(K, true)); } kick(); },
@@ -48,3 +48,4 @@ export function createWeather(canvas) {
     pointer(x, y) { px = x; py = y; },
   };
 }
+

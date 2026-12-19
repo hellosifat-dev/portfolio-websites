@@ -1,6 +1,6 @@
 // focus = her face, water = the outline of the water in percent, sun = colour of the glint, drip = where something touches the surface
 const ART = {
-  river: { focus: [.3, .34], sun: [1, .74, .42], water: [[[36.5, 49.5], [100, 49.5], [100, 99], [92, 97], [75, 87], [57, 77], [54, 72], [50, 65], [45, 65], [37, 70], [36.5, 58]]], drip: [[72, 70], [84, 60]] },
+  river: { focus: [.473, .37], sun: [1, .74, .42], water: [[[36.5, 49.5], [100, 49.5], [100, 99], [92, 97], [75, 87], [57, 77], [54, 72], [50, 65], [45, 65], [37, 70], [36.5, 58]]], drip: [[72, 70], [84, 60]] },
   'portrait-9': { focus: [.31, .34], sun: [1, .78, .5], water: [[[41, 47], [100, 47], [100, 66], [90, 72], [85, 80], [74, 82], [72, 92], [78, 100], [43, 100], [46, 87], [54, 89], [58, 92], [60, 85], [54, 75], [45, 73], [44, 62], [39, 56]]], drip: [[58, 91], [85, 69]] },
   'portrait-10': { focus: [.8, .28], sun: [1, .9, .78], water: [[[0, 49], [30, 47], [52, 46], [53, 58], [54, 75], [50, 92], [46, 99], [30, 99], [0, 88]]], drip: [[30, 62], [20, 76]] },
   'portrait-15': { focus: [.7, .28], sun: [1, .97, .88], water: [[[0, 41], [58, 41], [66, 44], [60, 56], [40, 72], [20, 88], [0, 92]]], drip: [[18, 62]] },
@@ -15,3 +15,4 @@ const ART = {
 export const art = (src) => { const k = src.match(/([^/]+)\.webp/)[1]; return { img: 'img/' + k + '.webp', focus: [.5, .34], ...ART[k] }; };
 export const HERO = [['river', 'Last ferry'], ['portrait-9', 'First crossing'], ['portrait-10', 'Lotus season'], ['portrait-15', 'Where the tide turns'], ['portrait-12', 'Lamps at the ghat'], ['portrait-14', 'A night raga']]
   .map(([k, name]) => ({ ...art(k + '.webp'), name }));
+

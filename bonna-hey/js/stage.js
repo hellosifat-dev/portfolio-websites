@@ -42,7 +42,7 @@ vec3 pic(sampler2D t,vec2 uv,vec2 img,vec2 foc,float rad,float zoom){
   vec2 k=vec2(3.*ia,3.);float tt=time*(1.-calm);
   vec2 w=vec2(fbm(q*k+vec2(tt*.23,1.)),fbm(q*k+vec2(6.,tt*.18)))-.5;w+=.5*(vec2(n2(q*k*4.+tt*.9),n2(q*k*4.-tt*.8))-.5);
   vec2 g=texture(S,uv).xy;g*=.55+.9*n2(q*k*6.+tt);
-  q+=w*.013*m*(1.-calm)-vec2(g.x,-g.y)*.03*(.12+.88*m);
+  q+=w*.007*m*(1.-calm)-vec2(g.x,-g.y)*.018*m;
   q+=vec2(tilt.x,-tilt.y)*(.006+.016*m);q=(q-foc)*zoom+foc;
   return texture(t,clamp(q,.001,.999)).rgb;}
 void main(){vec2 a=vec2(asp,1.);
@@ -56,8 +56,8 @@ void main(){vec2 a=vec2(asp,1.);
   // the light: brush texture is read as relief, so the paint itself catches it
   float ld=length((v-L)*a),glow=exp(-ld*ld*9.)*lit;
   float l0=dot(c,vec3(.3,.59,.11));vec2 gr=vec2(dFdx(l0),dFdy(l0))*9.;vec2 to=normalize(L-v+1e-4);
-  c*=1.-.1*lit+glow*(.5+clamp(dot(gr,to),-.45,.6));c+=vec3(1.,.72,.34)*glow*.13;
-  o=vec4(c+(h1(v*900.+fract(time))-.5)*.02,1.);}`,
+  c*=1.-.1*lit+glow*(.22+clamp(dot(gr,to),-.16,.32));c+=vec3(1.,.72,.34)*glow*.06;
+  o=vec4(c+(h1(v*900.+0.)-.5)*.012,1.);}`,
 
   // two sheets of paper; the top one is turned over a cylinder that rolls across it
   paint: `uniform sampler2D A,B,S;uniform vec2 iA,iB,fA,fB,L,tilt;uniform float F,time,asp,lit,calm,pad,card,fill;
@@ -67,7 +67,7 @@ float sk(sampler2D t,vec2 q){return dot(textureLod(t,q,1.).rgb,vec3(.3,.59,.11))
 vec3 pencil(sampler2D t,vec2 q){vec2 e=vec2(1./1150.,1./770.);
   float a=sk(t,q-e),b=sk(t,q+vec2(0.,-e.y)),c=sk(t,q+vec2(e.x,-e.y)),d=sk(t,q-vec2(e.x,0.)),f=sk(t,q+vec2(e.x,0.)),g=sk(t,q+vec2(-e.x,e.y)),h=sk(t,q+vec2(0.,e.y)),i=sk(t,q+e);
   float gx=c+2.*f+i-a-2.*d-g,gy=g+2.*h+i-a-2.*b-c,l=smoothstep(.07,.55,length(vec2(gx,gy)));
-  float m=sk(t,q),ht=smoothstep(.35,.75,n2(vec2((q.x*1.5+q.y)*260.,(q.x-q.y)*18.)))*smoothstep(.5,.12,m)*.5;
+  float m=sk(t,q),ht=smoothstep(.35,.75,n2(vec2((q.x*1.5+q.y)*260.,(q.x-q.y)*18.)))*(1.-smoothstep(.12,.5,m))*.5;
   return mix(vec3(.972,.95,.895),vec3(.21,.17,.16),clamp(l*(.75+.4*n2(q*700.))+ht,0.,.95));}
 // p in sheet units: x 0..sz.x, y 0..1, y down. k: how much of the sheet is already coloured
 vec3 sheet(sampler2D t,vec2 p,vec2 img,vec2 foc,float k,vec4 s){
@@ -107,7 +107,7 @@ void main(){
       vec3 k=vec3(.95,.925,.87)-.04*n2(f*300.);vec2 fu=(f-bd)/(sz-2.*bd);if(fu.x>0.&&fu.x<1.&&fu.y>0.&&fu.y<1.)k=mix(k,k*textureLod(A,cover(fu,(sz.x-2.*bd)/(1.-2.*bd),iA,fA),4.).rgb,.22);
       float b=x<0.?1.-.16*exp(x*9.):.84+.3*sin((x/R)*PI)-.38*pow(x/R,3.);c=mix(c,vec4(k*b,1.),i);}
   }
-  float gl=exp(-pow((p.x/sz.x+p.y*.55-.75-tilt.x*1.5+tilt.y*.8)*3.2,2.));c.rgb+=gl*.085*in0*c.a*lit;
+  float beam=(p.x/sz.x+p.y*.55-.75-tilt.x*1.5+tilt.y*.8)*3.2;float gl=exp(-beam*beam);c.rgb+=gl*.055*in0*c.a*lit;
   o=c;}`,
 
   water: `uniform sampler2D A,B,S,M,N;uniform vec2 iA,iB,fA,fB,L,tilt,px;uniform vec3 sunA,sunB;uniform float F,time,asp,lit,calm,card;
@@ -123,6 +123,9 @@ vec3 pic(sampler2D t,sampler2D mk,vec2 uv,vec2 img,vec2 foc,vec3 sun,vec2 n,floa
   float sl=n.y*.9+n.x*.45;c*=1.+clamp(sl*1.5,-.35,.5)*w;
   vec3 nn=normalize(vec3(-n*7.-vec2(sw.x,sw.y)*30.,1.));float sp=pow(max(dot(nn,normalize(vec3(.28,.42,.86))),0.),70.);
   c+=sun*(sp*smoothstep(.015,.09,length(n))*.9)*w;
+  float crest=smoothstep(.64,.93,s1*.65+s2*.35);
+  float sunlight=smoothstep(.50,.94,dot(c,vec3(.54,.36,.1)));
+  c+=sun*crest*sunlight*(.12+.38*near)*w*(1.-calm);
   float gl=smoothstep(.83,.97,n2(vec2(q.x*70.,q.y*190.)+vec2(tt*.8,tt*2.2)))*smoothstep(.3,.75,dot(c,vec3(.4,.45,.15)));c+=sun*gl*.42*w*(1.-calm);
   return c;}
 void main(){
