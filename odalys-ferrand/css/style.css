@@ -79,3 +79,7 @@ html:not(.js) .desk { height: auto; padding: 110px var(--gut) 0; } html:not(.js)
 html:not(.js) .menu-btn, html:not(.js) .tidy, html:not(.js) .shelf { display: none; }
 @media (max-width: 760px) { html:not(.js) #nav { display: flex; position: static; padding: 0; flex-direction: row; flex-wrap: wrap; } html:not(.js) #nav a { opacity: 1; transform: none; font-size: 17px; } html:not(.js) #nav .fl { display: none; } html:not(.js) .head { position: static; flex-wrap: wrap; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: 0.01s !important; transition-duration: 0.01s !important; transition-delay: 0s !important; } ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
+
+/* reading and touch */
+::selection { background: var(--sun); color: var(--plum); }
+p.intro, #p-line { line-height: 1.42; }
