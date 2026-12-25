@@ -293,3 +293,9 @@ html.reel .hero-hint, html.reel .cursor { display: none !important; }
   .mf-cap { opacity: 1; translate: none; }
   .hero-title .l1, .hero-title .l2 { translate: none; }
 }
+
+/* smallest phones: both buttons fit side by side */
+@media (max-width: 345px) {
+  .hero-cta { gap: 8px; }
+  .hero-cta .btn { padding-inline: 8px; gap: 7px; font-size: 15px; }
+}

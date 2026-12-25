@@ -239,3 +239,6 @@ section:not(.story):not(.apart):not(.finale), .foot, .apart-in { background-imag
 /* reading and touch */
 ::selection { background: var(--sun); color: var(--ink); }
 .fine { font-size: max(1rem, 16px); }
+
+/* smallest phones: five colour dots in one row */
+@media (max-width: 345px) { .o-dots { gap: 5px; } .o-dots .opt > span { width: 50px; height: 50px; } }
