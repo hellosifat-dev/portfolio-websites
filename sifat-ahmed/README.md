@@ -1,6 +1,6 @@
 # Sifat Ahmed
 
-A cinematic portfolio for a full-stack developer from Narsingdi, Bangladesh: one dark studio, a warm key light, and a colour field for every product.
+A cinematic portfolio for a full-stack developer from Bangladesh: one dark studio, a warm key light, and a colour field for every product.
 
 **Live:** https://sifat-ahmed.sifat.codes/
 

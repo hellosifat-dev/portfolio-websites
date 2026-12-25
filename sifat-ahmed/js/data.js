@@ -4,11 +4,11 @@
 export const PROFILE = {
   name: 'Sifat Ahmed',
   role: 'Full-stack developer',
-  basedIn: 'Narsingdi, Bangladesh',
+  basedIn: 'Bangladesh',
   email: 'hello@sifat.email',
   availability: 'Open for freelance work',
   headline: ['I write the code', 'and run the servers', 'it ships to.'],
-  intro: 'I’m Sifat, a self-taught developer from Narsingdi, Bangladesh. I build apps, design AI agents, and run the infrastructure behind them.',
+  intro: 'I’m Sifat, a self-taught developer from Bangladesh. I build apps, design AI agents, and run the infrastructure behind them.',
   about: [
     'I build mobile and web applications, real-time APIs, AI agents, and the self-hosted infrastructure behind them.',
     'I like understanding how the whole thing works. My projects are at different stages; most source repositories are private, and my portfolio is open on GitHub.'
