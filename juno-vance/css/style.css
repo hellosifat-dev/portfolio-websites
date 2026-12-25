@@ -243,4 +243,4 @@ legend, .ask > label { font-weight: 700; font-size: 20px; margin-bottom: 14px; p
 .home[data-at="2"] .foot-in, .foot-in { --ink: #00382b; }
 
 /* smallest phones: the player buttons fit the screen */
-@media (max-width: 345px) { .deck { grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; } .deck .play { min-width: 0; } .deck-now span { white-space: normal; } .deck-step { gap: 4px; } .deck-step .shake { padding: 0 12px; font-size: 16px; } }
+@media (max-width: 380px) { .deck { grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; } .deck .play { min-width: 0; } .deck-now span { white-space: normal; } .deck-step { gap: 4px; } .deck-step .shake { padding: 0 12px; font-size: 16px; } }
