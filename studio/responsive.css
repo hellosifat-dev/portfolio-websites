@@ -1,0 +1,119 @@
+/* The header and the slide controls remain usable in every orientation. */
+header nav a, header nav a:first-child, header nav a:nth-child(2), header .brand,
+.hero .git, .hero .btn, #cards .detail {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  white-space: nowrap;
+}
+header nav a, .hero .git { justify-content: center; min-width: 44px; }
+footer button, .hero figcaption button { width: 44px; height: 44px; flex-shrink: 0; }
+.hero .controls button { height: 40px; }
+.hero .controls { margin-top: 2px; }
+.hero figcaption { gap: clamp(8px, 1.6vw, 18px); }
+.hero figcaption small { font-size: clamp(11px, 1.6vw, 13px); white-space: nowrap; }
+.hero figure { width: min(100%, 70dvh, calc(88dvh - 106px)); }
+:focus-visible { outline: 2px solid #ad3b1f; outline-offset: 3px; }
+.skip:focus { z-index: 5; background: #f6f4ee; padding: 10px; }
+
+/* Keep each project in the same position as the reader steps through work. */
+#cards article {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: clamp(24px, 5vw, 80px);
+  padding: 0;
+}
+#cards article .shot { order: 0; width: min(100%, 61dvh); }
+#cards article p { font-size: clamp(16px, min(1.4vw, 2.6dvh), 21px); }
+#cards .detail { margin-right: clamp(12px, 1.6vw, 24px); white-space: nowrap; }
+#cards .detail:last-child { margin-right: 0; }
+#cards .detail:not(:first-of-type) { padding-bottom: 0; }
+
+@media (max-width: 960px) {
+  body { width: 91%; }
+  .hero .btn { padding: 12px 18px; }
+  .hero .git { margin-left: 16px; }
+  #cards article h3 { font-size: clamp(28px, 4.5vw, 38px); }
+  #cards article p { margin-block: 14px; }
+  #cards .detail { font-size: 14px; margin-top: 16px; }
+  #cards .detail:first-of-type { padding: 10px 15px; }
+}
+@media (max-width: 760px) {
+  header .brand { font-size: 16px; gap: 6px; }
+  header .brand img { width: 28px; }
+  header nav { gap: 2vw; }
+}
+@media (max-width: 380px) {
+  header .brand { font-size: 14px; gap: 4px; }
+  header .brand img { width: 23px; }
+  header nav { gap: 4px; font-size: 12px; }
+}
+
+/* Phones use one column; tablet and landscape layouts stay side by side. */
+@media (max-width: 760px) and (orientation: portrait) {
+  .hero figure { width: min(86vw, 42dvh); }
+  .hero h1 { font-size: min(13vw, 7.8dvh); word-spacing: .03em; }
+  .hero p, #cards article p { font-size: clamp(14px, 1.92dvh, 17px); }
+  .hero .btn { padding: 10px 16px; }
+  #cards article { grid-template-columns: minmax(0, 1fr); gap: 1.4dvh; }
+  #cards article .shot { width: min(100%, 55dvh); margin: 0; }
+  #cards article .shot img { height: min(31dvh, 56vw); }
+  #cards article h3 { font-size: clamp(26px, 4.3dvh, 42px); }
+  #cards article p { margin-block: 1.25dvh; }
+  #cards .detail { margin-top: 1.5dvh; }
+  #cards .stack em { font-size: 11px; }
+}
+@media (max-width: 760px) and (orientation: portrait) and (max-height: 680px) {
+  .hero figure { width: min(84vw, 36dvh); }
+  .hero p { margin-block: 8px; }
+  .hero .controls button { height: 36px; }
+  .hero figcaption { gap: 5px; }
+  .hero figcaption small { font-size: 10px; }
+  #cards article .shot img { height: 16dvh; }
+  #cards .stack em { font-size: 10px; }
+}
+
+@media (orientation: portrait) and (max-height: 580px) {
+  body { grid-template-rows: 46px minmax(0, 1fr) 46px; }
+  .hero figure { width: min(84vw, 34dvh); }
+  .hero h1 { margin-block: 6px; }
+}
+
+/* Keep the two columns clear of the footer on short screens. */
+@media (orientation: landscape) and (max-width: 760px) {
+  .hero { grid-template-columns: 1fr 1fr; gap: 3vw; }
+  .hero h1 { font-size: min(11vw, 14dvh); }
+  .hero .btn, .hero .git { font-size: 14px; }
+  #cards .chrome { padding: 7px; gap: 8px; font-size: 10px; white-space: nowrap; }
+  #cards .stack em { font-size: 11px; padding: 3px 6px; }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  body { grid-template-rows: 46px minmax(0, 1fr) 46px; }
+  .hero { grid-template-columns: 1fr 1fr; gap: 3vw; }
+  .hero h1 { font-size: min(10vw, 12dvh); margin-block: 2dvh; }
+  .hero p, #cards article p { margin-block: 2dvh; font-size: clamp(13px, 3.1dvh, 16px); line-height: 1.3; }
+  .hero .btn, .hero .git, #cards .detail { font-size: 13px; min-height: 38px; }
+  .hero .btn, #cards .detail:first-of-type { padding: 7px 13px; }
+  .hero figure { width: min(100%, 60dvh, calc(105dvh - 180px)); }
+  .hero figcaption { gap: 7px; }
+  .hero figcaption button { width: 38px; height: 38px; }
+  .hero .controls button { height: 35px; }
+  #cards article { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 3vw; }
+  #cards article .shot { width: min(100%, 72dvh); }
+  #cards .chrome { white-space: nowrap; }
+  #cards .chrome span { letter-spacing: 0; }
+  #cards article .shot img { max-height: calc(100dvh - 150px); }
+  #cards article h3 { font-size: clamp(22px, 6dvh, 30px); margin-block: 1.5dvh; }
+  #cards article strong { font-size: clamp(13px, 3.4dvh, 17px); }
+  #cards .detail { margin-top: 6px; margin-right: 8px; }
+  #cards .stack { gap: 4px; }
+  #cards .stack em { font-size: 11px; padding: 2px 4px; }
+  .indexRows a { height: min(9.6dvh, 50px); }
+  .indexRows strong { font-size: clamp(15px, 4.2dvh, 20px); }
+}
+@media (orientation: landscape) and (max-height: 355px) {
+  #cards article small { display: none; }
+  .hero figcaption small { font-size: 10px; }
+  .hero figcaption, .hero .controls { gap: 2px; }
+  .hero .controls button { font-size: 11px; padding-inline: 6px; }
+  #cards article p { margin-block: 5px; }
+}

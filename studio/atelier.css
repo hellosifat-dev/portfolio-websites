@@ -1,0 +1,80 @@
+/* The portrait and all its controls fit within the current slide. */
+#about {
+  display: grid;
+  width: min(100%,1350px);
+  margin: auto;
+  grid-template-columns: minmax(0,1.18fr) minmax(0,1fr);
+  gap: clamp(24px,5vw,90px);
+  align-items: center;
+  padding: 0;
+}
+#about .bio h2 { font-size: clamp(38px, min(5.1vw,8.5dvh),85px); line-height: .98; margin: .35em 0 }
+#about .bio p { font-size: clamp(16px, min(1.42vw,2.5dvh),22px); margin: 0 0 1.4em; max-width: 30em }
+#about .portrait { position:relative; display:grid; margin:auto; width:100%; max-width:none; aspect-ratio:auto; perspective:none; justify-items:center; align-content:center; gap:4px }
+#about .portrait::before,#about .portrait::after {display:none}
+#about .stage { position:relative; display:block; border:0; background:none; color:inherit; width:min(100%,calc(81dvh - 66px)); height:auto; aspect-ratio:1; padding:0; border-radius:12%; cursor:pointer; touch-action:manipulation }
+#about #ani { width:100%; height:auto; aspect-ratio:1; pointer-events:none; }
+#about .actions { display:flex; width:auto; flex-wrap:nowrap; gap:7px; position:static; justify-content:center; align-items:center }
+#about .actions button { display:inline-grid; place-items:center; color:#24251e; background:transparent; font:550 14px DM,sans-serif; min-width:72px; height:44px; padding:0 15px; white-space:nowrap; transition:background .2s,color .2s }
+#about .actions #expand { padding:0; min-width:44px }
+#about .actions button:is(:hover,:focus-visible,[aria-pressed=true]) { color:white; background:#252621 }
+#about .portrait.expanded {position:fixed;inset:0;background:#f6f4ee;z-index:50;gap:8px;height:100dvh}
+#about .expanded .stage { width:min(98vw,calc(98dvh - 62px),1200px) }
+#about .expanded #expand svg{transform:rotate(180deg)}
+@media (max-width:940px) {
+  #about .actions button {min-width:60px;font-size:13px;padding:0 10px}
+  #about .bio h2{font-size:clamp(31px,4.65vw,48px)}
+}
+@media (max-width:760px) and (orientation:portrait) {
+  #about {grid-template-columns:minmax(0,1fr); gap:2dvh}
+  #about .stage {width:min(88vw,40dvh)}
+  #about .bio { width:min(100%,490px); margin:auto }
+  #about .bio h2 {font-size:min(8.7vw,4.5dvh);max-width:14em;margin:.3em 0}
+  #about .bio p {font-size:clamp(14px,1.95dvh,17px);line-height:1.4;max-width:100%;margin-bottom:1.4dvh}
+  #about .bio small{display:none}
+  #about .actions button{height:40px}
+  #about .actions #expand{min-width:40px}
+}
+@media (max-height:740px) and (orientation:portrait) {
+  #about {gap:1.3dvh}
+  #about .stage{width:34dvh}
+  #about .bio p{font-size:14px;line-height:1.3}
+  #about .bio h2{font-size:4.4dvh}
+}
+@media (max-height:610px) and (orientation:portrait) {
+  #about .stage{width:30dvh}
+  #about .bio p{font-size:13px}
+  #about .bio h2{font-size:4.3dvh}
+}
+@media (max-height:600px) and (orientation:landscape) {
+  #about {grid-template-columns:1fr 1.1fr;gap:3vw}
+  #about .stage {width:min(100%,calc(100dvh - 151px))}
+  #about .bio h2{font-size:clamp(21px,6.2dvh,35px)}
+  #about .bio p{margin-bottom:9px;line-height:1.32;font-size:clamp(13px,3.3dvh,16px)}
+  #about .bio small{display:none}
+  #about .btn{padding:8px 12px}
+  #about .actions button{height:36px;min-width:52px;padding:0 8px;font-size:12px}
+  #about .actions #expand{min-width:36px}
+  #about .actions{gap:4px}
+}
+@media(max-height:355px) and (orientation:landscape) { #about .bio h2{margin-top:0} #about .bio p{font-size:12px} }
+nav [aria-current]{color:#b63c1d}
+@media (prefers-reduced-motion:reduce){*,*::after, *::before{animation:none!important;transition:none!important}}
+#about .actions button {min-width:0;padding:0 14px}
+#about .actions #type{min-width:78px}
+#about .actions #expand[aria-expanded=true] svg {display:none}
+#about .actions #expand[aria-expanded=true]:after {content:'×';font:22px DM}
+@media (max-width:960px) {
+ #about .actions button{padding:0 10px;font-size:13px}
+ #about .actions #type{min-width:69px}
+}
+@media(max-width:395px),(orientation:landscape) and (max-width:760px) {
+ #about .actions {gap:4px}
+ #about .actions button {font-size:12px;padding:0 8px}
+ #about .actions #type {min-width:62px}
+}
+@media(max-width:340px),(orientation:landscape) and (max-width:635px) {
+ #about .actions {gap:3px}
+ #about .actions button {padding:0 6px}
+ #about .actions #type {min-width:57px}
+}

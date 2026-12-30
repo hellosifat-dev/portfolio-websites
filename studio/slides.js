@@ -23,6 +23,11 @@ document.body.append(bar)
 const [back,forward]=bar.querySelectorAll('button')
 let current=0
 function paint(i){
+ document.querySelectorAll('header nav a').forEach(a=>{
+  const here=(i===8&&a.hash==='#about')||(i>=1&&i<=7&&a.hash==='#work')
+  if(here)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')
+ })
+ if(i>=2&&i<8)focusProject(i-2)
  current=i;bar.style.setProperty('--progress',(i+1)*100/9+'%')
  slides.forEach((el,k)=>{el.hidden=k!==i;el.classList.toggle('visible',k===i)})
  document.querySelector('#work').hidden=i<2||i===8
@@ -31,8 +36,8 @@ function paint(i){
 }
 let transition
 function show(i){
- if(transition)transition.cancel();if(current===i||!document.querySelector('.visible')||matchMedia('(prefers-reduced-motion: reduce)').matches){paint(i);return}
  if(transition)transition.cancel()
+ if(current===i||!document.querySelector('.visible')||matchMedia('(prefers-reduced-motion: reduce)').matches){paint(i);return}
  const direction=Math.sign(i-current),main=document.querySelector('main')
  transition=main.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY('+(-direction*28)+'px)'}],{duration:175,easing:'ease-in'})
  transition.onfinish=()=>{
@@ -40,13 +45,13 @@ function show(i){
  transition=main.animate([{opacity:0,transform:'translateY('+direction*42+'px)'},{opacity:1,transform:'none'}],{duration:465,easing:'cubic-bezier(.18,.8,.24,1)'})
  }
 }
-function route(){const id=location.hash.slice(1);show(id==='work'?1:Math.max(0,slides.findIndex(el=>el.id===id)))}
+function route(){const id=location.hash.slice(1);if(id==='main')return;show(id==='work'?1:Math.max(0,slides.findIndex(el=>el.id===id)))}
 window.addEventListener('hashchange',route);route()
-function step(d){const el=slides[current+d];if(el)location.hash=el.id}
+function step(d){const el=slides[current+d];if(el&&!document.querySelector('.portrait.expanded'))location.hash=el===overview?'work':el.id}
 back.onclick=()=>step(-1);forward.onclick=()=>step(1)
 let lock=0,lastWheel=0,sum=0
 addEventListener('wheel',e=>{
- if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return
+ if(document.querySelector('.portrait.expanded')||e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return
  const now=performance.now()
  if(now-lastWheel>170)sum=0
  lastWheel=now
@@ -55,7 +60,7 @@ addEventListener('wheel',e=>{
  if(Math.abs(sum)>34){step(Math.sign(sum));lock=now+620;sum=0}
 },{passive:true})
 addEventListener('keydown',e=>{
- if(e.altKey||e.metaKey||e.ctrlKey)return
+ if(e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey)return
  if(['ArrowDown','ArrowRight','PageDown'].includes(e.key))step(1)
  if(['ArrowUp','ArrowLeft','PageUp'].includes(e.key))step(-1)
 })

@@ -10,7 +10,3 @@ const captions=['Messaging & personal workspace','Checkout, stock & accounting',
 cards.innerHTML=projects.map(([name,id],j)=>{
 const [kind,story,stack,url,cta,link]=cases[j];
 return `<article id="${id}"><a class="shot" href="${url}"><div class="chrome"><span>● ● ●</span>${name} &nbsp; / &nbsp; Preview</div><img decoding="async" src="${id}.webp" alt="${name} interface"></a><div><small>0${j+1} &nbsp; / &nbsp; ${kind.toUpperCase()}</small><h3>${name}</h3><strong>${captions[j]}</strong><p>${story}</p><div class="stack">${stack.split(" · ").map(s=>`<em>${s}</em>`).join("")}</div><a class="detail" href="${url}">${j===3||j===4?'Visit project':'Case study'} ↗</a>${cta?`<a class="detail" href="${link}">${cta} ↗</a>`:''}</div></article>`}).join('')
-const reveal=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('shown');reveal.unobserve(e.target)}}))
-document.querySelectorAll('article,#about').forEach(el=>reveal.observe(el))
-
-
