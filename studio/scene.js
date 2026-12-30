@@ -74,7 +74,7 @@ function screen(){
  for(let i=0;i<10;i++)ctx.fillRect(184+i*40,365+[0,1,2,2,2,2,2,2,1,0][i]*35,40,42)
  }else{
  ctx.textAlign='center';ctx.font='bold 35px monospace';ctx.fillText('~/projects/0'+n,384,160)
- ctx.font='bold 78px Arial';ctx.fillText(projects[n-1][0],384,305)
+ ctx.font='bold 78px Arial';ctx.fillText(projects[n-1][0],384,305,675)
  ctx.font='30px monospace';ctx.fillText(cases[n-1][2].split(' · ').slice(0,2).join(' + '),384,383)
  ctx.font='bold 31px monospace';ctx.fillText('[ OPEN PROJECT ]',384,496)
  }
@@ -90,8 +90,8 @@ function draw(){
  r.render(s,cam)
 }
 function change(step){
- n=(n+step+5)%5;boot=paused?1:0
- label.textContent='0'+(n+1)+' / 05  '+(n?projects[n-1][0]:'HELLO')
+ n=(n+step+7)%7;boot=paused?1:0
+ label.textContent='0'+(n+1)+' / 07  '+(n?projects[n-1][0]:'HELLO')
  screen();draw()
 }
 function frame(now){
@@ -196,6 +196,38 @@ for(const side of [-1,1]){
  limbs.push({side,arm,elbow,hip,knee,foot,palm})
 }
 line(head,white,[[-.166,.213,.974],[0,.17,.993],[.166,.213,.974]],.025)
+head.clear()
+const blinkAmount={value:0},gaze={value:new T.Vector2()}
+function loadHead(url){
+new T.TextureLoader().load(url,map=>{
+ map.colorSpace=T.SRGBColorSpace
+ const material=new T.MeshBasicMaterial({map,transparent:true,alphaTest:.12,side:T.DoubleSide})
+ material.onBeforeCompile=shader=>{
+ shader.uniforms.shut=blinkAmount;shader.uniforms.gaze=gaze
+ shader.fragmentShader='uniform float shut; uniform vec2 gaze;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+ vec2 uv=vMapUv;
+ vec2 center=uv.x<.5?vec2(.401,.574):vec2(.596,.581);
+ vec2 q=uv-center;
+ float eye=1.-smoothstep(.76,1.,length(q/vec2(.049,.018)));
+ vec4 base=texture2D(map,uv-gaze*eye);
+ float lid=eye*(1.-smoothstep(.0,.005,q.y+.016-shut*.04));
+ vec4 skin=texture2D(map,vec2(uv.x,center.y-.022));
+ diffuseColor*=mix(base,skin,lid*shut);
+ `.replace('q.y+.016-shut*.04','-q.y+.016-shut*.04'))
+ }
+ const geo=new T.PlaneGeometry(2.24,2.24,110,110),v=geo.attributes.position
+ for(let i=0;i<v.count;i++){
+ const x=v.getX(i),y=v.getY(i)
+ const mound=(a,b,c,d)=>Math.exp(-(((x-a)/c)**2+((y-b)/d)**2))
+ const z=.14+.53*mound(0,.21,.67,1.03)+.13*mound(0,-.03,.112,.19)+.17*mound(0,-.6,.4,.51)+.13*mound(0,.74,.65,.33)
+ v.setZ(i,z)
+ }
+ put(head,new T.Mesh(geo,material),0,.71,-.12)
+})
+}
+if(location.protocol==='file:'){
+ const script=document.createElement('script');script.src='assets/local-head.js';script.onload=()=>loadHead(window.localHead);document.head.append(script)
+}else loadHead('assets/head.png')
 const desk=group(world,0,-1.45,0)
 block(desk,0x804930,0,.43,1.02,2.96,.13,1.15,.054)
 for(const s of [-1,1]){block(desk,ink,s*1.29,-.374,1.02,.12,1.55,.71,.05)}
@@ -232,7 +264,7 @@ function loop(now){
  head.rotation.x+=(lookY*.29+.038*Math.sin(t*2.6)-head.rotation.x)*.11
  head.rotation.z=.035*Math.sin(t*1.86)+salute*.085
  const blink=paused?1:Math.min(1,Math.abs((t%3.72)-2.77)*9)
- for(const {eye,pupil} of eyes){eye.scale.y=.045+.955*blink;pupil.position.set(.044*lookX,-.035*lookY,0)}
+ blinkAmount.value=1-blink;gaze.value.set(lookX*.008,-lookY*.006);for(const {eye,pupil} of eyes){eye.scale.y=.045+.955*blink;pupil.position.set(.044*lookX,-.035*lookY,0)}
  for(const {side,arm,elbow,hip,knee,foot,palm} of limbs){
  const w=side===1?salute:0,step=side*swing*gait
  hip.rotation.x=-.61*step-.15*gait
@@ -244,12 +276,12 @@ function loop(now){
  elbow.rotation.x=-.19-.23*gait
  palm.rotation.z=w*.19*Math.sin(age*10)
  }
- world.rotation.y+=((coding?-.66:0)-world.rotation.y)*.13;desk.visible=coding
+ world.rotation.y+=((coding?-.42:0)-world.rotation.y)*.13;desk.visible=coding
  if(coding){
  root.rotation.y=.1*lookX
  root.position.y=-1.22+.018*Math.sin(t*3)
  body.rotation.z=.015*Math.sin(t*3)
- head.rotation.x=.16+lookY*.175+.04*Math.sin(t*3)
+ head.rotation.y+=.016;head.rotation.x=.115+lookY*.175+.04*Math.sin(t*3)
  for(const {side,arm,elbow,hip,knee,foot,palm} of limbs){
  hip.rotation.x=-1.45;knee.rotation.x=1.45;foot.rotation.x=.08*Math.sin(4*t)
  arm.rotation.x=-.59;arm.rotation.z=side*.16
@@ -262,5 +294,6 @@ function loop(now){
 requestAnimationFrame(loop)
 }
 character()
+
 
 

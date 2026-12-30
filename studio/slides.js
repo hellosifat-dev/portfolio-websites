@@ -5,12 +5,23 @@ bar.innerHTML='<button aria-label="Previous slide">←</button><small aria-live=
 document.body.append(bar)
 const [back,forward]=bar.querySelectorAll('button')
 let current=0
-function show(i){
- current=i
+function paint(i){
+ current=i;bar.style.setProperty('--progress',(i+1)*12.5+'%')
  slides.forEach((el,k)=>{el.hidden=k!==i;el.classList.toggle('visible',k===i)})
- document.querySelector('#work').hidden=i===0||i===5
- bar.querySelector('small').textContent='0'+(i+1)+' / 06   '+(['HOME','SYNCAURA','BOS','COGNOVA MAIL','SI-AGENT','ABOUT'][i])
- back.disabled=!i;forward.disabled=i===5
+ document.querySelector('#work').hidden=i===0||i===7
+ bar.querySelector('small').textContent='0'+(i+1)+' / 08   '+(['HOME','SYNCAURA','BOS','COGNOVA MAIL','SI-AGENT','COGNOVA','SIFAT.CLOUD','ABOUT'][i])
+ back.disabled=!i;forward.disabled=i===7
+}
+let transition
+function show(i){
+ if(transition)transition.cancel();if(current===i||!document.querySelector('.visible')||matchMedia('(prefers-reduced-motion: reduce)').matches){paint(i);return}
+ if(transition)transition.cancel()
+ const direction=Math.sign(i-current),main=document.querySelector('main')
+ transition=main.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY('+(-direction*28)+'px)'}],{duration:175,easing:'ease-in'})
+ transition.onfinish=()=>{
+ paint(i)
+ transition=main.animate([{opacity:0,transform:'translateY('+direction*42+'px)'},{opacity:1,transform:'none'}],{duration:465,easing:'cubic-bezier(.18,.8,.24,1)'})
+ }
 }
 function route(){const id=location.hash.slice(1);show(id==='work'?1:Math.max(0,slides.findIndex(el=>el.id===id)))}
 window.addEventListener('hashchange',route);route()
@@ -24,7 +35,7 @@ addEventListener('wheel',e=>{
  lastWheel=now
  if(now<lock)return
  sum+=e.deltaY*(e.deltaMode?32:1)
- if(Math.abs(sum)>34){step(Math.sign(sum));lock=now+760;sum=0}
+ if(Math.abs(sum)>34){step(Math.sign(sum));lock=now+620;sum=0}
 },{passive:true})
 addEventListener('keydown',e=>{
  if(e.altKey||e.metaKey||e.ctrlKey)return
@@ -39,3 +50,5 @@ addEventListener('touchend',e=>{
  if(Math.abs(dy)>48&&Math.abs(dy)>Math.abs(dx))step(Math.sign(dy))
  touch=null
 })
+
+
