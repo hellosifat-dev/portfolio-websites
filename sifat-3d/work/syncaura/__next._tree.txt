@@ -1,0 +1,6 @@
+:HL["/_next/static/chunks/3g5rmzbzb891o.css","style"]
+:HL["/_next/static/media/6ebe0aef87bfe15f-s.p.1zjat_zsa1d11.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+3:[["children",{"s":"__PAGE__","h":160}]]
+2:[["children",{"s":{"n":"slug","t":"d","k":"syncaura","s":[]},"h":131168,"c":"$Q3"}]]
+1:[["children",{"s":"work","h":262240,"c":"$Q2"}]]
+0:{"b":"rAxwFJPBaekqV51PFDapx","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}

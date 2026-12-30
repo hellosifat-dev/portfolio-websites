@@ -1,0 +1,43 @@
+1:"$Sreact.fragment"
+2:"/_next/static/chunks/1czeyuawretnn.js"
+3:"/_next/static/chunks/2xf930u5d5w7n.js"
+4:"/_next/static/chunks/3d_6y7uvg2x9q.js"
+5:"/_next/static/chunks/2x0gnrv05qgtp.js"
+6:I[13945,["$2","$3","$4","$5"],"Studio"]
+7:I[70119,["$2","$3","$4","$5"],"Header"]
+8:I[47420,["$2","$3","$4","$5"],"SmoothScroll"]
+9:I[39756,["$2","$3","$4","$5"],"default"]
+a:"/_next/static/chunks/35veeyd5s-z82.js"
+b:I[98168,["$2","$3","$4","$5","$a"],"default"]
+c:I[37457,["$2","$3","$4","$5"],"default"]
+d:I[22016,["$2","$3","$4","$5"],""]
+14:I[97367,["$2","$3","$4","$5"],"OutletBoundary"]
+15:"$Sreact.suspense"
+18:"ViewportBoundary"
+19:I[97367,["$2","$3","$4","$5"],"$18"]
+1a:"MetadataBoundary"
+1b:I[97367,["$2","$3","$4","$5"],"$1a"]
+:HL["/_next/static/chunks/3g5rmzbzb891o.css","style"]
+f:X
+12:X
+12:C
+13:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","main",null,{"id":"main","className":"edge relative z-[1] flex min-h-svh flex-col justify-end pb-14","children":[["$","h1",null,{"className":"display text-[clamp(3rem,9vw,9rem)]","children":["Nothing has",["$","br",null,{}],"this shape"]}],["$","p",null,{"className":"mt-6 text-lg text-silver","children":"This page does not exist, or it has moved."}],["$","$Ld",null,{"href":"/","className":"line-link mt-4 w-fit","children":"Go to the front page"}]]}],null,["$","$L14",null,{"children":["$","$15",null,{"name":"Next.MetadataOutlet","children":"$@16"}]}]]}],"p":"$@17","v":null,"s":"$f"}}]]
+10:[["children",{"s":"/_not-found","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L9",null,{"parallelRouterKey":"children","template":["$","$Lc",null,{}]}]]}],"p":"$@11","v":"$12","s":"$f"},"c":"$Q13"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/3g5rmzbzb891o.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/1czeyuawretnn.js","async":true}],["$","script","script-1",{"src":"/_next/static/chunks/2xf930u5d5w7n.js","async":true}],["$","script","script-2",{"src":"/_next/static/chunks/3d_6y7uvg2x9q.js","async":true}],["$","script","script-3",{"src":"/_next/static/chunks/2x0gnrv05qgtp.js","async":true}]],["$","html",null,{"lang":"en","className":"Cmqa1q_variable xo_j5G_variable","children":["$","body",null,{"children":[["$","a",null,{"href":"#main","className":"fixed left-4 top-4 z-50 -translate-y-24 rounded-full bg-ivory px-5 py-3 text-black focus:translate-y-0","children":"Skip to content"}],["$","$L6",null,{}],["$","$L7",null,{}],["$","$L8",null,{"children":["$","$L9",null,{"parallelRouterKey":"children","template":["$","$Lb",null,{"children":["$","$Lc",null,{}]}],"templateStyles":[],"templateScripts":[["$","script","script-0",{"src":"/_next/static/chunks/35veeyd5s-z82.js","async":true}]],"notFound":[["$","main",null,{"id":"main","className":"edge relative z-[1] flex min-h-svh flex-col justify-end pb-14","children":[["$","h1",null,{"className":"display text-[clamp(3rem,9vw,9rem)]","children":["Nothing has",["$","br",null,{}],"this shape"]}],["$","p",null,{"className":"mt-6 text-lg text-silver","children":"This page does not exist, or it has moved."}],["$","$Ld",null,{"href":"/","className":"line-link mt-4 w-fit","children":"Go to the front page"}]]}],[]]}]}],["$","script",null,{"type":"application/ld+json","dangerouslySetInnerHTML":{"__html":"{\"@context\":\"https://schema.org\",\"@type\":\"Person\",\"name\":\"Sifat Ahmed\",\"alternateName\":[\"সিফাত আহমেদ\",\"hellosifat-dev\"],\"url\":\"https://sifat-3d.sifat.codes\",\"jobTitle\":\"Independent Software Developer\",\"description\":\"Sifat Ahmed is an independent software developer from Bangladesh. He designs, builds and hosts apps, AI systems and open-source tools, including SyncAura on Google Play.\",\"email\":\"mailto:hello@sifat.email\",\"address\":{\"@type\":\"PostalAddress\",\"addressCountry\":\"BD\"},\"knowsLanguage\":[\"bn\",\"en\"],\"sameAs\":[\"https://sifat.email/\",\"https://github.com/hellosifat-dev\",\"https://www.linkedin.com/in/hellosifat-dev\",\"https://www.instagram.com/sifat.ahmed_\",\"https://www.youtube.com/@hellosifat-dev\",\"https://www.facebook.com/SifatDev\"]}"}}]]}]}]]}],"p":"$@e","v":null,"s":"$f"},"c":"$Q10"},"h":{"r":["$","$1","h",{"children":[["$","meta",null,{"name":"robots","content":"noindex"}],["$","$L19",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#000000"}],["$","meta","3",{"name":"color-scheme","content":"dark"}]]}],["$","$L1b",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$15",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Page not found | Sifat Ahmed"}],["$","meta","1",{"name":"description","content":"Sifat Ahmed is an independent software developer from Bangladesh. He designs, builds and hosts apps, AI systems and open-source tools, including SyncAura on Google Play."}],["$","meta","2",{"name":"author","content":"Sifat Ahmed"}],["$","meta","3",{"property":"og:title","content":"Sifat Ahmed, independent software developer"}],["$","meta","4",{"property":"og:description","content":"Sifat Ahmed is an independent software developer from Bangladesh. He designs, builds and hosts apps, AI systems and open-source tools, including SyncAura on Google Play."}],["$","meta","5",{"property":"og:site_name","content":"Sifat Ahmed"}],["$","meta","6",{"property":"og:image","content":"https://sifat-3d.sifat.codes/images/share.jpg"}],["$","meta","7",{"property":"og:image:width","content":"1200"}],["$","meta","8",{"property":"og:image:height","content":"630"}],["$","meta","9",{"property":"og:image:alt","content":"A liquid metal sculpture and the name Sifat Ahmed"}],["$","meta","10",{"property":"og:type","content":"website"}],["$","meta","11",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","12",{"name":"twitter:title","content":"Sifat Ahmed, independent software developer"}],"$L1c","$L1d","$L1e","$L1f","$L20","$L21","$L22"]}]}],null]}],"$L23"]}],"p":"$@24","v":null,"s":"$f"}},"u":"$@25","b":"rAxwFJPBaekqV51PFDapx"}
+26:I[27201,["$2","$3","$4","$5"],"IconMark"]
+16:null
+1c:["$","meta","13",{"name":"twitter:description","content":"Sifat Ahmed is an independent software developer from Bangladesh. He designs, builds and hosts apps, AI systems and open-source tools, including SyncAura on Google Play."}]
+1d:["$","meta","14",{"name":"twitter:image","content":"https://sifat-3d.sifat.codes/images/share.jpg"}]
+1e:["$","meta","15",{"name":"twitter:image:alt","content":"A liquid metal sculpture and the name Sifat Ahmed"}]
+1f:["$","meta","16",{"name":"twitter:image:width","content":"1200"}]
+20:["$","meta","17",{"name":"twitter:image:height","content":"630"}]
+21:["$","link","18",{"rel":"icon","href":"/icon.svg?icon.1cubb__3r7qzm.svg","sizes":"any","type":"image/svg+xml"}]
+22:["$","$L26","19",{}]
+23:["$","meta",null,{"name":"next-size-adjust","content":""}]
+f:300
+25:true
+f:C
+11:"$undefined"
+e:"$undefined"
+24:"$undefined"
+17:"$undefined"
