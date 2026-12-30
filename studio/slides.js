@@ -1,6 +1,19 @@
 const overview=document.createElement('section')
 overview.id='projects'
-overview.innerHTML='<h2>Selected work<span>.</span></h2><div class="collection">'+projects.map(([name,id],j)=>`<a href="#${id}"><img src="${id}.webp" alt=""><div><small>0${j+1} / ${cases[j][0]}</small><h3>${name} ↗</h3></div></a>`).join('')+'</div>'
+overview.innerHTML=`<div class="catalog"><div><h2>Selected work<span>.</span></h2><div class="indexRows">${projects.map(([name,id],i)=>`<a href="#${id}"><small>0${i+1}</small><strong>${name}</strong><em>${cases[i][0]}</em><span>↗</span></a>`).join('')}</div></div><a class="focusPreview"><div>${projects.map(([name,id])=>`<img src="${id}.webp" alt="${name} preview">`).join('')}</div><p></p></a></div>`
+const previewLink=overview.querySelector('.focusPreview')
+const rows=[...overview.querySelectorAll('.indexRows a')]
+function focusProject(i){
+ previewLink.href=rows[i].hash
+ previewLink.querySelector('p').textContent=captions[i]+' ↗'
+ rows.forEach((row,k)=>row.classList.toggle('chosen',k===i))
+ previewLink.querySelectorAll('img').forEach((img,k)=>img.classList.toggle('front',k===i))
+}
+rows.forEach((row,i)=>{
+ row.onpointerenter=()=>focusProject(i)
+ row.onfocus=()=>focusProject(i)
+})
+focusProject(0)
 document.querySelector('main').append(overview)
 const slides=[document.querySelector('.hero'),overview,...document.querySelectorAll('article'),document.querySelector('#about')]
 slides[0].id='home'
@@ -54,6 +67,7 @@ addEventListener('touchend',e=>{
  if(Math.abs(dy)>48&&Math.abs(dy)>Math.abs(dx))step(Math.sign(dy))
  touch=null
 })
+
 
 
 
