@@ -1,4 +1,8 @@
-const slides=[document.querySelector('.hero'),...document.querySelectorAll('article'),document.querySelector('#about')]
+const overview=document.createElement('section')
+overview.id='projects'
+overview.innerHTML='<h2>Selected work<span>.</span></h2><div class="collection">'+projects.map(([name,id],j)=>`<a href="#${id}"><img src="${id}.webp" alt=""><div><small>0${j+1} / ${cases[j][0]}</small><h3>${name} ↗</h3></div></a>`).join('')+'</div>'
+document.querySelector('main').append(overview)
+const slides=[document.querySelector('.hero'),overview,...document.querySelectorAll('article'),document.querySelector('#about')]
 slides[0].id='home'
 const bar=document.createElement('footer')
 bar.innerHTML='<button aria-label="Previous slide">←</button><small aria-live="polite"></small><button aria-label="Next slide">→</button>'
@@ -6,11 +10,11 @@ document.body.append(bar)
 const [back,forward]=bar.querySelectorAll('button')
 let current=0
 function paint(i){
- current=i;bar.style.setProperty('--progress',(i+1)*12.5+'%')
+ current=i;bar.style.setProperty('--progress',(i+1)*100/9+'%')
  slides.forEach((el,k)=>{el.hidden=k!==i;el.classList.toggle('visible',k===i)})
- document.querySelector('#work').hidden=i===0||i===7
- bar.querySelector('small').textContent='0'+(i+1)+' / 08   '+(['HOME','SYNCAURA','BOS','COGNOVA MAIL','SI-AGENT','COGNOVA','SIFAT.CLOUD','ABOUT'][i])
- back.disabled=!i;forward.disabled=i===7
+ document.querySelector('#work').hidden=i<2||i===8
+ bar.querySelector('small').textContent='0'+(i+1)+' / 09   '+(['HOME','WORK','SYNCAURA','BOS','COGNOVA MAIL','SI-AGENT','COGNOVA','SIFAT.CLOUD','ABOUT'][i])
+ back.disabled=!i;forward.disabled=i===8
 }
 let transition
 function show(i){
@@ -50,5 +54,6 @@ addEventListener('touchend',e=>{
  if(Math.abs(dy)>48&&Math.abs(dy)>Math.abs(dx))step(Math.sign(dy))
  touch=null
 })
+
 
 
