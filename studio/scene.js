@@ -122,3 +122,46 @@ function motion(){
 spin.onclick=()=>{paused=!paused;motion()}
 motion();screen();requestAnimationFrame(frame)
 }
+
+// Sculpt a shallow relief for the portrait, with the shoulders behind the face.
+const portrait=document.querySelector('.portrait'),depth=portrait.querySelector('.depth'),photo=depth.querySelector('img')
+function mountPortrait(){
+ let renderer
+ try{renderer=new T.WebGLRenderer({alpha:true,antialias:true})}catch{return}
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(37,1,.1,12)
+ camera.position.z=3.21
+ const mesh=new T.PlaneGeometry(2.24,2.24,108,108),points=mesh.attributes.position
+ for(let i=0;i<points.count;i++){
+ const x=points.getX(i),y=points.getY(i)
+ const dome=(u,v,w,h)=>Math.exp(-(((x-u)/w)**2+((y-v)/h)**2))
+ const z=.29*dome(0,.24,.54,.71)+.084*dome(-.04,.09,.12,.17)+.05*dome(0,-.22,.29,.22)+.055*dome(0,-.85,1,.27)
+ points.setZ(i,z);points.setX(i,x*(1-z/3.21));points.setY(i,y*(1-z/3.21))
+ }
+ const map=new T.Texture(photo);map.colorSpace=T.SRGBColorSpace;map.needsUpdate=true
+ const subject=new T.Mesh(mesh,new T.MeshBasicMaterial({map,transparent:true}));scene.add(subject)
+ renderer.setSize(960,960,false);depth.append(renderer.domElement)
+ const grid=depth.querySelector('.grid'),tag=portrait.querySelector('code')
+ let x=0,y=0,ax=0,ay=0,raf=0
+ function render(){
+ x+=(ax-x)*.13;y+=(ay-y)*.13
+ camera.position.set(x*.78,-y*.52,3.21);camera.lookAt(0,0,.035)
+ if(location.protocol==='file:'){photo.style.transform='scale(1.1) translate('+x*4+'%,'+y*3+'%)'}else renderer.render(scene,camera)
+ depth.style.transform='rotateX('+(-y*9)+'deg) rotateY('+x*13+'deg)'
+ grid.style.transform='translate('+(-x*7)+'%,'+(-y*6)+'%)'
+ tag.style.transform='translate3d('+x*25+'px,'+y*18+'px,35px)'
+ raf=Math.abs(ax-x)+Math.abs(ay-y)>.002?requestAnimationFrame(render):0
+ }
+ function point(a,b){ax=a;ay=b;if(!raf)raf=requestAnimationFrame(render)}
+ const resetPose=()=>point(0,0)
+ const clamp=v=>Math.max(-1,Math.min(1,v))
+ document.querySelector('#about').addEventListener('pointermove',e=>{
+ if(document.body.classList.contains('paused')||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const rect=portrait.getBoundingClientRect()
+ point(clamp(2*(e.clientX-rect.left)/rect.width-1),clamp(2*(e.clientY-rect.top)/rect.height-1))
+ })
+ for(const type of ['pointerleave','pointercancel','pointerup'])document.querySelector('#about').addEventListener(type,resetPose)
+ document.querySelector('#spin')?.addEventListener('click',resetPose)
+ render();if(location.protocol!=='file:')photo.style.opacity=0
+}
+if(photo.complete&&photo.naturalWidth)mountPortrait();else photo.addEventListener('load',mountPortrait,{once:true})
+
